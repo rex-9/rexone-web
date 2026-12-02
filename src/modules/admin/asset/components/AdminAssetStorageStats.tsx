@@ -14,7 +14,7 @@ import {
   ProgressBarSizes,
   ProgressBarVariants,
 } from "../../../../design/constants";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import { useLoading } from "../../../../contexts";
 import { formatAssetFileSize, STORAGE_PARTITION_VALUES } from "../constants";
 import type { IStorageStats } from "../types";
@@ -27,7 +27,6 @@ interface IAdminAssetStorageStatsProps {
 export const AdminAssetStorageStats: React.FC<IAdminAssetStorageStatsProps> = ({
   className = "",
 }) => {
-  const t = useTranslate();
   const { isLoading, setLoading } = useLoading();
   const [stats, setStats] = useState<IStorageStats | null>(null);
   const [error, setError] = useState<string | null>(null);

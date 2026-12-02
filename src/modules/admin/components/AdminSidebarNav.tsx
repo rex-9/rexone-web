@@ -5,7 +5,7 @@ import { ADMIN_ACTIONS, ADMIN_NAV_SECTIONS } from "../constants";
 import { cn } from "../../../design/helpers";
 import { Button, ButtonVariants, ComponentSizes } from "../../../design";
 import { iconsLib } from "../../../assets";
-import { useTranslate } from "../../../locales";
+import { t } from "../../../locales";
 
 interface IAdminSidebarNavProps {
   onNavigate: () => void;
@@ -16,7 +16,6 @@ export const AdminSidebarNav: React.FC<IAdminSidebarNavProps> = ({
   onNavigate,
   isCollapsed = false,
 }) => {
-  const t = useTranslate();
   const [collapsedSections, setCollapsedSections] = useState<
     Record<string, boolean>
   >({});

@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { cn } from "../../helpers";
 import { Button } from "../button";
+import { Tooltip } from "../common/Tooltip";
 import {
   ButtonVariant,
   ButtonVariants,
@@ -12,6 +13,7 @@ import {
 
 export interface IFileInputProps {
   label?: string;
+  tooltip?: string;
   accept?: string;
   buttonText?: React.ReactNode;
   helperText?: string;
@@ -30,6 +32,7 @@ export interface IFileInputProps {
 
 export const FileInput: React.FC<IFileInputProps> = ({
   label,
+  tooltip,
   accept,
   buttonText = "Choose File",
   helperText,
@@ -92,15 +95,18 @@ export const FileInput: React.FC<IFileInputProps> = ({
   return (
     <div
       className={cn(
-        "flex flex-col gap-1",
+        "flex flex-col",
         fullWidth ? "w-full" : "w-auto",
         className,
       )}
     >
       {label && (
-        <span className="text-body-s font-medium text-base-content">
-          {label}
-        </span>
+        <div className="flex items-center gap-1.5 mb-1">
+          <span className="text-body-s font-medium text-base-content">
+            {label}
+          </span>
+          <Tooltip content={tooltip} />
+        </div>
       )}
 
       <input
@@ -120,7 +126,7 @@ export const FileInput: React.FC<IFileInputProps> = ({
       {displayText && (
         <span
           className={cn(
-            "text-xs transition-colors duration-200",
+            "text-caption text-xs mt-1 transition-colors duration-200",
             hasError ? "text-error font-medium" : "text-base-content/60",
           )}
         >

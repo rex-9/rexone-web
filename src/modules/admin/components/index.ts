@@ -25,6 +25,7 @@ export {
   Dropdown,
   FormActionRow,
   FormContainer,
+  NumberInput,
   PasswordInput,
   Radio,
   TextArea,
@@ -34,7 +35,9 @@ export {
 export type {
   CheckboxProps,
   FormActionRowProps,
+  INumberInputProps,
   RadioProps,
+  ToggleProps,
 } from "../../../design/components/form";
 export {
   AlertDialog,

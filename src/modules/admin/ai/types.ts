@@ -36,6 +36,13 @@ export interface IAdminAiConfig {
   providers: IAdminAiProviderItem[];
 }
 
+export interface IAdminAiProfileSettings {
+  top_p?: number | null;
+  presence_penalty?: number | null;
+  frequency_penalty?: number | null;
+  stop_sequences?: string[] | null;
+}
+
 export interface IAdminAiProfile {
   id: string;
   key: string;
@@ -49,7 +56,7 @@ export interface IAdminAiProfile {
   history_max_messages?: number | null;
   timeout_seconds?: number | null;
   system_prompt?: string | null;
-  settings?: Record<string, unknown> | null;
+  settings?: IAdminAiProfileSettings | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -69,7 +76,7 @@ export interface IAdminAiProfileFormValues {
   history_max_messages?: number | null;
   timeout_seconds?: number | null;
   system_prompt?: string | null;
-  settings?: Record<string, unknown> | null;
+  settings?: IAdminAiProfileSettings | null;
 }
 
 export interface IAdminAiProfileListParams {
@@ -88,6 +95,7 @@ export interface IAdminAiRunMetadata {
   room_id?: string;
   language?: string;
   analysis_type?: string;
+  cached_tokens?: number;
 }
 
 export interface IAdminAiRun {

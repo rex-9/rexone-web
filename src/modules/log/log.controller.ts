@@ -1,12 +1,13 @@
 import AppConfig from "../../AppConfig";
 import AtomService from "../../services/atom.service";
 import LogService from "./log.service";
-import { ILogPayload, Platform } from "./types";
+import { ILogMetadata, ILogPayload, Platform } from "./types";
 import {
   BROWSER_NAMES,
   DEVICE_FALLBACK_NAMES,
   DEVICE_KEYWORD_LIST,
   HTTP_METHODS,
+  LOG_COMPONENTS,
   LOG_PLATFORMS,
   LOG_SEVERITIES,
   LOG_TYPES,
@@ -178,11 +179,58 @@ class LogController {
   }
 
   /**
-   * Centralized logging method – auto-captures storage snapshot.
+   * Centralized browser & viewport telemetry snapshot shared across
+   * client logging and user feedback submissions.
+   */
+  getBrowserTelemetry() {
+    const userAgent =
+      typeof navigator !== "undefined" ? navigator.userAgent : "";
+    const locale =
+      typeof navigator !== "undefined" ? navigator.language : "en";
+    const hasWindow = typeof window !== "undefined";
+    const url = hasWindow ? window.location.href : "http://localhost";
+    const page = hasWindow
+      ? window.location.pathname + window.location.search
+      : "";
+    const screenResolution =
+      hasWindow && window.screen
+        ? `${window.screen.width}x${window.screen.height}`
+        : DEVICE_FALLBACK_NAMES.UNKNOWN;
+    const viewport =
+      hasWindow &&
+      typeof window.innerWidth === "number" &&
+      typeof window.innerHeight === "number" &&
+      window.innerWidth > 0 &&
+      window.innerHeight > 0
+        ? `${window.innerWidth}x${window.innerHeight}`
+        : undefined;
+
+    const browser = this.parseBrowser(userAgent);
+    const os = this.parseOS(userAgent);
+    const device = this.parseDevice(userAgent);
+    const platform = this.detectPlatform(userAgent);
+
+    return {
+      userAgent,
+      locale,
+      url,
+      page,
+      screenResolution,
+      viewport,
+      browser,
+      os,
+      device,
+      platform,
+    };
+  }
+
+  /**
+   * Centralized logging method – auto-captures storage snapshot and
+   * strictly conforms to Client::Log::Metadata (Law U15).
    */
   async logError(
     error: Error | string,
-    context?: Record<string, unknown>,
+    metadata?: ILogMetadata,
     options?: Partial<ILogPayload>,
   ): Promise<void> {
     console.error(
@@ -193,28 +241,21 @@ class LogController {
     const message = typeof error === "string" ? error : error.message;
     const stack = error instanceof Error ? error.stack?.split("\n") : [];
 
-    const userAgent =
-      typeof navigator !== "undefined" ? navigator.userAgent : "";
-    const browser = this.parseBrowser(userAgent);
-    const os = this.parseOS(userAgent);
-    const device = this.parseDevice(userAgent);
-    const platform = this.detectPlatform(userAgent);
+    const { userAgent, url, browser, os, device, platform } =
+      this.getBrowserTelemetry();
 
     const storageSnapshot = this.getStorageSnapshot();
 
     const payload: ILogPayload = {
       message,
       severity: LOG_SEVERITIES.ERROR,
-      context: context || {},
+      metadata: metadata || {},
       stack_trace: stack || [],
       ...storageSnapshot,
       ...options,
       platform: platform || undefined,
       environment: AppConfig.NODE_ENV || undefined,
-      url:
-        typeof window !== "undefined"
-          ? window.location.href
-          : "http://localhost",
+      url,
       method: HTTP_METHODS.GET,
       user_agent: userAgent,
     };
@@ -241,21 +282,63 @@ class LogController {
   }
 
   /**
-   * Log a specific storage issue.
+   * Log an unhandled promise rejection from window listener.
+   */
+  async logUnhandledRejection(reason: unknown): Promise<void> {
+    const error =
+      reason instanceof Error ? reason : String(reason ?? "Unhandled rejection");
+    await this.logError(error, {
+      component: LOG_COMPONENTS.WINDOW,
+      error_type: LOG_TYPES.UNHANDLED_REJECTION,
+    });
+  }
+
+  /**
+   * Log a window runtime ErrorEvent.
+   */
+  async logWindowError(event: ErrorEvent): Promise<void> {
+    if (!event.error) return;
+    await this.logError(event.error, {
+      component: event.filename || LOG_COMPONENTS.WINDOW,
+      action:
+        event.lineno != null
+          ? `line:${event.lineno}:${event.colno ?? 0}`
+          : undefined,
+      error_type: LOG_TYPES.RUNTIME_ERROR,
+    });
+  }
+
+  /**
+   * Log a React ErrorBoundary catch event.
+   */
+  async logBoundaryError(
+    error: Error,
+    componentStack?: string | null,
+  ): Promise<void> {
+    const topFrame = componentStack?.trim().split("\n")[0]?.trim();
+    await this.logError(error, {
+      component: topFrame || LOG_COMPONENTS.ERROR_BOUNDARY,
+      error_type: LOG_TYPES.REACT_ERROR_BOUNDARY,
+    });
+  }
+
+  /**
+   * Log a specific storage issue using canonical Client::Log::Metadata keys.
    */
   async logStorageIssue(
     key: string,
     expected: unknown,
     actual: unknown,
-    context?: Record<string, unknown>,
+    metadata?: ILogMetadata,
   ): Promise<void> {
-    const error = new Error(`Storage mismatch for key: ${key}`);
+    const error = new Error(
+      `Storage mismatch for key: ${key} (expected: ${String(expected)}, actual: ${String(actual)})`,
+    );
     await this.logError(error, {
-      storageKey: key,
-      expectedValue: expected,
-      actualValue: actual,
-      type: LOG_TYPES.STORAGE_ISSUE,
-      ...context,
+      component: LOG_COMPONENTS.ATOM_SERVICE,
+      action: key,
+      error_type: LOG_TYPES.STORAGE_ISSUE,
+      ...metadata,
     });
   }
 

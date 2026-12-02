@@ -16,7 +16,7 @@ import {
   InputTypes,
 } from "../../../design/constants";
 import { useAuth, useLoading, useToast } from "../../../contexts";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import AppConfig from "../../../AppConfig";
 import UserController from "../user.controller";
 
@@ -26,7 +26,6 @@ export const UserPage: React.FC = () => {
   const { currentUser, setCurrentUser, signout } = useAuth();
   const { isLoading, setLoading } = useLoading();
   const toast = useToast();
-  const t = useTranslate();
 
   const [name, setName] = useState(currentUser?.name ?? "");
   const [username, setUsername] = useState(currentUser?.username ?? "");

@@ -25,18 +25,28 @@ export interface IUserNotification {
   updated_at?: string;
 }
 
-export interface INotificationMetadata extends Record<string, unknown> {
+export interface INotificationMetadata {
   type?: string;
-  operation_id?: string;
-  operation_type?: TAsyncOperationType;
-  operation_status?: TAsyncOperationStatus;
-  link?: string;
+  source?: string;
+  user_name?: string;
+  time?: string;
+  cta_text?: string;
+  error?: string;
+  assets?: unknown[];
+  product_name?: string;
+  active_until?: string;
+  amount?: string;
+  currency?: string;
   asset_id?: string;
   status?: string;
   size_bytes?: number;
   url?: string;
   message_id?: string;
+  message_ids?: string[];
   room_id?: string;
+  order_id?: string;
+  channel?: string;
+  thumbnail?: unknown;
 }
 
 export interface INotificationListParams {

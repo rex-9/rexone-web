@@ -12,7 +12,7 @@ import {
   calculateUtcRangeForPreset,
   calculateUtcRangeForYear,
 } from "../helpers/analyticsDate.helper";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { formatLocalDate } from "../../../../helpers";
 
 export const APP_INCEPTION_YEAR = 2026;
@@ -40,7 +40,6 @@ interface IPresetOption {
 export const AnalyticsPeriodSelector: React.FC<
   IAnalyticsPeriodSelectorProps
 > = ({ selected, onSelect, disabled = false }) => {
-  const t = useTranslate();
   const appInceptionDate = useMemo(
     () => new Date(APP_INCEPTION_YEAR, APP_INCEPTION_MONTH, 1, 0, 0, 0, 0),
     [],
@@ -108,7 +107,7 @@ export const AnalyticsPeriodSelector: React.FC<
     return years;
   }, []);
 
-  const standardPresets = useMemo(() => {
+  const standardPresets = (() => {
     const now = new Date();
     const presets: IPresetOption[] = [
       {
@@ -165,7 +164,7 @@ export const AnalyticsPeriodSelector: React.FC<
     }
 
     return presets;
-  }, [appInceptionDate, t]);
+  })();
 
   const options = useMemo(() => {
     const list: IDropdownOption[] = [];

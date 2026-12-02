@@ -18,10 +18,9 @@ import {
 import { ISelectedPeriodOption } from "../components/AnalyticsPeriodSelector";
 import { calculateUtcRangeForPreset } from "../helpers/analyticsDate.helper";
 import { useAnalytics } from "../hooks/useAnalytics";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminAnalyticsPage: React.FC = () => {
-  const t = useTranslate();
   const navigate = useNavigate();
   useDocumentTitle(`${t(AppLocales.Admin.Analytics.Title)} | Admin`);
 

@@ -107,4 +107,13 @@ export const HTTP_METHODS = {
 
 export const LOG_TYPES = {
   STORAGE_ISSUE: "storage_issue",
+  RUNTIME_ERROR: "runtime_error",
+  UNHANDLED_REJECTION: "unhandled_rejection",
+  REACT_ERROR_BOUNDARY: "react_error_boundary",
+} as const;
+
+export const LOG_COMPONENTS = {
+  WINDOW: "window",
+  ERROR_BOUNDARY: "ErrorBoundary",
+  ATOM_SERVICE: "AtomService",
 } as const;

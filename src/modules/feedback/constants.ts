@@ -33,3 +33,10 @@ export const FEEDBACK_RATINGS = {
   MAX: 10,
   DEFAULT: 8,
 } as const;
+
+export const FEEDBACK_CONTENT_MAX_LENGTH = 1000;
+
+export const FEEDBACK_QUERY_PARAMS = {
+  RATING: "rating",
+  CONTENT: "content",
+} as const;

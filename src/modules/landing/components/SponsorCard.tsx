@@ -143,6 +143,7 @@ export const SponsorCard: React.FC<ISponsorCardProps> = ({
           rel="noopener noreferrer"
           variant={ButtonVariants.GLASS}
           size={ComponentSizes.LG}
+          hasRunningLight
           className="w-full sm:w-auto py-3! px-7! text-sm! sm:text-base! font-bold tracking-wider inline-flex items-center justify-center gap-2.5"
         >
           <iconsLib.heart className="w-5 h-5 text-primary-light fill-current" />

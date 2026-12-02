@@ -1,6 +1,6 @@
 // src/modules/admin/user/pages/AdminUsersPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -43,7 +43,7 @@ import {
   ADMIN_USER_SORT_KEYS,
   ADMIN_USER_TABLE_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { BadgeSizes } from "../../../../design/constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
 
@@ -82,7 +82,6 @@ interface IAdminUsersPageProps {
 export const AdminUsersPage: React.FC<IAdminUsersPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Users.Title)} | Admin`
@@ -178,7 +177,7 @@ export const AdminUsersPage: React.FC<IAdminUsersPageProps> = ({
       setError(result.error || t(AppLocales.Admin.Users.Errors.LoadListFailed));
     }
     setLoading(false);
-  }, [can, page, searchQuery, setLoading, sortBy, sortOrder, t, view]);
+  }, [can, page, searchQuery, setLoading, sortBy, sortOrder, view]);
 
   useEffect(() => {
     if (permissionsLoading) return;
@@ -205,8 +204,7 @@ export const AdminUsersPage: React.FC<IAdminUsersPageProps> = ({
     setLifecycleAction(null);
   };
 
-  const columns = useMemo<IAdminTableColumn<IAdminUser>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminUser>[] = [
       {
         key: ADMIN_USER_TABLE_KEYS.IDENTITY,
         header: t(AppLocales.Admin.Users.Table.User),
@@ -303,9 +301,7 @@ export const AdminUsersPage: React.FC<IAdminUsersPageProps> = ({
           />
         ),
       },
-    ],
-    [navigate, t, view],
-  );
+    ];
 
   const handleLifecycleAction = async () => {
     if (

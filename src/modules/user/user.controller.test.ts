@@ -3,7 +3,7 @@ import UserController from "./user.controller";
 import UserService from "./user.service";
 import { USER_PEEK_STATUS } from "./constants";
 import { IUser } from "../../models";
-import { AppLocales, translate } from "../../locales";
+import { AppLocales, t } from "../../locales";
 
 vi.mock("./user.service", () => ({
   default: {
@@ -70,7 +70,7 @@ describe("UserController", () => {
             code: 403,
             success: false,
             message: "Forbidden",
-            error: translate(AppLocales.Auth.Initial.AccountDiscarded),
+            error: t(AppLocales.Auth.Initial.AccountDiscarded),
           },
           data: null as any,
         },

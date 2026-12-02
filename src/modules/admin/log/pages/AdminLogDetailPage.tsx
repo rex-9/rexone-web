@@ -7,21 +7,30 @@ import { useLoading } from "../../../../contexts/LoadingContext";
 import { useToast } from "../../../../contexts/ToastContext";
 import { iconsLib } from "../../../../assets";
 import { useDocumentTitle, usePermissions } from "../../../../hooks";
-import { Button, DateTime, DateTimeFormats, DetailHeader, StatusBadge } from "../../../../design";
+import {
+  Button,
+  DateTime,
+  DateTimeFormats,
+  DetailField,
+  DetailGrid,
+  DetailHeader,
+  DetailSection,
+  StatusBadge,
+} from "../../../../design";
 import {
   BadgeVariants,
   ButtonTypes,
   ButtonVariants,
 } from "../../../../design/constants";
-import { ADMIN_LOG_SEVERITY } from "../constants";
+import { ADMIN_LOG_RESOLUTION, ADMIN_LOG_SEVERITY } from "../constants";
+import { HTTP_METHODS } from "../../../log/constants";
 import type { IAdminLog } from "../types";
 import AdminLogController from "../log.controller";
 import { AlertDialog, AdminState } from "../../components";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminLogDetailPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(
     `${t(AppLocales.Admin.Logs.Drawer.Title)} | ${t(AppLocales.Admin.Common.Detail.Admin)}`,
   );
@@ -56,7 +65,7 @@ export const AdminLogDetailPage: React.FC = () => {
     };
 
     void loadLog();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleToggleResolve = async () => {
     if (!id || !log) return;
@@ -77,7 +86,9 @@ export const AdminLogDetailPage: React.FC = () => {
             : t(AppLocales.Admin.Logs.Toasts.ResolveSuccess),
         );
       } else {
-        setAlertMessage(result.error || t(AppLocales.Admin.Logs.Detail.UpdateFailed));
+        setAlertMessage(
+          result.error || t(AppLocales.Admin.Logs.Detail.UpdateFailed),
+        );
       }
     } finally {
       setLoading(false, { overlay: false });
@@ -96,7 +107,10 @@ export const AdminLogDetailPage: React.FC = () => {
 
       <DetailHeader
         breadcrumbs={[
-          { label: t(AppLocales.Admin.Common.Detail.Admin), to: AppRoutes.client.protected.admin.HOME },
+          {
+            label: t(AppLocales.Admin.Common.Detail.Admin),
+            to: AppRoutes.client.protected.admin.HOME,
+          },
           {
             label: t(AppLocales.Admin.Logs.Title),
             to: AppRoutes.client.protected.admin.LOGS,
@@ -153,7 +167,9 @@ export const AdminLogDetailPage: React.FC = () => {
 
             <div className="space-y-3 pt-2 text-sm">
               <div className="flex justify-between items-center py-1.5 border-b border-glass-border/40">
-                <span className="text-base-content/60">{t(AppLocales.Admin.Logs.Detail.Severity)}</span>
+                <span className="text-base-content/60">
+                  {t(AppLocales.Admin.Logs.Detail.Severity)}
+                </span>
                 <StatusBadge
                   status={log.severity}
                   variant={
@@ -166,9 +182,15 @@ export const AdminLogDetailPage: React.FC = () => {
               </div>
 
               <div className="flex justify-between items-center py-1.5 border-b border-glass-border/40">
-                <span className="text-base-content/60">{t(AppLocales.Admin.Logs.Detail.Status)}</span>
+                <span className="text-base-content/60">
+                  {t(AppLocales.Admin.Logs.Detail.Status)}
+                </span>
                 <StatusBadge
-                  status={isResolved ? "resolved" : "unresolved"}
+                  status={
+                    isResolved
+                      ? ADMIN_LOG_RESOLUTION.RESOLVED
+                      : ADMIN_LOG_RESOLUTION.UNRESOLVED
+                  }
                   variant={
                     isResolved ? BadgeVariants.SUCCESS : BadgeVariants.WARNING
                   }
@@ -201,7 +223,10 @@ export const AdminLogDetailPage: React.FC = () => {
                   {t(AppLocales.Admin.Common.Table.CreatedAt)}
                 </span>
                 <span className="text-base-content/70">
-                  <DateTime value={log.created_at} format={DateTimeFormats.ADMIN} />
+                  <DateTime
+                    value={log.created_at}
+                    format={DateTimeFormats.ADMIN}
+                  />
                 </span>
               </div>
 
@@ -211,16 +236,24 @@ export const AdminLogDetailPage: React.FC = () => {
                     {t(AppLocales.Admin.Logs.Table.Timestamp)}
                   </span>
                   <span className="text-base-content/70">
-                    <DateTime value={log.last_occurred_at} format={DateTimeFormats.ADMIN} />
+                    <DateTime
+                      value={log.last_occurred_at}
+                      format={DateTimeFormats.ADMIN}
+                    />
                   </span>
                 </div>
               )}
 
               {log.resolved_at && (
                 <div className="flex justify-between items-center py-1.5 border-b border-glass-border/40">
-                  <span className="text-base-content/60">{t(AppLocales.Admin.Logs.Detail.ResolvedAt)}</span>
+                  <span className="text-base-content/60">
+                    {t(AppLocales.Admin.Logs.Detail.ResolvedAt)}
+                  </span>
                   <span className="text-success font-medium">
-                    <DateTime value={log.resolved_at} format={DateTimeFormats.ADMIN} />
+                    <DateTime
+                      value={log.resolved_at}
+                      format={DateTimeFormats.ADMIN}
+                    />
                   </span>
                 </div>
               )}
@@ -230,10 +263,13 @@ export const AdminLogDetailPage: React.FC = () => {
                   <span className="font-semibold">
                     {t(AppLocales.Admin.Logs.Drawer.Url)}:
                   </span>{" "}
-                  {log.method || "GET"} {log.url || t(AppLocales.Admin.Logs.Detail.NotAvailable)}
+                  {log.method || HTTP_METHODS.GET}{" "}
+                  {log.url || t(AppLocales.Admin.Logs.Detail.NotAvailable)}
                 </div>
                 <div>
-                  <span className="font-semibold">{t(AppLocales.Admin.Logs.Detail.DeviceSpec)}:</span>{" "}
+                  <span className="font-semibold">
+                    {t(AppLocales.Admin.Logs.Detail.DeviceSpec)}:
+                  </span>{" "}
                   {[log.browser, log.os, log.device]
                     .filter(Boolean)
                     .join(" • ")}
@@ -259,7 +295,9 @@ export const AdminLogDetailPage: React.FC = () => {
                     </Button>
                   ) : (
                     log.app_version ||
-                    (!(log.browser || log.os || log.device) ? t(AppLocales.Admin.Logs.Detail.NotAvailable) : null)
+                    (!(log.browser || log.os || log.device)
+                      ? t(AppLocales.Admin.Logs.Detail.NotAvailable)
+                      : null)
                   )}
                 </div>
               </div>
@@ -290,16 +328,47 @@ export const AdminLogDetailPage: React.FC = () => {
               </div>
             )}
 
-            {/* Context Payload */}
-            {log.context && Object.keys(log.context).length > 0 && (
-              <div className="rounded-xl border border-glass-border bg-glass-card p-6 shadow-glass-card backdrop-blur-md space-y-2">
-                <label className="block text-caption font-semibold text-base-content opacity-70">
-                  {t(AppLocales.Admin.Logs.Drawer.StorageSnapshot)}
-                </label>
-                <pre className="max-h-60 overflow-auto rounded-xl border border-glass-border bg-glass-card/90 shadow-glass-card backdrop-blur-md p-4 font-mono text-xs text-base-content">
-                  {JSON.stringify(log.context, null, 2)}
-                </pre>
-              </div>
+            {/* Metadata Payload */}
+            {log.metadata && Object.keys(log.metadata).length > 0 && (
+              <DetailSection
+                title={t(AppLocales.Admin.Common.Detail.Metadata)}
+                icon={iconsLib.cube}
+              >
+                <DetailGrid columns={2}>
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.Component)}
+                    value={log.metadata.component || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.Action)}
+                    value={log.metadata.action || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.Endpoint)}
+                    value={log.metadata.endpoint || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.ErrorType)}
+                    value={log.metadata.error_type || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.StatusCode)}
+                    value={
+                      log.metadata.status_code != null
+                        ? String(log.metadata.status_code)
+                        : "—"
+                    }
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Logs.Detail.Attempt)}
+                    value={
+                      log.metadata.attempt != null
+                        ? String(log.metadata.attempt)
+                        : "—"
+                    }
+                  />
+                </DetailGrid>
+              </DetailSection>
             )}
           </div>
         </div>

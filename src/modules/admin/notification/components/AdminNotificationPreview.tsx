@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import type { IAdminNotificationTemplate } from "../types";
 import { NOTIFICATION_CHANNELS, type TNotificationChannel } from "../constants";
 import { getTemplateConfiguredChannels } from "../helpers";
@@ -25,7 +25,6 @@ export interface IAdminNotificationPreviewProps {
 export const AdminNotificationPreview: React.FC<
   IAdminNotificationPreviewProps
 > = ({ template, sendSocket, sendPush, sendEmail }) => {
-  const t = useTranslate();
   const [activeChannel, setActiveChannel] = useState<TNotificationChannel>(
     NOTIFICATION_CHANNELS.IN_APP,
   );

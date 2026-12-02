@@ -1,5 +1,5 @@
 import { IApiPagination } from "../../../models";
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import {
   getApiError,
   parsePagyList,
@@ -32,7 +32,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.LoadProviders),
+        t(AppLocales.Admin.Ai.Errors.LoadProviders),
       ),
     };
   }
@@ -53,7 +53,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.SyncPrices),
+        t(AppLocales.Admin.Ai.Errors.SyncPrices),
       ),
     };
   }
@@ -88,7 +88,7 @@ class AiController {
       config: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.LoadProfiles),
+        t(AppLocales.Admin.Ai.Errors.LoadProfiles),
       ),
     };
   }
@@ -117,7 +117,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.LoadProfile),
+        t(AppLocales.Admin.Ai.Errors.LoadProfile),
       ),
     };
   }
@@ -141,7 +141,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.CreateProfile),
+        t(AppLocales.Admin.Ai.Errors.CreateProfile),
       ),
     };
   }
@@ -168,7 +168,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.UpdateProfile),
+        t(AppLocales.Admin.Ai.Errors.UpdateProfile),
       ),
     };
   }
@@ -188,7 +188,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.DestroyProfile),
+        t(AppLocales.Admin.Ai.Errors.DestroyProfile),
       ),
     };
   }
@@ -218,7 +218,7 @@ class AiController {
       config: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.LoadRuns),
+        t(AppLocales.Admin.Ai.Errors.LoadRuns),
       ),
     };
   }
@@ -242,7 +242,7 @@ class AiController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Ai.Errors.LoadRun),
+        t(AppLocales.Admin.Ai.Errors.LoadRun),
       ),
     };
   }

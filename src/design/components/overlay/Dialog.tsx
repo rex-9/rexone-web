@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { iconsLib } from "../../../assets";
 import { cn } from "../../helpers";
 
@@ -47,15 +48,15 @@ export const Dialog: React.FC<IDialogProps> = ({
 
   if (!isOpen) return null;
 
-  return (
+  const dialogNode = (
     <div
       role="dialog"
       aria-modal="true"
-      className={cn("modal modal-open z-50 transition-opacity duration-200")}
+      className={cn("modal modal-open transition-opacity duration-200")}
     >
       <div
         className={cn(
-          "modal-box relative z-10 bg-glass-card! backdrop-blur-xl border border-glass-border rounded-2xl p-6 md:p-8 font-primary shadow-glass-card",
+          "modal-box relative z-10 bg-base-100/95! backdrop-blur-xl border border-glass-border rounded-2xl p-6 md:p-8 font-primary shadow-glass-card",
           "w-full max-w-md max-h-[90dvh] overflow-y-auto",
           className,
         )}
@@ -112,6 +113,12 @@ export const Dialog: React.FC<IDialogProps> = ({
       />
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(dialogNode, document.body);
+  }
+
+  return dialogNode;
 };
 
 export default Dialog;

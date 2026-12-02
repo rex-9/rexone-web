@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
@@ -13,6 +12,7 @@ import {
   DetailGrid,
   DetailHeader,
   DetailSection,
+  StatusBadge,
 } from "../../../../design";
 import {
   BadgeVariants,
@@ -21,7 +21,7 @@ import {
 } from "../../../../design/constants";
 import { useLoading } from "../../../../contexts";
 import { useDocumentTitle, usePermissions } from "../../../../hooks";
-import { AppLocales } from "../../../../locales/app_locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   AdminState,
 } from "../../components";
@@ -47,7 +47,6 @@ const money = (amount: number, currency: string = "usd") =>
 
 export const AdminCouponDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
   useDocumentTitle(t(AppLocales.Admin.Coupons.DetailTitle));
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();
@@ -78,7 +77,7 @@ export const AdminCouponDetailPage: React.FC = () => {
       setError(couponRes.error || t(AppLocales.Admin.Coupons.Errors.LoadOne));
     }
     setLoading(false);
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   useEffect(() => {
     void loadCouponData();
@@ -405,9 +404,54 @@ export const AdminCouponDetailPage: React.FC = () => {
               title={t(AppLocales.Admin.Common.Detail.Metadata)}
               icon={iconsLib.cube}
             >
-              <pre className="overflow-x-auto rounded-lg bg-surface-raised p-4 font-mono text-xs text-text-primary">
-                {JSON.stringify(coupon.metadata, null, 2)}
-              </pre>
+              <DetailGrid columns={2}>
+                <DetailField
+                  label={t(AppLocales.Admin.Coupons.Detail.SyncStatus)}
+                  value={
+                    coupon.metadata[COUPON_METADATA_KEYS.STATUS] ? (
+                      <StatusBadge
+                        status={coupon.metadata[COUPON_METADATA_KEYS.STATUS]}
+                      />
+                    ) : (
+                      "—"
+                    )
+                  }
+                />
+                <DetailField
+                  label={t(AppLocales.Admin.Coupons.Detail.SyncedAt)}
+                  value={
+                    coupon.metadata[COUPON_METADATA_KEYS.SYNCED_AT] ? (
+                      <DateTime
+                        value={coupon.metadata[COUPON_METADATA_KEYS.SYNCED_AT]}
+                        format={DateTimeFormats.ADMIN}
+                      />
+                    ) : (
+                      "—"
+                    )
+                  }
+                />
+                {coupon.metadata[COUPON_METADATA_KEYS.FAILED_AT] && (
+                  <DetailField
+                    label={t(AppLocales.Admin.Coupons.Detail.FailedAt)}
+                    value={
+                      <DateTime
+                        value={coupon.metadata[COUPON_METADATA_KEYS.FAILED_AT]}
+                        format={DateTimeFormats.ADMIN}
+                      />
+                    }
+                  />
+                )}
+                {coupon.metadata[COUPON_METADATA_KEYS.SYNC_ERROR] && (
+                  <DetailField
+                    label={t(AppLocales.Admin.Coupons.Detail.SyncError)}
+                    value={
+                      <span className="font-mono text-xs text-error">
+                        {coupon.metadata[COUPON_METADATA_KEYS.SYNC_ERROR]}
+                      </span>
+                    }
+                  />
+                )}
+              </DetailGrid>
             </DetailSection>
           )}
 

@@ -10,10 +10,9 @@ import ProductController from "../product.controller";
 import { AdminProductForm } from "./AdminProductForm";
 import { AlertDialog } from "../../components";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminProductCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Products.CreateTitle)} | Admin`);
 
   const navigate = useNavigate();

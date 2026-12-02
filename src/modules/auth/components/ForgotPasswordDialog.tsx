@@ -1,7 +1,7 @@
 // src/design/components/auth/ForgotPasswordDialog.tsx
 
 import React, { useState } from "react";
-import { useCountdown, useTranslate } from "../../../hooks";
+import { useCountdown } from "../../../hooks";
 import {
   Button,
   Dialog,
@@ -12,7 +12,7 @@ import {
 import { useToast, useLoading } from "../../../contexts";
 import { DialogAuthSteps, TAuthStep } from "..";
 import { AuthController } from "..";
-import { AppLocales } from "../../../locales/app_locales";
+import { AppLocales, t } from "../../../locales";
 import { ButtonVariants } from "../../../design";
 
 interface IForgotPasswordDialogProps {
@@ -30,7 +30,6 @@ export const ForgotPasswordDialog: React.FC<IForgotPasswordDialogProps> = ({
   onClose,
   onBack,
 }) => {
-  const t = useTranslate();
   const { success } = useToast();
   const { isLoading, setLoading } = useLoading();
   const [localEmail, setLocalEmail] = useState(email);

@@ -9,7 +9,7 @@ import {
   type TAdminActionsType,
 } from "../constants";
 import { AdminActionButton } from "./AdminActionButton";
-import { useTranslate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 import { iconsLib } from "../../../assets";
 
 export interface IAdminTableAction {
@@ -91,7 +91,6 @@ export const AdminTableActions: React.FC<IAdminTableActionsProps> = ({
   actions,
   resource,
 }) => {
-  const t = useTranslate();
 
   return (
     <div

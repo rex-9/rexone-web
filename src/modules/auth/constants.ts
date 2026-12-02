@@ -4,6 +4,22 @@ export const DialogParams = {
   DIALOG: "dialog",
   STEP: "step",
   AUTH: "auth",
+  FEEDBACK: "feedback",
+  CHECKOUT: "checkout",
+} as const;
+
+export const AUTH_QUERY_PARAMS = {
+  EMAIL: "email",
+  OTP: "otp",
+  FULL_NAME: "fullName",
+  USERNAME: "username",
+  CHALLENGE_TOKEN: "challenge_token",
+  RESET_PASSWORD_TOKEN: "reset_password_token",
+  MESSAGE: "message",
+  ERROR: "error",
+  PASSWORD: "password",
+  CONFIRM_PASSWORD: "confirmPassword",
+  PASSWORD_CONFIRMATION: "password_confirmation",
 } as const;
 
 export const DialogAuthSteps = {

@@ -48,6 +48,7 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [U13. Human-Readable Code, Plain English \& Zero Alien Syntax](#u13-human-readable-code-plain-english--zero-alien-syntax)
   - [U14. Zero-JSON LLM Pipeline Law: LLM Never Eats JSON, LLM Never Spits JSON](#u14-zero-json-llm-pipeline-law-llm-never-eats-json-llm-never-spits-json)
   - [U15. Deterministic Metadata Transparency & Anti-Gambling Law](#u15-deterministic-metadata-transparency--anti-gambling-law)
+  - [U16. Universal Design System Synchronization & Tri-Repo Parity Law](#u16-universal-design-system-synchronization--tri-repo-parity-law)
 - [⚙️ Part I: RexOne Core Architectural Laws (Backend / Rails API)](#️-part-i-rexone-core-architectural-laws-backend--rails-api)
   - [C1. Strict 3-Tier MCS Architecture (Model, Controller, Service)](#c1-strict-3-tier-mcs-architecture-model-controller-service)
   - [C2. Standardized JSON:API Envelope](#c2-standardized-jsonapi-envelope)
@@ -58,8 +59,7 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [C7. Background Jobs (Solid Queue) \& Dedicated Queues](#c7-background-jobs-solid-queue--dedicated-queues)
   - [C8. Localization \& Message Catalogs (`MessageService::*`)](#c8-localization--message-catalogs-messageservice)
   - [C9. 100% Passing RSpec \& OpenAPI / Swagger Synchronization](#c9-100-passing-rspec--openapi--swagger-synchronization)
-  - [C10. Database Schema Documentation Law (`docs/SCHEMA.md`)](#c10-database-schema-documentation-law-docsschemamd)
-  - [C11. Rails Internal Dashboards vs. Client Admin Portal Boundary](#c11-rails-internal-dashboards-vs-client-admin-portal-boundary)
+  - [C10. Rails Internal Dashboards vs. Client Admin Portal Boundary](#c10-rails-internal-dashboards-vs-client-admin-portal-boundary)
 - [💻 Part II: RexOne Web Architectural Laws (Frontend / React 19)](#-part-ii-rexone-web-architectural-laws-frontend--react-19)
   - [W1. Design System \& Component Law (`src/design/`)](#w1-design-system--component-law-srcdesign)
   - [W2. Automated Theming \& Pure Tailwind v4 Continuous Spacing](#w2-automated-theming--pure-tailwind-v4-continuous-spacing)
@@ -71,7 +71,6 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [W8. Centralized API Response Parsing (`ApiService`)](#w8-centralized-api-response-parsing-apiservice)
   - [W9. End-to-End (E2E) Testing Law (Playwright Page Object Models)](#w9-end-to-end-e2e-testing-law-playwright-page-object-models)
   - [W10. Module Boundary Law (`src/modules/<feature>/`)](#w10-module-boundary-law-srcmodulesfeature)
-  - [W11. Dashboard Separation Law (Infrastructure APM vs. Client Admin)](#w11-dashboard-separation-law-infrastructure-apm-vs-client-admin)
 - [📱 Part III: RexOne Mobile Architectural Laws (Mobile / Flutter)](#-part-iii-rexone-mobile-architectural-laws-mobile--flutter)
   - [M1. Design System \& Layout Doctrine (`lib/design/`)](#m1-design-system--layout-doctrine-libdesign)
   - [M2. Theme-Aware Styling \& Context Extensions (`context.colors.*`)](#m2-theme-aware-styling--context-extensions-contextcolors)
@@ -82,7 +81,6 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [M7. Real-Time ActionCable Resilience \& Offline Recovery](#m7-real-time-actioncable-resilience--offline-recovery)
   - [M8. Testing Law (Unit, Widget \& Integration Tests)](#m8-testing-law-unit-widget--integration-tests)
   - [M9. Module Boundary Law (`lib/modules/<feature>/`)](#m9-module-boundary-law-libmodulesfeature)
-  - [M10. Device Local Timezone Presentation](#m10-device-local-timezone-presentation)
 - [🛡️ Quick-Reference Compliance Matrix \& Enforcement Protocol](#️-quick-reference-compliance-matrix--enforcement-protocol)
 
 ---
@@ -193,9 +191,26 @@ The following foundational principles apply universally across all three reposit
 - **Public API & OpenAPI / Swagger Transparency**:
   - REST and WebSocket interfaces MUST explicitly document every allowable metadata property and its data type in OpenAPI / Swagger specifications (`spec/openapi/v1.rb`).
   - Generic untyped declarations like `{ type: :object, description: "Arbitrary JSONB metadata" }` or unstructured dictionaries are strictly forbidden. Clients, SDKs, and developers must have total deterministic visibility into exact schema shapes.
+- **Zero Column Duplication & Main-Column Supremacy**:
+  - NEVER duplicate an existing main database column inside a `metadata` JSONB payload (e.g. `client_versions.is_force_update`, `feedbacks.page`, or indexed `user_notifications.operation_id` / `operation_type` / `operation_status`).
+  - Expandable `metadata` columns stay on domain tables strictly for contextual, variable, or channel-agnostic attributes (e.g. `cta_text`, `release_notes`, `min_os_version`, `viewport`, `locale`) that propagate cleanly across every channel (In-App, Push, Email), while canonical structural, filterable, and operational lifecycle fields live exclusively as indexed top-level columns consistently across Core, Web, and Mobile.
 - **Provider Gateway Boundary**:
   - Domain metadata classes encapsulate internal domain contracts and lifecycle tracking.
   - External provider payloads (e.g. Stripe, OpenAI, Google Play, Apple App Store) must be deterministically mapped, filtered, and stripped of internal metadata keys before dispatch. Provider concerns must never pollute domain metadata schemas.
+
+### U16. Universal Design System Synchronization & Tri-Repo Parity Law
+
+- **Tri-Repository Design System Single Source of Truth**: The Design System is a unified, ecosystem-wide contract spanning all three repositories:
+  - **RexOne Core (`rexone-core`)**: `DesignConstants` (`app/constants/design_constants.rb`), `app/assets/stylesheets/tokens.css`, `app/assets/stylesheets/admin.css`, and transactional email layouts (`app/views/layouts/mailer.html.erb`, `app/views/user_mailer/`).
+  - **RexOne Web (`rexone-web`)**: `src/design/elements/`, `src/design/constants/`, `src/design/styles/`, `src/design/components/`, and `src/design/pages/`.
+  - **RexOne Mobile (`rexone_mobile`)**: `lib/design/elements/`, `lib/design/constants/`, `lib/design/components/`, and `lib/design/extensions/`.
+- **100% Token & Aesthetic Parity Across All 3 Repositories**:
+  - Brand palette (`primary`, `primaryLight`, `primaryDark`, `secondary`, `accent`), semantic status tokens (`success`, `warning`, `error`, `info`), Day & Night theme surfaces (`background`, `surface`, `card`, `border`, `divider`), typography font stacks, spacing scales, border radii, and elevation/glow shadows MUST remain in **100% deterministic synchronization** across Core, Web, and Mobile.
+  - Any addition, modification, or rebranding of a design token, color hex, font family, or theme contract in one repository MUST be propagated synchronously across all three repositories in lockstep. Visual or token drift between Core dashboards/emails, Web client, and Mobile client is strictly forbidden.
+- **Universal Contrast Hierarchy (`bg secondary ➔ text primary`, `text secondary ➔ bg primary`)**:
+  - Every surface, button, badge, chip, card, and mailer/dashboard template across all three repositories MUST enforce high-contrast optical legibility under both Day (Light) and Night (Dark) themes: secondary backgrounds strictly resolve foreground text and icons to primary dark tones, and primary backgrounds strictly resolve foreground text and icons to secondary light or on-primary contrast.
+- **Cross-Platform Component & Variant Parity**:
+  - Reusable UI primitives (`Button` $\leftrightarrow$ `AppButton`, `Badge` $\leftrightarrow$ `AppBadge`, `Card` $\leftrightarrow$ `AppCard`, `Dialog`/`ConfirmDialog` $\leftrightarrow$ `AppDialog`, `TextInput` $\leftrightarrow$ `AppInputField`, `Dropdown` $\leftrightarrow$ `AppDropdown`, `Toggle` $\leftrightarrow$ `AppToggle`, `Toast` $\leftrightarrow$ `AppSnackbar`, `LoadingOverlay` $\leftrightarrow$ `AppLoading`) MUST maintain semantic variant parity and zero ad-hoc inline overrides outside the Design System.
 
 ---
 
@@ -291,7 +306,8 @@ Service Layer (app/services/)
 
 ### C8. Localization & Message Catalogs (`MessageService::*`)
 
-- User-facing strings and error messages MUST be defined in `config/locales/` (`en.yml`, `es.yml`, `my.yml`) and accessed via `MessageService::*` catalogs.
+- **ISO 639-1 Language Codes vs. ISO 3166-1 Country Codes**: Language/locale identifiers strictly follow **ISO 639-1** two-letter language codes (`en`, `es`, `my`, `vi`), while two-letter country/region codes follow **ISO 3166-1 alpha-2** (`US`, `MM`, `VN` — e.g. regional BCP 47 tags `en_US`, `my_MM`, `vi_VN`). Never confuse country codes (`vn`, `mm`) with language codes (`vi`, `my`).
+- User-facing strings and error messages MUST be defined in `config/locales/` and accessed via `MessageService::*` catalogs.
 - `ApplicationController#switch_locale` automatically inspects `X-Locale` or `Accept-Language` headers and wraps requests in `I18n.with_locale`.
 
 ### C9. 100% Passing RSpec & OpenAPI / Swagger Synchronization
@@ -299,12 +315,7 @@ Service Layer (app/services/)
 - **100% Passing Tests**: Full RSpec suite (`bundle exec rspec`) must pass with 0 failures before any commit.
 - **OpenAPI / Swagger Sync**: OpenAPI definitions in `spec/openapi/` and generated docs (`swagger/v1/swagger.yaml`) must be updated and kept in sync with every API change.
 
-### C10. Database Schema Documentation Law (`docs/SCHEMA.md`)
-
-- `docs/SCHEMA.md` MUST be updated synchronously EVERY TIME the database schema is updated or `ApplicationRecord` models are altered.
-- **Omission Rule**: Keep `docs/SCHEMA.md` focused strictly on **Core Application Records**. NEVER include background engine / APM telemetry tables (`solid_queue_*`, `solid_cable_*`, `solid_cache_*`, `rails_pulse_*`, `rails_error_dashboard_*`).
-
-### C11. Rails Internal Dashboards vs. Client Admin Portal Boundary
+### C10. Rails Internal Dashboards vs. Client Admin Portal Boundary
 
 - **Rails Internal Dashboards (`/admin`, `/red`, `/solid_queue`, `/pulse`)**: Reserved **strictly for Super Admins** (`super_admin`) for low-level system infrastructure, raw database inspection, job worker health, cache inspect, and server profiling.
 - **Client Admin Portal (`/v1/admin/*` and Web `/admin/*`)**: The primary business, operational, and customer support portal for all authorized staff and sub-admins (`super_admin`, `admin`, and `*_admin` roles).
@@ -393,11 +404,6 @@ Transport Layer   (src/services/api.service.ts)
   - Flat root files: `<feature>.controller.ts`, `<feature>.service.ts`, `constants.ts`, `types.ts`, `index.ts`.
 - Code outside `src/modules/` is strictly shared infrastructure (`src/design/`, `src/services/`, `src/constants/`, `src/contexts/`, `src/models/`, `src/routes/`, `src/locales/`, `src/helpers/`, `src/hooks/`, `src/atoms.ts`).
 
-### W11. Dashboard Separation Law (Infrastructure APM vs. Client Admin)
-
-- **Rails Infrastructure Dashboards**: Rails Pulse (hardware/latency), RED (Ruby 500s), Solid Queue (jobs), Administrate (DB tables).
-- **Client Admin Panel**: Business KPIs, RBAC governance, catalogue, feedback inbox, client telemetry (`Log::Client` for frontend exceptions). Zero duplication of server infrastructure metrics.
-
 ---
 
 # 📱 Part III: RexOne Mobile Architectural Laws (Mobile / Flutter)
@@ -465,10 +471,6 @@ Transport Layer   (lib/services/api.service.dart)
 - Feature domains live inside `lib/modules/<feature_name>/` (`data/`, `controllers/`, `services/`, `pages/`, `widgets/`).
 - Shared foundation code lives in `lib/design/`, `lib/services/`, `lib/constants/`, `lib/models/`, `lib/helpers/`, `lib/locales/`, `lib/routes/`.
 
-### M10. Device Local Timezone Presentation
-
-- Backend operates in UTC. Mobile client sends dates in UTC ISO 8601 strings and formats timestamps into the device's local timezone for display.
-
 ---
 
 # 🛡️ Quick-Reference Compliance Matrix & Enforcement Protocol
@@ -478,7 +480,7 @@ Transport Layer   (lib/services/api.service.dart)
 | **Architectural Pattern** | 3-Tier MCS (`models`, `controllers`, `services`)    | 4-Tier MVCS (`models`, `views`, `controllers`, `services`) | 4-Tier GetX MVCS (`GetView`, `GetxController`, `GetxService`) |
 | **State Management**      | Database transactions, Redis, Solid Queue           | Jotai atoms (`AtomService.getAtom()`)                      | GetX reactive (`.obs`, `GetStorage`)                          |
 | **Async Loading**         | ActiveJob (`SolidQueue`) background queues          | Universal `LoadingContext` (`useLoading()`)                | `ApiService` with loading overlay                             |
-| **Design System**         | N/A (Headless JSON API)                             | `src/design/` (Zero components outside)                    | `lib/design/` (Tokens, `Design.space.*`)                      |
+| **Design System (Law U16)** | `DesignConstants` & `tokens.css` (Admin & Mailers)  | `src/design/` (Zero components outside)                    | `lib/design/` (Tokens, `Design.*`, `App*` widgets)            |
 | **Media & Storage**       | Centralized `assets` table, `storage_key`           | `src/assets/index.ts`, `iconsLib`, `Asset`                 | Distributed `assets` link, semantic widgets                   |
 | **Pagination**            | `pagy, records = pagy(collection)` via `PagyHelper` | `parsePagyList<T>` via `api.service.ts`                    | `parsePagyList<T>` via `ApiService`                           |
 | **Lifecycle Deletion**    | `discard` (soft) & `undiscard` (restore)            | `handleDiscard` (active), `handleDestroy` (bin)            | `AppDialog.confirm` discard / recycle bin                     |

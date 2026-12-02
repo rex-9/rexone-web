@@ -11,28 +11,33 @@ import {
   ConfirmEmailDialog,
   ForgotPasswordDialog,
 } from ".";
-import { DialogParams, DialogAuthSteps, TAuthStep } from "..";
+import {
+  AUTH_QUERY_PARAMS,
+  DialogParams,
+  DialogAuthSteps,
+  TAuthStep,
+} from "..";
 import { useAuth } from "../../../contexts";
 import { AtomService } from "../../../services";
 import { StorageKeys } from "../../../constants";
 
 const SENSITIVE_AUTH_QUERY_KEYS = [
-  "password",
-  "confirmPassword",
-  "password_confirmation",
+  AUTH_QUERY_PARAMS.PASSWORD,
+  AUTH_QUERY_PARAMS.CONFIRM_PASSWORD,
+  AUTH_QUERY_PARAMS.PASSWORD_CONFIRMATION,
 ] as const;
 
 const AUTH_QUERY_KEYS = [
   DialogParams.DIALOG,
   DialogParams.STEP,
-  "email",
-  "otp",
-  "fullName",
-  "username",
-  "challenge_token",
-  "reset_password_token",
-  "message",
-  "error",
+  AUTH_QUERY_PARAMS.EMAIL,
+  AUTH_QUERY_PARAMS.OTP,
+  AUTH_QUERY_PARAMS.FULL_NAME,
+  AUTH_QUERY_PARAMS.USERNAME,
+  AUTH_QUERY_PARAMS.CHALLENGE_TOKEN,
+  AUTH_QUERY_PARAMS.RESET_PASSWORD_TOKEN,
+  AUTH_QUERY_PARAMS.MESSAGE,
+  AUTH_QUERY_PARAMS.ERROR,
   ...SENSITIVE_AUTH_QUERY_KEYS,
 ] as const;
 
@@ -58,9 +63,9 @@ export const AuthDialog: React.FC = () => {
   const isOpen = searchParams.get(DialogParams.DIALOG) === DialogParams.AUTH;
 
   const rawStep = searchParams.get(DialogParams.STEP) || DialogAuthSteps.INITIAL;
-  const email = searchParams.get("email") || "";
-  const fullName = searchParams.get("fullName") || "";
-  const username = searchParams.get("username") || "";
+  const email = searchParams.get(AUTH_QUERY_PARAMS.EMAIL) || "";
+  const fullName = searchParams.get(AUTH_QUERY_PARAMS.FULL_NAME) || "";
+  const username = searchParams.get(AUTH_QUERY_PARAMS.USERNAME) || "";
 
   // Store passwords in memory, NOT in URL
   const [password, setPassword] = useState("");
@@ -74,15 +79,25 @@ export const AuthDialog: React.FC = () => {
     const hasSensitiveParams = SENSITIVE_AUTH_QUERY_KEYS.some((key) =>
       searchParams.has(key),
     );
+    const hasAuthDialog =
+      searchParams.get(DialogParams.DIALOG) === DialogParams.AUTH;
+    const hasAuthParams =
+      isAuthenticated &&
+      AUTH_QUERY_KEYS.some((key) =>
+        key === DialogParams.DIALOG ? hasAuthDialog : searchParams.has(key),
+      );
 
-    if (!isAuthenticated && !hasSensitiveParams) return;
+    if (!hasSensitiveParams && !hasAuthParams) return;
 
     const params = new URLSearchParams(searchParams);
     const keysToDelete = isAuthenticated
       ? AUTH_QUERY_KEYS
       : SENSITIVE_AUTH_QUERY_KEYS;
 
-    keysToDelete.forEach((key) => params.delete(key));
+    keysToDelete.forEach((key) => {
+      if (key === DialogParams.DIALOG && !hasAuthDialog) return;
+      params.delete(key);
+    });
 
     setPassword("");
     setConfirmPassword("");
@@ -92,7 +107,11 @@ export const AuthDialog: React.FC = () => {
   const handleClose = () => {
     AtomService.remove(StorageKeys.CONTINUE_URL);
     const params = new URLSearchParams(searchParams);
-    AUTH_QUERY_KEYS.forEach((key) => params.delete(key));
+    const hasAuthDialog = params.get(DialogParams.DIALOG) === DialogParams.AUTH;
+    AUTH_QUERY_KEYS.forEach((key) => {
+      if (key === DialogParams.DIALOG && !hasAuthDialog) return;
+      params.delete(key);
+    });
     setSearchParams(params, { replace: true });
     setPassword("");
     setConfirmPassword("");
@@ -103,14 +122,14 @@ export const AuthDialog: React.FC = () => {
     extra?: Record<string, string>,
   ) => {
     const params = new URLSearchParams(searchParams);
-    params.set("step", newStep);
+    params.set(DialogParams.STEP, newStep);
     if (extra) {
       Object.entries(extra).forEach(([key, value]) => {
-        if (key === "password") {
+        if (key === AUTH_QUERY_PARAMS.PASSWORD) {
           setPassword(value);
           return;
         }
-        if (key === "confirmPassword") {
+        if (key === AUTH_QUERY_PARAMS.CONFIRM_PASSWORD) {
           setConfirmPassword(value);
           return;
         }

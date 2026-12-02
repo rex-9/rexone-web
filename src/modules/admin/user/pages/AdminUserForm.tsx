@@ -14,7 +14,7 @@ import { Button, Image } from "../../../../design";
 import { ButtonVariants, ComponentSizes } from "../../../../design/constants";
 import { iconsLib } from "../../../../assets";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { AdminAssetSelectDialog } from "../../asset/components/AdminAssetSelectDialog";
 import { ASSET_TYPES } from "../../asset/constants";
 
@@ -33,7 +33,6 @@ export const AdminUserForm: React.FC<IAdminUserFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const t = useTranslate();
   const initialRoleIds = useMemo(
     () => user?.iam?.roles.map((role) => role.id) ?? [],
     [user],

@@ -3,7 +3,7 @@ import axios, { AxiosHeaders, AxiosRequestConfig } from "axios";
 import AppConfig from "../AppConfig";
 import AppRoutes from "../AppRoutes";
 import { Platform, StorageKeys } from "../constants";
-import { AppLocales, getApiLocale, translate } from "../locales";
+import { AppLocales, getApiLocale, t } from "../locales";
 import {
   IApiEnvelope,
   IApiPagination,
@@ -50,7 +50,7 @@ const handleUnauthorized = () => {
   nextUrl.searchParams.set("step", DialogAuthSteps.INITIAL);
   nextUrl.searchParams.set(
     "message",
-    translate(AppLocales.Auth.Shared.SessionExpired),
+    t(AppLocales.Auth.Shared.SessionExpired),
   );
   window.location.assign(nextUrl.toString());
 };

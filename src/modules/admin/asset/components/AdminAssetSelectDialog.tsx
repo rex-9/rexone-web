@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Dialog, Button, SearchInput, Image, Badge } from "../../../../design";
 import { ButtonVariants, ComponentSizes } from "../../../../design/constants";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { useLoading } from "../../../../contexts/LoadingContext";
 import { useToast } from "../../../../contexts/ToastContext";
 import {
@@ -37,7 +37,6 @@ export const AdminAssetSelectDialog: React.FC<IAdminAssetSelectDialogProps> = ({
   title,
   selectedAssetId,
 }) => {
-  const t = useTranslate();
   const toast = useToast();
   const { isLoading, setLoading } = useLoading();
   const [assets, setAssets] = useState<IAsset[]>([]);

@@ -1,6 +1,6 @@
 // src/modules/admin/notification/pages/AdminUserNotificationsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
@@ -25,7 +25,7 @@ import {
   useSort,
   SORT_ORDERS,
 } from "../../../../hooks";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import type { IApiPagination } from "../../../../models";
 import {
   AdminBatchActionBar,
@@ -61,7 +61,6 @@ interface IAdminUserNotificationsPageProps {
 export const AdminUserNotificationsPage: React.FC<
   IAdminUserNotificationsPageProps
 > = ({ view: initialView = ADMIN_VIEW_MODES.ACTIVE, embedded = false }) => {
-  const t = useTranslate();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const toast = useToast();
@@ -199,7 +198,6 @@ export const AdminUserNotificationsPage: React.FC<
     sortBy,
     sortOrder,
     statusFilter,
-    t,
     toast,
   ]);
 
@@ -384,7 +382,7 @@ export const AdminUserNotificationsPage: React.FC<
     }
   };
 
-  const batchActions = useMemo(() => {
+  const batchActions = (() => {
     if (isActive) {
       return [
         {
@@ -413,9 +411,9 @@ export const AdminUserNotificationsPage: React.FC<
         onClick: () => setIsBatchDestroyOpen(true),
       },
     ];
-  }, [isActive, t]);
+  })();
 
-  const columns: IAdminTableColumn<IAdminUserNotification>[] = useMemo(() => {
+  const columns: IAdminTableColumn<IAdminUserNotification>[] = (() => {
     const base: IAdminTableColumn<IAdminUserNotification>[] = [
       {
         key: "recipient",
@@ -556,7 +554,7 @@ export const AdminUserNotificationsPage: React.FC<
     ];
 
     return base;
-  }, [isActive, t]);
+  })();
 
   const content = (
     <div className="space-y-4">

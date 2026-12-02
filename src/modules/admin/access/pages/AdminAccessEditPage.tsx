@@ -12,12 +12,11 @@ import { ButtonVariants, ButtonSizes } from "../../../../design/constants";
 import AccessController from "../access.controller";
 import type { IAdminAccess } from "../types";
 import { AlertDialog, AdminState, PageHeader } from "../../components";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { ADMIN_ACTIONS } from "../../constants";
 import { AdminAccessForm, type IAdminAccessFormValues } from "./AdminAccessForm";
 
 export const AdminAccessEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(
     `${t(AppLocales.Admin.Accesses.ExtendDialog.Title)} | Admin`,
   );
@@ -49,7 +48,7 @@ export const AdminAccessEditPage: React.FC = () => {
     };
 
     void loadAccess();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (values: IAdminAccessFormValues) => {
     if (!id || !access) return;

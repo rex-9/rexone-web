@@ -23,7 +23,7 @@ import {
   ButtonVariants,
 } from "../../../../design/constants";
 import { usePermissions } from "../../../../hooks";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   AdminState,
   ConfirmDialog,
@@ -32,6 +32,7 @@ import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
 import NotificationController from "../notification.controller";
 import { NOTIFICATION_ADMIN_TABS } from "../constants";
+import { ASYNC_OPERATION_STATUSES } from "../../../notification/constants";
 import type { IAdminUserNotification } from "../types";
 
 const loadUserNotification = async (id: string) => {
@@ -41,7 +42,6 @@ const loadUserNotification = async (id: string) => {
 
 export const AdminUserNotificationDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const navigate = useNavigate();
   const toast = useToast();
   const { can } = usePermissions();
@@ -254,6 +254,20 @@ export const AdminUserNotificationDetailPage: React.FC = () => {
                   </a>
                 </div>
               )}
+
+              {notification.metadata?.cta_text && (
+                <div>
+                  <span className="text-caption text-xs font-semibold uppercase tracking-wider text-base-content/60 block mb-1">
+                    {t(
+                      AppLocales.Admin.Notifications.UserNotifications.Detail
+                        .CtaText,
+                    )}
+                  </span>
+                  <span className="text-body-s font-medium text-base-content">
+                    {notification.metadata.cta_text}
+                  </span>
+                </div>
+              )}
             </div>
           </DetailSection>
 
@@ -423,15 +437,17 @@ export const AdminUserNotificationDetailPage: React.FC = () => {
                   value={
                     <Badge
                       variant={
-                        notification.operation_status === "completed" ||
-                        notification.operation_status === "ready"
+                        notification.operation_status ===
+                        ASYNC_OPERATION_STATUSES.COMPLETED
                           ? BadgeVariants.SUCCESS
-                          : notification.operation_status === "failed"
+                          : notification.operation_status ===
+                              ASYNC_OPERATION_STATUSES.FAILED
                             ? BadgeVariants.ERROR
                             : BadgeVariants.INFO
                       }
                     >
-                      {notification.operation_status || "N/A"}
+                      {notification.operation_status ||
+                        t(AppLocales.Common.NotAvailable)}
                     </Badge>
                   }
                 />
@@ -440,19 +456,40 @@ export const AdminUserNotificationDetailPage: React.FC = () => {
           )}
 
           {/* Metadata Section */}
-          <DetailSection
-            title={t(
-              AppLocales.Admin.Notifications.UserNotifications.Detail
-                .MetadataSection,
-            )}
-            icon={iconsLib.document}
-          >
-            <pre className="max-h-72 overflow-auto rounded-lg bg-base-300/60 p-4 font-mono text-xs text-base-content border border-base-300">
-              {hasMetadata
-                ? JSON.stringify(notification.metadata, null, 2)
-                : "{}"}
-            </pre>
-          </DetailSection>
+          {hasMetadata && (
+            <DetailSection
+              title={t(
+                AppLocales.Admin.Notifications.UserNotifications.Detail
+                  .MetadataSection,
+              )}
+              icon={iconsLib.document}
+            >
+              <DetailGrid columns={2}>
+                {Object.entries(notification.metadata)
+                  .filter(
+                    ([, value]) =>
+                      value !== null && value !== undefined && value !== "",
+                  )
+                  .map(([key, value]) => (
+                    <DetailField
+                      key={key}
+                      label={key.replace(/_/g, " ")}
+                      value={
+                        typeof value === "object" ? (
+                          <span className="font-mono text-xs break-all">
+                            {JSON.stringify(value)}
+                          </span>
+                        ) : (
+                          <span className="font-mono text-xs break-all">
+                            {String(value)}
+                          </span>
+                        )
+                      }
+                    />
+                  ))}
+              </DetailGrid>
+            </DetailSection>
+          )}
 
           {/* Actions Bar at the bottom in a row side by side right aligned */}
           <div className="flex flex-wrap items-center justify-end gap-3 pt-2">

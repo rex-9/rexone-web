@@ -8,7 +8,7 @@ import {
   parseUtcDate,
   type TDateTimeValue,
 } from "../../../helpers/date.helper";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { cn } from "../../helpers";
 
 export const DateTimeFormats = {
@@ -36,7 +36,6 @@ export const DateTime: React.FC<IDateTimeProps> = ({
   className,
   fallback,
 }) => {
-  const t = useTranslate();
   const date = parseUtcDate(value);
   if (!date) return <>{fallback ?? t(AppLocales.Common.NotAvailable)}</>;
 

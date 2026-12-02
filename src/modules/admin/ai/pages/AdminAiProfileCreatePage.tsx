@@ -18,17 +18,17 @@ import {
   AlertDialog,
   FormActionRow,
   FormContainer,
+  NumberInput,
   TextInput,
   TextArea,
   Toggle,
 } from "../../components";
 import { AI_CUSTOM_MODEL_OPTION } from "../constants";
 import { formatAiRatePerMillion } from "../helpers/aiCost.helper";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import type { IAdminAiConfig, IAdminAiProfileFormValues } from "../types";
 
 export const AdminAiProfileCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Ai.ProfileCreateTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -125,7 +125,7 @@ export const AdminAiProfileCreatePage: React.FC = () => {
     [config],
   );
 
-  const modelOptions = useMemo(() => {
+  const modelOptions = (() => {
     const list = selectedProvider?.models || [];
     return [
       ...list.map((m) => ({ value: m.model, label: m.model })),
@@ -134,7 +134,7 @@ export const AdminAiProfileCreatePage: React.FC = () => {
         label: t(AppLocales.Admin.Ai.CustomModel),
       },
     ];
-  }, [selectedProvider, t]);
+  })();
 
   const handleProviderChange = (newProvider: string) => {
     setProvider(newProvider);
@@ -393,29 +393,26 @@ export const AdminAiProfileCreatePage: React.FC = () => {
           </div>
 
           <div className="grid gap-6 sm:grid-cols-3">
-            <TextInput
+            <NumberInput
               label={`${t(AppLocales.Admin.Ai.InputRate)} ($ / 1M)`}
-              type="number"
-              step="0.0001"
-              min="0"
+              min={0}
+              step={0.0001}
               value={inputCostPerMillion}
-              onChange={(e) => setInputCostPerMillion(e.target.value)}
+              onChange={(_val, raw) => setInputCostPerMillion(raw)}
             />
-            <TextInput
+            <NumberInput
               label={`${t(AppLocales.Admin.Ai.CachedRate)} ($ / 1M)`}
-              type="number"
-              step="0.0001"
-              min="0"
+              min={0}
+              step={0.0001}
               value={cachedCostPerMillion}
-              onChange={(e) => setCachedCostPerMillion(e.target.value)}
+              onChange={(_val, raw) => setCachedCostPerMillion(raw)}
             />
-            <TextInput
+            <NumberInput
               label={`${t(AppLocales.Admin.Ai.OutputRate)} ($ / 1M)`}
-              type="number"
-              step="0.0001"
-              min="0"
+              min={0}
+              step={0.0001}
               value={outputCostPerMillion}
-              onChange={(e) => setOutputCostPerMillion(e.target.value)}
+              onChange={(_val, raw) => setOutputCostPerMillion(raw)}
             />
           </div>
 
@@ -423,51 +420,50 @@ export const AdminAiProfileCreatePage: React.FC = () => {
             <Toggle
               label={t(AppLocales.Admin.Ai.ProfileForm.EnabledLabel)}
               checked={enabled}
-              onCheckedChange={(checked) => setEnabled(checked)}
+              onCheckedChange={setEnabled}
             />
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <TextInput
+            <NumberInput
               label={t(AppLocales.Admin.Ai.ProfileForm.TemperatureLabel)}
-              type="number"
-              step="0.05"
-              min="0"
-              max="2"
+              min={0}
+              max={2}
+              step={0.05}
               value={temperature}
-              onChange={(e) => setTemperature(e.target.value)}
+              onChange={(_val, raw) => setTemperature(raw)}
             />
 
-            <TextInput
+            <NumberInput
               label={t(AppLocales.Admin.Ai.ProfileForm.MaxOutputTokensLabel)}
-              type="number"
-              min="1"
+              allowDecimals={false}
+              min={1}
               value={maxOutputTokens}
-              onChange={(e) => setMaxOutputTokens(e.target.value)}
+              onChange={(_val, raw) => setMaxOutputTokens(raw)}
             />
 
-            <TextInput
+            <NumberInput
               label={t(AppLocales.Admin.Ai.ProfileForm.ContextMaxTokensLabel)}
-              type="number"
-              min="1"
+              allowDecimals={false}
+              min={1}
               value={contextMaxTokens}
-              onChange={(e) => setContextMaxTokens(e.target.value)}
+              onChange={(_val, raw) => setContextMaxTokens(raw)}
             />
 
-            <TextInput
+            <NumberInput
               label={t(AppLocales.Admin.Ai.ProfileForm.HistoryMaxMessagesLabel)}
-              type="number"
-              min="1"
+              allowDecimals={false}
+              min={1}
               value={historyMaxMessages}
-              onChange={(e) => setHistoryMaxMessages(e.target.value)}
+              onChange={(_val, raw) => setHistoryMaxMessages(raw)}
             />
 
-            <TextInput
+            <NumberInput
               label={t(AppLocales.Admin.Ai.ProfileForm.TimeoutSecondsLabel)}
-              type="number"
-              min="1"
+              allowDecimals={false}
+              min={1}
               value={timeoutSeconds}
-              onChange={(e) => setTimeoutSeconds(e.target.value)}
+              onChange={(_val, raw) => setTimeoutSeconds(raw)}
             />
           </div>
 

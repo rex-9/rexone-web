@@ -3,7 +3,7 @@ import { useAtom } from "jotai";
 import { useMarker } from "../contexts";
 import { useToast } from "../../../contexts/ToastContext";
 import atoms from "../../../atoms";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { sounds } from "../../../assets";
 import {
   Dropdown,
@@ -20,7 +20,6 @@ import {
 export const MarkerPopup: React.FC = () => {
   const { showToast } = useToast();
   const { addMarker, cleanMarkers } = useMarker();
-  const t = useTranslate();
   const [interval, setInterval] = useState(1);
   const [unit, setUnit] = useState<TMarkerTimeUnit>(MARKER_TIME_UNITS.MINUTES);
   const [startTime, setStartTime] = useAtom(atoms.startTimeAtom);

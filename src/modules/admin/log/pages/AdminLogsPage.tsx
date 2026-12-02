@@ -1,6 +1,6 @@
 // src/modules/admin/log/pages/AdminLogsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -47,7 +47,7 @@ import {
   ADMIN_LOG_TABLE_KEYS,
   type TAdminLogResolution,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { Admin } from "../..";
 
 interface IAdminLogsPageProps {
@@ -57,7 +57,6 @@ interface IAdminLogsPageProps {
 export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Logs.Title)} | Admin`
@@ -165,7 +164,6 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
     setLoading,
     sortBy,
     sortOrder,
-    t,
     view,
   ]);
 
@@ -188,7 +186,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
         result.error || t(AppLocales.Admin.Logs.Errors.RestoreFailed),
       );
     }
-  }, [loadLogs, setLoading, t, toast]);
+  }, [loadLogs, setLoading, toast]);
 
   const handleDiscard = async () => {
     if (!discardTarget) return;
@@ -226,8 +224,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
     }
   };
 
-  const columns: IAdminTableColumn<IAdminLog>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminLog>[] = [
       {
         key: ADMIN_LOG_TABLE_KEYS.SEVERITY,
         header: t(AppLocales.Admin.Logs.Table.Severity),
@@ -318,9 +315,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
           />
         ),
       },
-    ],
-    [handleUndiscard, t, view],
-  );
+    ];
 
   return (
     <div className="space-y-6">

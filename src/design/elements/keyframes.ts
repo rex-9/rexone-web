@@ -1,5 +1,6 @@
 // src/design/elements/keyframes.ts
 import { colors } from "./colors";
+import { textShadows } from "./shadows";
 
 /**
  * RexOne Design System - Animation Keyframes & Motion
@@ -14,13 +15,13 @@ export const keyframes = {
     },
     "100%": {
       color: colors.glowWhite,
-      textShadow: colors.effects.heroSign,
+      textShadow: textShadows.heroSign,
     },
   },
   blink: {
     "0%, 22%, 36%, 75%": {
       color: colors.glowWhite,
-      textShadow: colors.effects.heroSign,
+      textShadow: textShadows.heroSign,
     },
     "28%, 33%": {
       color: colors.primary,

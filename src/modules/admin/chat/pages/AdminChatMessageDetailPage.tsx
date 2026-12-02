@@ -13,7 +13,7 @@ import {
 } from "../../../../design";
 import { AdminState } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import ChatController from "../chat.controller";
 import type { IAdminChatMessage } from "../types";
 
@@ -23,7 +23,6 @@ const loadMessage = async (id: string) => {
 };
 export const AdminChatMessageDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const { record: message, error } = useAdminDetail<IAdminChatMessage>(
     id,
     loadMessage,

@@ -1,10 +1,9 @@
 import React from "react";
 import { AnalogClock, MarkerPopup, SupportLove } from "../components";
-import { useDocumentTitle, useTranslate } from "../../../hooks";
-import { AppLocales } from "../../../locales";
+import { useDocumentTitle } from "../../../hooks";
+import { AppLocales, t } from "../../../locales";
 
 export const AnapanaPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(t(AppLocales.Anapana.TimerTitle));
 
   return (

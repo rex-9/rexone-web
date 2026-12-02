@@ -41,13 +41,12 @@ import {
   ADMIN_ACCESS_STATUS,
   ADMIN_ACCESS_TABLE_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 import { DropdownSizes } from "../../../../design/constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
 
 export const AdminAccessesPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Accesses.Title)} | Admin`);
 
   const navigate = useNavigate();
@@ -138,7 +137,7 @@ export const AdminAccessesPage: React.FC = () => {
     }
 
     setLoading(false);
-  }, [can, page, statusFilter, searchQuery, setLoading, sortBy, sortOrder, t]);
+  }, [can, page, statusFilter, searchQuery, setLoading, sortBy, sortOrder]);
 
   useEffect(() => {
     if (!permissionsLoading) {
@@ -179,13 +178,13 @@ export const AdminAccessesPage: React.FC = () => {
                 {displayName}
               </span>
               {access.username && access.user_name && (
-                <span className="text-caption text-base-content opacity-50 text-xs">
+                <span className="text-caption text-base-content opacity-50">
                   (@{access.username})
                 </span>
               )}
             </div>
             {access.user_email && (
-              <div className="text-caption text-base-content opacity-60 text-xs">
+              <div className="text-caption text-base-content opacity-60">
                 {access.user_email}
               </div>
             )}
@@ -222,7 +221,9 @@ export const AdminAccessesPage: React.FC = () => {
       header: t(AppLocales.Admin.Accesses.Table.GrantedAt),
       sortKey: ADMIN_ACCESS_SORT_KEYS.CREATED_AT,
       className: "text-center",
-      render: (access) => <DateTime value={access.granted_at} format={DateTimeFormats.ADMIN} />,
+      render: (access) => (
+        <DateTime value={access.granted_at} format={DateTimeFormats.ADMIN} />
+      ),
     },
     {
       key: ADMIN_ACCESS_TABLE_KEYS.EXPIRES_AT,
@@ -238,7 +239,10 @@ export const AdminAccessesPage: React.FC = () => {
           );
         return (
           <div className="flex flex-col items-center justify-center text-center">
-            <DateTime value={access.expires_at} format={DateTimeFormats.ADMIN} />
+            <DateTime
+              value={access.expires_at}
+              format={DateTimeFormats.ADMIN}
+            />
             {access.remaining_days !== undefined &&
               access.remaining_days !== null &&
               access.remaining_days > 0 && (
@@ -388,7 +392,14 @@ export const AdminAccessesPage: React.FC = () => {
             sortBy={sortBy}
             sortOrder={sortOrder}
             onSort={handleSort}
-            onRowClick={(record) => navigate(AppRoutes.withId(AppRoutes.client.protected.admin.ACCESS_DETAIL, record.id))}
+            onRowClick={(record) =>
+              navigate(
+                AppRoutes.withId(
+                  AppRoutes.client.protected.admin.ACCESS_DETAIL,
+                  record.id,
+                ),
+              )
+            }
           />
           <AdminPagination
             pagination={pagination}

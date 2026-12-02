@@ -28,11 +28,8 @@ function isApiError(error: unknown): boolean {
 export function initErrorLogging() {
   // Unhandled promise rejections
   window.addEventListener("unhandledrejection", (event) => {
-    const error = event.reason;
-    if (!isApiError(error)) {
-      LogController.logError(error, {
-        eventType: "unhandled_rejection",
-      });
+    if (!isApiError(event.reason)) {
+      void LogController.logUnhandledRejection(event.reason);
     }
   });
 
@@ -41,14 +38,8 @@ export function initErrorLogging() {
     if (event.target && (event.target as HTMLElement).tagName === "SCRIPT") {
       return;
     }
-    const error = event.error;
-    if (error && !isApiError(error)) {
-      LogController.logError(error, {
-        eventType: "runtime_error",
-        sourceFile: event.filename,
-        lineNumber: event.lineno,
-        columnNumber: event.colno,
-      });
+    if (event.error && !isApiError(event.error)) {
+      void LogController.logWindowError(event);
     }
   });
 }

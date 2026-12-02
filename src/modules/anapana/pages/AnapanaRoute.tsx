@@ -1,11 +1,9 @@
 import React from "react";
 import { PageLayout } from "../../../design/pages";
-import { useTranslate } from "../../../hooks";
-import { AppLocales } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { AnapanaPage } from "./AnapanaPage";
 
 export const AnapanaRoute: React.FC = () => {
-  const t = useTranslate();
 
   return (
     <PageLayout

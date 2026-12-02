@@ -29,7 +29,7 @@ import {
   ADMIN_RESOURCES,
   ADMIN_COMMON_LABELS,
 } from "../../constants";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import AiController from "../ai.controller";
 import { ADMIN_AI_FILTER } from "../constants";
 import { formatAiRatePerMillion } from "../helpers/aiCost.helper";
@@ -38,7 +38,6 @@ import type { IAdminAiConfig, IAdminAiProfile } from "../types";
 export const AdminAiProfileDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const t = useTranslate();
   const toast = useToast();
   const { can } = usePermissions();
   const { isLoading, setLoading } = useLoading();
@@ -75,7 +74,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const providerMeta = useMemo(
     () =>
@@ -110,7 +109,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.DestroyProfile));
     }
-  }, [listPath, navigate, profile, setLoading, t, toast]);
+  }, [listPath, navigate, profile, setLoading, toast]);
 
   return (
     <div className="space-y-6">
@@ -398,9 +397,43 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                   title={t(AppLocales.Admin.Ai.ProfileDetail.Settings)}
                   icon={iconsLib.cube}
                 >
-                  <pre className="rounded-xl border border-glass-border bg-glass-card shadow-glass-card backdrop-blur-md p-4 font-mono text-xs overflow-x-auto text-base-content/90 max-h-60">
-                    {JSON.stringify(profile.settings, null, 2)}
-                  </pre>
+                  <DetailGrid columns={2}>
+                    {profile.settings.top_p != null && (
+                      <DetailField
+                        label={t(AppLocales.Admin.Ai.ProfileDetail.TopP)}
+                        value={String(profile.settings.top_p)}
+                      />
+                    )}
+                    {profile.settings.presence_penalty != null && (
+                      <DetailField
+                        label={t(
+                          AppLocales.Admin.Ai.ProfileDetail.PresencePenalty,
+                        )}
+                        value={String(profile.settings.presence_penalty)}
+                      />
+                    )}
+                    {profile.settings.frequency_penalty != null && (
+                      <DetailField
+                        label={t(
+                          AppLocales.Admin.Ai.ProfileDetail.FrequencyPenalty,
+                        )}
+                        value={String(profile.settings.frequency_penalty)}
+                      />
+                    )}
+                    {profile.settings.stop_sequences &&
+                      profile.settings.stop_sequences.length > 0 && (
+                        <DetailField
+                          label={t(
+                            AppLocales.Admin.Ai.ProfileDetail.StopSequences,
+                          )}
+                          value={
+                            <span className="font-mono text-xs">
+                              {profile.settings.stop_sequences.join(", ")}
+                            </span>
+                          }
+                        />
+                      )}
+                  </DetailGrid>
                 </DetailSection>
               )}
             </div>

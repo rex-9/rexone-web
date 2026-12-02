@@ -1,5 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
@@ -24,7 +23,7 @@ import {
   usePermissions,
   useSort,
 } from "../../../../hooks";
-import { AppLocales } from "../../../../locales/app_locales";
+import { AppLocales, t } from "../../../../locales";
 import type { IApiPagination } from "../../../../models";
 import {
   AdminBatchActionBar,
@@ -61,7 +60,6 @@ const money = (amount: number, currency: string = "usd") =>
   }).format(amount / 100);
 
 export const AdminCouponsPage: React.FC = () => {
-  const { t } = useTranslation();
   useDocumentTitle(t(AppLocales.Admin.Coupons.Title));
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();
@@ -166,7 +164,6 @@ export const AdminCouponsPage: React.FC = () => {
     permissionsLoading,
     can,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
@@ -291,7 +288,7 @@ export const AdminCouponsPage: React.FC = () => {
     }
   };
 
-  const batchActions = useMemo(() => {
+  const batchActions = (() => {
     if (!isDiscardedView) {
       return [
         {
@@ -320,10 +317,9 @@ export const AdminCouponsPage: React.FC = () => {
         onClick: () => setIsBatchDestroyOpen(true),
       },
     ];
-  }, [isDiscardedView, t]);
+  })();
 
-  const columns: IAdminTableColumn<ICoupon>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<ICoupon>[] = [
       {
         key: ADMIN_COUPON_COLUMNS.CODE,
         header: t(AppLocales.Admin.Coupons.Table.Code),
@@ -506,9 +502,7 @@ export const AdminCouponsPage: React.FC = () => {
           </div>
         ),
       },
-    ],
-    [canDelete, isDiscardedView, t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

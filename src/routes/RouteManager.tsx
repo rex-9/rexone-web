@@ -1,5 +1,6 @@
 // src/routes/RouteManager.tsx
 
+import { useTranslation } from "react-i18next";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -106,17 +107,20 @@ import {
 } from "../modules/admin";
 import { AnalyticsPageView } from "./AnalyticsPageView";
 
+const RootRouteShell = () => {
+  useTranslation();
+  return (
+    <>
+      <AnalyticsPageView />
+      <AuthDialog />
+      <Outlet />
+    </>
+  );
+};
+
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route
-      element={
-        <>
-          <AnalyticsPageView />
-          <AuthDialog />
-          <Outlet />
-        </>
-      }
-    >
+    <Route element={<RootRouteShell />}>
       <Route path={AppRoutes.client.public.ROOT}>
         <Route index element={<RootPage />} />
         <Route

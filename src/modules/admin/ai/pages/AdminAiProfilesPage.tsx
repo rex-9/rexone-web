@@ -48,10 +48,10 @@ import {
   ADMIN_AI_FILTER,
   ADMIN_AI_PROFILE_SORT_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { formatAiRatePerMillion } from "../helpers/aiCost.helper";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminAiProfilesPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Ai.ProfilesTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -120,7 +120,7 @@ export const AdminAiProfilesPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [searchInput, searchQuery, updateFilters]);
 
-  const providerFilterOptions = useMemo(() => {
+  const providerFilterOptions = (() => {
     const dynamicProviders = (config?.providers || []).map(
       (providerItem) => ({
         value: providerItem.key,
@@ -134,9 +134,9 @@ export const AdminAiProfilesPage: React.FC = () => {
       },
       ...dynamicProviders,
     ];
-  }, [config, t]);
+  })();
 
-  const modelFilterOptions = useMemo(() => {
+  const modelFilterOptions = (() => {
     const providers = config?.providers || [];
     const targetProviders = providerFilter
       ? providers.filter((providerItem) => providerItem.key === providerFilter)
@@ -158,7 +158,7 @@ export const AdminAiProfilesPage: React.FC = () => {
       },
       ...allModels,
     ];
-  }, [config, providerFilter, t]);
+  })();
 
   const presetKeySet = useMemo(
     () =>
@@ -168,17 +168,14 @@ export const AdminAiProfilesPage: React.FC = () => {
     [config],
   );
 
-  const statusFilterOptions = useMemo(
-    () => [
+  const statusFilterOptions = [
       {
         value: "",
         label: t(AppLocales.Admin.Ai.Filters.AllStatuses),
       },
       { value: ADMIN_AI_FILTER.ACTIVE, label: ADMIN_COMMON_LABELS.ACTIVE },
       { value: ADMIN_AI_FILTER.INACTIVE, label: ADMIN_COMMON_LABELS.INACTIVE },
-    ],
-    [t],
-  );
+    ];
 
   const loadProfiles = useCallback(async () => {
     if (!can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.AI_PROFILES)) return;
@@ -218,7 +215,6 @@ export const AdminAiProfilesPage: React.FC = () => {
     modelFilter,
     searchQuery,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
@@ -238,7 +234,7 @@ export const AdminAiProfilesPage: React.FC = () => {
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.SyncPrices));
     }
-  }, [setLoading, t, toast]);
+  }, [setLoading, toast]);
 
   const handleDestroy = useCallback(async () => {
     if (!destroyTarget) return;
@@ -253,10 +249,9 @@ export const AdminAiProfilesPage: React.FC = () => {
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.DestroyProfile));
     }
-  }, [destroyTarget, loadProfiles, setLoading, t, toast]);
+  }, [destroyTarget, loadProfiles, setLoading, toast]);
 
-  const columns: IAdminTableColumn<IAdminAiProfile>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminAiProfile>[] = [
       {
         key: "key",
         header: t(AppLocales.Admin.Ai.ProfilesTable.Key),
@@ -313,6 +308,41 @@ export const AdminAiProfilesPage: React.FC = () => {
             {profile.model}
           </span>
         ),
+      },
+      {
+        key: "pricing",
+        header: t(AppLocales.Admin.Ai.ProfilesTable.Pricing),
+        render: (profile) => {
+          const providerMeta = config?.providers.find(
+            (item) => item.key === profile.provider,
+          );
+          const modelMeta = providerMeta?.models.find(
+            (item) => item.model === profile.model,
+          );
+          if (
+            !modelMeta ||
+            (modelMeta.input_cost_per_million == null &&
+              modelMeta.output_cost_per_million == null)
+          ) {
+            return <span className="font-mono text-xs text-base-content/50">—</span>;
+          }
+          return (
+            <div className="flex flex-col gap-0.5 font-mono text-xs text-base-content/80">
+              <span>
+                {t(AppLocales.Admin.Ai.InputRate)}:{" "}
+                {formatAiRatePerMillion(modelMeta.input_cost_per_million)} ·{" "}
+                {t(AppLocales.Admin.Ai.OutputRate)}:{" "}
+                {formatAiRatePerMillion(modelMeta.output_cost_per_million)}
+              </span>
+              {modelMeta.cached_cost_per_million != null && (
+                <span className="text-base-content/60">
+                  {t(AppLocales.Admin.Ai.CachedRate)}:{" "}
+                  {formatAiRatePerMillion(modelMeta.cached_cost_per_million)}
+                </span>
+              )}
+            </div>
+          );
+        },
       },
       {
         key: "temperature",
@@ -409,9 +439,7 @@ export const AdminAiProfilesPage: React.FC = () => {
           );
         },
       },
-    ],
-    [config, navigate, presetKeySet, t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

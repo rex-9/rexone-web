@@ -10,8 +10,6 @@ export type AdminUserVersionPlatform =
 export interface IClientVersionMetadata {
   release_notes?: string;
   min_os_version?: string;
-  force_update?: boolean;
-  [key: string]: unknown;
 }
 
 export interface IAdminVersion {

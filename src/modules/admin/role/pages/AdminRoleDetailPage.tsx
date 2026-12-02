@@ -14,7 +14,7 @@ import {
   AdminState,
 } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import RoleController from "../role.controller";
 import type { IAdminRole } from "../types";
 
@@ -24,7 +24,6 @@ const loadRole = async (id: string) => {
 };
 export const AdminRoleDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const { record: role, error } = useAdminDetail<IAdminRole>(id, loadRole);
   const listPath = AppRoutes.client.protected.admin.ROLES;
   const permissions = Object.entries(role?.permissions ?? {}).flatMap(

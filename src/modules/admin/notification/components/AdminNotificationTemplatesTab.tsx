@@ -26,7 +26,7 @@ import {
   ButtonTypes,
   ButtonVariants,
 } from "../../../../design/constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import NotificationController from "../notification.controller";
 import type { IAdminNotificationTemplate } from "../types";
 import type { IApiPagination } from "../../../../models";
@@ -35,7 +35,6 @@ import { useLoading } from "../../../../contexts/LoadingContext";
 import { NOTIFICATION_CATEGORIES } from "../constants";
 
 export const AdminNotificationTemplatesTab: React.FC = () => {
-  const t = useTranslate();
   const toast = useToast();
   const navigate = useNavigate();
   const { isLoading, setLoading } = useLoading();

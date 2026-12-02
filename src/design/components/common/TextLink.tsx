@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { useTranslate } from "../../../locales";
+import { t } from "../../../locales";
 import { cn } from "../../helpers";
 
 export interface ITextLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -27,7 +27,6 @@ export const TextLink: React.FC<ITextLinkProps> = ({
   rel,
   ...rest
 }) => {
-  const t = useTranslate();
 
   const content = children ?? (typeof label === "string" ? t(label) : label);
 

@@ -11,7 +11,7 @@ import {
   DetailSection,
   StatusBadge,
 } from "../../../../design";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   AdminState,
 } from "../../components";
@@ -27,7 +27,6 @@ const loadVersion = async (id: string) => {
 
 export const AdminVersionDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const { record: version, error } = useAdminDetail<IAdminVersion>(
     id,
     loadVersion,
@@ -161,16 +160,33 @@ export const AdminVersionDetailPage: React.FC = () => {
             <AdminUserVersionsPage embedded />
           </DetailSection>
 
-          {version.metadata && Object.keys(version.metadata).length > 0 && (
-            <DetailSection
-              title={t(AppLocales.Admin.Common.Detail.Metadata)}
-              icon={iconsLib.cube}
-            >
-              <pre className="overflow-x-auto rounded-lg bg-surface-raised p-4 font-mono text-xs text-text-primary">
-                {JSON.stringify(version.metadata, null, 2)}
-              </pre>
-            </DetailSection>
-          )}
+          {version.metadata &&
+            (version.metadata.release_notes ||
+              version.metadata.min_os_version) && (
+              <DetailSection
+                title={t(AppLocales.Admin.Common.Detail.Metadata)}
+                icon={iconsLib.cube}
+              >
+                <DetailGrid columns={2}>
+                  {version.metadata.min_os_version && (
+                    <DetailField
+                      label={t(AppLocales.Admin.Versions.Detail.MinOsVersion)}
+                      value={
+                        <span className="font-mono text-xs">
+                          {version.metadata.min_os_version}
+                        </span>
+                      }
+                    />
+                  )}
+                  {version.metadata.release_notes && (
+                    <DetailField
+                      label={t(AppLocales.Admin.Versions.Detail.ReleaseNotes)}
+                      value={version.metadata.release_notes}
+                    />
+                  )}
+                </DetailGrid>
+              </DetailSection>
+            )}
         </>
       ) : null}
     </div>

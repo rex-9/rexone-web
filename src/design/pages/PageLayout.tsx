@@ -5,7 +5,7 @@ import { ButtonTypes, ButtonVariants, ComponentSizes } from "../constants";
 import { cn } from "../helpers";
 import { iconsLib } from "../../assets";
 import { useSocket } from "../../hooks/useSocket";
-import { useTranslate, AppLocales } from "../../locales";
+import { t, AppLocales } from "../../locales";
 import { useAdminSidebar } from "../../modules/admin/hooks/useAdminSidebar";
 
 export interface IPageLayoutProps {
@@ -27,7 +27,6 @@ export const PageLayout: React.FC<IPageLayoutProps> = ({
   isAdmin = false,
   showHeadNavbar = true,
 }) => {
-  const t = useTranslate();
   useSocket();
   const { isCollapsed, toggleMobile } = useAdminSidebar();
 

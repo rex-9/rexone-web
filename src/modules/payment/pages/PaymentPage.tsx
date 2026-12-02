@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useLoading } from "../../../contexts/LoadingContext";
 import { useToast } from "../../../contexts/ToastContext";
 import { Badge, Button, DateTime, DateTimeFormats } from "../../../design/components";
@@ -8,15 +9,23 @@ import {
   BadgeVariants,
   ComponentSizes,
 } from "../../../design/constants";
+import { DialogParams } from "../../auth";
+import { CHECKOUT_QUERY_PARAMS } from "../constants";
 import { IAccess, IProduct, ISubscription, IPurchase } from "..";
 import { PaymentController } from "..";
 import { CheckoutDialog } from "../components";
 import { AnalyticsService } from "../../../services";
-import { useTranslate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 import { useAccess } from "../../../hooks";
 
+const CHECKOUT_QUERY_KEYS = [
+  DialogParams.DIALOG,
+  CHECKOUT_QUERY_PARAMS.PRODUCT_ID,
+  CHECKOUT_QUERY_PARAMS.COUPON,
+] as const;
+
 export const PaymentPage: React.FC = () => {
-  const t = useTranslate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { hasAccess: hasEntitlementAccess, refresh: refreshAccesses } = useAccess();
   const { setLoading } = useLoading();
   const { success, error } = useToast();
@@ -25,8 +34,28 @@ export const PaymentPage: React.FC = () => {
   const [purchases, setPurchases] = useState<IPurchase[]>([]);
   const [accesses, setAccesses] = useState<IAccess[]>([]);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
-  const [checkoutProduct, setCheckoutProduct] = useState<IProduct | null>(null);
   const viewedProductIds = useRef(new Set<string>());
+
+  const isCheckoutOpen =
+    searchParams.get(DialogParams.DIALOG) === DialogParams.CHECKOUT;
+  const checkoutProductId = searchParams.get(CHECKOUT_QUERY_PARAMS.PRODUCT_ID);
+  const checkoutProduct =
+    isCheckoutOpen && checkoutProductId
+      ? products.find((p) => p.id === checkoutProductId) ?? null
+      : null;
+
+  const openCheckoutDialog = (product: IProduct) => {
+    const params = new URLSearchParams(searchParams);
+    params.set(DialogParams.DIALOG, DialogParams.CHECKOUT);
+    params.set(CHECKOUT_QUERY_PARAMS.PRODUCT_ID, product.id);
+    setSearchParams(params, { replace: true });
+  };
+
+  const closeCheckoutDialog = () => {
+    const params = new URLSearchParams(searchParams);
+    CHECKOUT_QUERY_KEYS.forEach((key) => params.delete(key));
+    setSearchParams(params, { replace: true });
+  };
 
   const fetchData = React.useCallback(async () => {
     setLoading(true);
@@ -298,7 +327,7 @@ export const PaymentPage: React.FC = () => {
             variant={ButtonVariants.PRIMARY}
             fullWidth
             size={ComponentSizes.MD}
-            onClick={() => setCheckoutProduct(product)}
+            onClick={() => openCheckoutDialog(product)}
           >
             {t(AppLocales.Payment.SubscribeNow)}
           </Button>
@@ -331,7 +360,7 @@ export const PaymentPage: React.FC = () => {
             variant={ButtonVariants.SECONDARY}
             fullWidth
             size={ComponentSizes.SM}
-            onClick={() => setCheckoutProduct(product)}
+            onClick={() => openCheckoutDialog(product)}
           >
             Buy Again
           </Button>
@@ -352,7 +381,7 @@ export const PaymentPage: React.FC = () => {
             variant={ButtonVariants.PRIMARY}
             fullWidth
             size={ComponentSizes.MD}
-            onClick={() => setCheckoutProduct(product)}
+            onClick={() => openCheckoutDialog(product)}
           >
             Buy Again
           </Button>
@@ -370,7 +399,7 @@ export const PaymentPage: React.FC = () => {
           variant={ButtonVariants.PRIMARY}
           fullWidth
           size={ComponentSizes.MD}
-          onClick={() => setCheckoutProduct(product)}
+          onClick={() => openCheckoutDialog(product)}
         >
           {product.recurring ? t(AppLocales.Payment.SubscribeNow) : "Buy Now"}
         </Button>
@@ -472,7 +501,7 @@ export const PaymentPage: React.FC = () => {
       <CheckoutDialog
         isOpen={checkoutProduct !== null}
         product={checkoutProduct}
-        onClose={() => setCheckoutProduct(null)}
+        onClose={closeCheckoutDialog}
         onSuccess={() => void fetchData()}
       />
     </>

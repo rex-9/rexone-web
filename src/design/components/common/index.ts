@@ -33,12 +33,10 @@ export type {
   ISegmentedProgressBarProps,
 } from "./SegmentedProgressBar";
 export { Card, GroupedCard, SectionCard } from "./Card";
-export type {
-  ICardProps,
-  IGroupedCardProps,
-  ISectionCardProps,
-} from "./Card";
+export type { ICardProps, IGroupedCardProps, ISectionCardProps } from "./Card";
 export { ListTile } from "./ListTile";
 export type { IListTileProps } from "./ListTile";
 export { NetworkBanner } from "./NetworkBanner";
 export type { INetworkBannerProps } from "./NetworkBanner";
+export { Tooltip, TooltipPositions } from "./Tooltip";
+export type { ITooltipProps, TooltipPosition } from "./Tooltip";

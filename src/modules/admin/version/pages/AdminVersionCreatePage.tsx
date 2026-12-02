@@ -9,10 +9,9 @@ import VersionController from "../version.controller";
 import { AdminVersionForm } from "./AdminVersionForm";
 import { AlertDialog } from "../../components";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminVersionCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Versions.CreateTitle)} | Admin`);
 
   const navigate = useNavigate();

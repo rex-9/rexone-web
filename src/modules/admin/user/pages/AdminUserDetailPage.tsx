@@ -14,7 +14,7 @@ import {
 } from "../../../../design";
 import { AdminState } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import UserController from "../user.controller";
 import type { IAdminUser } from "../types";
 
@@ -25,7 +25,6 @@ const loadUser = async (id: string) => {
 
 export const AdminUserDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const { record: user, error } = useAdminDetail<IAdminUser>(id, loadUser);
   const listPath = AppRoutes.client.protected.admin.USERS;
 

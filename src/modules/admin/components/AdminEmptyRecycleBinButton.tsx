@@ -3,7 +3,7 @@ import { Button } from "../../../design/components/button";
 import { ButtonSizes, ButtonVariants } from "../../../design/constants";
 import { iconsLib } from "../../../assets";
 import { ConfirmDialog } from "../../../design/components/overlay";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { useLoading } from "../../../contexts/LoadingContext";
 
 import { cn } from "../../../design/helpers";
@@ -19,7 +19,6 @@ export interface IAdminEmptyRecycleBinButtonProps {
 export const AdminEmptyRecycleBinButton: React.FC<
   IAdminEmptyRecycleBinButtonProps
 > = ({ onConfirm, count, disabled = false, isLoading = false, className }) => {
-  const t = useTranslate();
   const { isLoading: contextLoading, setLoading } = useLoading();
   const [isOpen, setIsOpen] = useState(false);
 

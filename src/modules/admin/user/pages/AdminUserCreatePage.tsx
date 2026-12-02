@@ -11,10 +11,9 @@ import { IAdminRole } from "../../role/types";
 import { AlertDialog } from "../../components";
 import { AdminUserForm } from "./AdminUserForm";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminUserCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Users.CreateTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -37,7 +36,7 @@ export const AdminUserCreatePage: React.FC = () => {
     };
 
     void loadRoles();
-  }, [setLoading, t]);
+  }, [setLoading]);
 
   const handleSubmit = async (values: IAdminUserFormValues) => {
     setLoading(true, { overlay: false });

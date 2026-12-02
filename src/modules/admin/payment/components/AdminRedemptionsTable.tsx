@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
 import { useLoading } from "../../../../contexts";
@@ -13,7 +12,7 @@ import {
 } from "../../../../design";
 import { BadgeVariants, ComponentSizes } from "../../../../design/constants";
 import { SORT_ORDERS, usePermissions, useSort } from "../../../../hooks";
-import { AppLocales } from "../../../../locales/app_locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   AdminPagination,
   AdminState,
@@ -48,7 +47,6 @@ export const AdminRedemptionsTable: React.FC<IAdminRedemptionsTableProps> = ({
   couponId,
   hideCouponColumn = false,
 }) => {
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { isLoading, setLoading } = useLoading();
@@ -142,15 +140,13 @@ export const AdminRedemptionsTable: React.FC<IAdminRedemptionsTableProps> = ({
     permissionsLoading,
     can,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
     void loadRedemptions();
   }, [loadRedemptions]);
 
-  const columns: IAdminTableColumn<IUserCoupon>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IUserCoupon>[] = [
       ...(!hideCouponColumn
         ? [
             {
@@ -266,9 +262,7 @@ export const AdminRedemptionsTable: React.FC<IAdminRedemptionsTableProps> = ({
           />
         ),
       },
-    ],
-    [hideCouponColumn, navigate, t],
-  );
+    ];
 
   return (
     <div className="space-y-4">

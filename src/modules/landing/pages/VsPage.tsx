@@ -948,6 +948,7 @@ export const VsPage: React.FC = () => {
                 rel="noopener noreferrer"
                 variant={ButtonVariants.GLASS}
                 size={ComponentSizes.LG}
+                hasRunningLight
                 className="w-full sm:w-auto font-bold px-6 sm:px-8 py-3 text-sm sm:text-base shadow-[0_0_20px_rgba(var(--color-primary-rgb),0.5)] text-center justify-center"
               >
                 Support &amp; Sponsor 💖

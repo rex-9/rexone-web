@@ -7,7 +7,7 @@ import {
   type ButtonVariant,
   BadgeVariants,
 } from "../../../design/constants";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { cn } from "../../../design/helpers";
 
 export interface IAdminBatchAction {
@@ -35,7 +35,6 @@ export const AdminBatchActionBar: React.FC<IAdminBatchActionBarProps> = ({
   isLoading = false,
   className,
 }) => {
-  const t = useTranslate();
 
   if (selectedCount === 0) {
     return null;

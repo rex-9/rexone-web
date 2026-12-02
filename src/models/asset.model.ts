@@ -1,17 +1,17 @@
 // src/models/asset.model.ts
 
 export interface IAssetMetadata {
+  original_filename?: string;
   width?: number;
   height?: number;
   duration_secs?: number;
   bitrate?: number;
+  fps?: number;
+  codec?: string;
   channels?: number;
   sample_rate?: number;
-  original_filename?: string;
-  format?: string;
-  bytes?: number;
   content?: string;
-  [key: string]: unknown;
+  language?: string;
 }
 
 export interface IChildAsset {

@@ -26,7 +26,7 @@ export const Button: React.FC<IButtonProps> = ({
   fullWidth = false,
   isLoading = false,
   disabled = false,
-  hasRunningLight,
+  hasRunningLight = false,
   type = "button",
   href,
   target,
@@ -35,21 +35,21 @@ export const Button: React.FC<IButtonProps> = ({
   children,
   ...props
 }) => {
-  const showRunningLight =
-    hasRunningLight !== undefined
-      ? hasRunningLight
-      : variant === ButtonVariants.GLASS && !disabled && !isLoading;
+  const showRunningLight = hasRunningLight && !disabled && !isLoading;
 
   const variants: Record<ButtonVariant, string> = {
-    // Primary: Normal state has border with emerald text -> Hover turns solid emerald with bright box shadow
+    // Primary: Normal state has border with primary scarlet text -> Hover turns solid primary with bright box shadow
     [ButtonVariants.PRIMARY]:
       "border border-glass-border bg-glass-tag-bg text-primary font-bold tracking-wider hover:bg-primary hover:text-primary-content hover:border-primary hover:shadow-neon-lg active:scale-95 transition-all duration-300",
 
-    // Glass: Frosted glass button with running neon light borders
-    [ButtonVariants.GLASS]:
-      "relative overflow-hidden border border-glass-border bg-glass-card backdrop-blur-md text-glow-white font-bold tracking-wider hover:bg-primary hover:text-primary-content hover:border-primary hover:shadow-neon-lg active:scale-95 transition-all duration-300",
+    // Glass: Simple frosted glass button by default; upgrades to running neon light borders when hasRunningLight is true
+    [ButtonVariants.GLASS]: cn(
+      "relative overflow-hidden border border-glass-border bg-glass-card backdrop-blur-md shadow-glass-card text-base-content hover:bg-glass-card-hover hover:border-glass-border-hover active:scale-95 transition-all duration-300",
+      showRunningLight &&
+        "text-glow-white font-bold tracking-wider hover:bg-primary hover:text-primary-content hover:border-primary hover:shadow-neon-lg",
+    ),
 
-    // Secondary: Outlined emerald button
+    // Secondary: Outlined primary scarlet button
     [ButtonVariants.SECONDARY]:
       "border-2 border-primary text-primary hover:bg-primary/10 active:bg-primary/20 transition-all duration-300",
 

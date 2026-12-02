@@ -510,6 +510,7 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
                   rel="noopener noreferrer"
                   variant={ButtonVariants.GLASS}
                   size={ComponentSizes.LG}
+                  hasRunningLight
                   className="py-3! px-7! text-lg! tracking-wide font-bold"
                 >
                   View / Download my Resume 📄

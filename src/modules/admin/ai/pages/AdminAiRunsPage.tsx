@@ -1,6 +1,6 @@
 // src/modules/admin/ai/pages/AdminAiRunsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -39,11 +39,13 @@ import {
   ADMIN_AI_RUN_SORT_KEYS,
   ADMIN_AI_RUN_STATUS_OPTIONS,
 } from "../constants";
-import { formatAiCost } from "../helpers/aiCost.helper";
-import { useTranslate, AppLocales } from "../../../../locales";
+import {
+  formatAiCost,
+  resolveAiTokenBreakdown,
+} from "../helpers/aiCost.helper";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminAiRunsPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Ai.RunsTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -110,7 +112,7 @@ export const AdminAiRunsPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [searchInput, searchQuery, updateFilters]);
 
-  const providerFilterOptions = useMemo(() => {
+  const providerFilterOptions = (() => {
     const dynamicProviders = (config?.providers || []).map(
       (providerItem) => ({
         value: providerItem.key,
@@ -124,9 +126,9 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...dynamicProviders,
     ];
-  }, [config, t]);
+  })();
 
-  const modelFilterOptions = useMemo(() => {
+  const modelFilterOptions = (() => {
     const providers = config?.providers || [];
     const targetProviders = providerFilter
       ? providers.filter((providerItem) => providerItem.key === providerFilter)
@@ -148,21 +150,17 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...allModels,
     ];
-  }, [config, providerFilter, t]);
+  })();
 
-  const statusFilterOptions = useMemo(
-    () =>
-      ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => ({
+  const statusFilterOptions = ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => ({
         value: o.value,
         label:
           o.value === ""
             ? t(AppLocales.Admin.Ai.Filters.AllStatuses)
             : o.label,
-      })),
-    [t],
-  );
+      }));
 
-  const featureFilterOptions = useMemo(() => {
+  const featureFilterOptions = (() => {
     const presetMap = new Map(
       (config?.profile_key_presets || []).map((item) => [
         item.key,
@@ -185,7 +183,7 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...dynamicFeatures,
     ];
-  }, [config, t]);
+  })();
 
   const loadRuns = useCallback(async () => {
     if (!can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.AI_RUNS)) return;
@@ -227,15 +225,13 @@ export const AdminAiRunsPage: React.FC = () => {
     modelFilter,
     searchQuery,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
     void loadRuns();
   }, [loadRuns]);
 
-  const columns: IAdminTableColumn<IAdminAiRun>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminAiRun>[] = [
       {
         key: "id",
         header: t(AppLocales.Admin.Ai.RunsTable.Id),
@@ -301,23 +297,85 @@ export const AdminAiRunsPage: React.FC = () => {
         ),
       },
       {
+        key: "prompt_tokens",
+        header: t(AppLocales.Admin.Ai.RunsTable.InputTokens),
+        sortKey: ADMIN_AI_RUN_SORT_KEYS.PROMPT_TOKENS,
+        render: (run) => {
+          const tokens = resolveAiTokenBreakdown(
+            run.prompt_tokens,
+            run.cached_tokens,
+            run.completion_tokens,
+            run.total_tokens,
+          );
+          if (tokens.prompt == null) {
+            return <span className="font-mono text-xs">-</span>;
+          }
+          return (
+            <div className="flex flex-col gap-0.5 font-mono text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="font-semibold text-base-content">
+                  {tokens.prompt.toLocaleString()}
+                </span>
+                <Badge
+                  variant={
+                    tokens.hasCacheHit
+                      ? BadgeVariants.SUCCESS
+                      : BadgeVariants.SECONDARY
+                  }
+                  size={ComponentSizes.XS}
+                >
+                  {tokens.hasCacheHit
+                    ? t(AppLocales.Admin.Ai.CacheHit)
+                    : t(AppLocales.Admin.Ai.CacheMiss)}
+                </Badge>
+              </div>
+              <span className="text-xs text-base-content/60">
+                {t(AppLocales.Admin.Ai.CacheHitShort)}:{" "}
+                {tokens.cached.toLocaleString()} ·{" "}
+                {t(AppLocales.Admin.Ai.CacheMissShort)}:{" "}
+                {(tokens.uncached ?? 0).toLocaleString()}
+              </span>
+            </div>
+          );
+        },
+      },
+      {
+        key: "completion_tokens",
+        header: t(AppLocales.Admin.Ai.RunsTable.OutputTokens),
+        sortKey: ADMIN_AI_RUN_SORT_KEYS.COMPLETION_TOKENS,
+        render: (run) => {
+          const tokens = resolveAiTokenBreakdown(
+            run.prompt_tokens,
+            run.cached_tokens,
+            run.completion_tokens,
+            run.total_tokens,
+          );
+          return (
+            <span className="font-mono text-xs font-semibold text-base-content">
+              {tokens.completion != null
+                ? tokens.completion.toLocaleString()
+                : "-"}
+            </span>
+          );
+        },
+      },
+      {
         key: "total_tokens",
         header: t(AppLocales.Admin.Ai.RunsTable.Tokens),
         sortKey: ADMIN_AI_RUN_SORT_KEYS.TOTAL_TOKENS,
-        render: (run) => (
-          <div className="text-xs">
-            <span className="font-semibold text-base-content">
-              {run.total_tokens != null
-                ? run.total_tokens.toLocaleString()
-                : "-"}
+        render: (run) => {
+          const tokens = resolveAiTokenBreakdown(
+            run.prompt_tokens,
+            run.cached_tokens,
+            run.completion_tokens,
+            run.total_tokens,
+          );
+          return (
+            <span className="font-mono text-xs font-semibold text-primary">
+              {tokens.total != null ? tokens.total.toLocaleString() : "-"}
             </span>
-            {run.prompt_tokens != null && run.completion_tokens != null && (
-              <span className="ml-1 text-base-content/50">
-                ({run.prompt_tokens} / {run.completion_tokens})
-              </span>
-            )}
-          </div>
-        ),
+          );
+        },
       },
       {
         key: "cost",
@@ -350,9 +408,7 @@ export const AdminAiRunsPage: React.FC = () => {
             "-"
           ),
       },
-    ],
-    [t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

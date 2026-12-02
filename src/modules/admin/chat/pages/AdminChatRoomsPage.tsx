@@ -1,6 +1,6 @@
 // src/modules/admin/chat/pages/AdminChatRoomsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -33,7 +33,7 @@ import {
   ADMIN_CHAT_ROOM_SORT_KEYS,
   ADMIN_CHAT_ROOM_TABLE_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 interface IAdminChatRoomsPageProps {
   view?: TAdminViewMode;
@@ -42,7 +42,6 @@ interface IAdminChatRoomsPageProps {
 export const AdminChatRoomsPage: React.FC<IAdminChatRoomsPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Chat.RoomsTitle)} | Admin`
@@ -108,7 +107,7 @@ export const AdminChatRoomsPage: React.FC<IAdminChatRoomsPageProps> = ({
       setError(result.error || t(AppLocales.Admin.Chat.Errors.LoadRooms));
     }
     setLoading(false);
-  }, [can, page, setLoading, sortBy, sortOrder, t, view]);
+  }, [can, page, setLoading, sortBy, sortOrder, view]);
 
   useEffect(() => {
     void loadRooms();
@@ -125,10 +124,9 @@ export const AdminChatRoomsPage: React.FC<IAdminChatRoomsPageProps> = ({
     } else {
       toast.error(result.error || t(AppLocales.Admin.Chat.Errors.UpdateRoom));
     }
-  }, [loadRooms, setLoading, t, toast]);
+  }, [loadRooms, setLoading, toast]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminChatRoom>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminChatRoom>[] = [
       {
         key: ADMIN_CHAT_ROOM_TABLE_KEYS.TITLE,
         header: t(AppLocales.Admin.Chat.RoomsTable.Room),
@@ -202,9 +200,7 @@ export const AdminChatRoomsPage: React.FC<IAdminChatRoomsPageProps> = ({
           />
         ),
       },
-    ],
-    [handleUndiscard, navigate, t, view],
-  );
+    ];
 
   const handleDiscard = async () => {
     if (!discardTarget) return;
