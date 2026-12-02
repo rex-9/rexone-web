@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -33,7 +33,7 @@ import {
   VERSION_PLATFORMS,
 } from "../constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 interface IAdminUserVersionsPageProps {
   embedded?: boolean;
@@ -42,7 +42,6 @@ interface IAdminUserVersionsPageProps {
 export const AdminUserVersionsPage: React.FC<IAdminUserVersionsPageProps> = ({
   embedded = false,
 }) => {
-  const t = useTranslate();
   const { id: versionId } = useParams<{ id: string }>();
   const isVersionScoped = Boolean(versionId);
   const navigate = useNavigate();
@@ -137,7 +136,6 @@ export const AdminUserVersionsPage: React.FC<IAdminUserVersionsPageProps> = ({
     setLoading,
     sortBy,
     sortOrder,
-    t,
     versionId,
   ]);
 
@@ -151,8 +149,7 @@ export const AdminUserVersionsPage: React.FC<IAdminUserVersionsPageProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [loadUserVersions, permissionsLoading]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminUserVersion>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminUserVersion>[] = [
       {
         key: ADMIN_USER_VERSION_TABLE_KEYS.USER,
         header: t(AppLocales.Admin.UserVersions.Table.User),
@@ -194,9 +191,7 @@ export const AdminUserVersionsPage: React.FC<IAdminUserVersionsPageProps> = ({
         className: "text-center",
         render: (userVersion) => <DateTime value={userVersion.last_seen_at} format={DateTimeFormats.ADMIN} />,
       },
-    ],
-    [t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

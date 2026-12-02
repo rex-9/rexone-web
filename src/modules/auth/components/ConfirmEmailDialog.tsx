@@ -12,8 +12,8 @@ import { DialogAuthSteps, TAuthStep } from "..";
 import { useNavigate } from "react-router-dom";
 import { AuthController } from "..";
 import { useAuth, useToast, useLoading } from "../../../contexts";
-import { useCountdown, useTranslate } from "../../../hooks";
-import { AppLocales } from "../../../locales";
+import { useCountdown } from "../../../hooks";
+import { AppLocales, t } from "../../../locales";
 import { AnalyticsService } from "../../../services";
 import { ANALYTICS_AUTH_METHODS } from "../../../constants";
 import { navigateContinueURL } from "../helpers";
@@ -35,7 +35,6 @@ export const ConfirmEmailDialog: React.FC<IConfirmEmailDialogProps> = ({
 }) => {
   const { signin } = useAuth();
   const { isLoading, setLoading } = useLoading();
-  const t = useTranslate();
   const navigate = useNavigate();
   const { success, info } = useToast();
   const formRef = useRef<HTMLFormElement>(null);

@@ -19,7 +19,7 @@ import {
   AdminState,
 } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import ProductController from "../product.controller";
 import AccessController from "../../access/access.controller";
 import type { IAdminAccess } from "../../access/types";
@@ -32,7 +32,6 @@ const loadProduct = async (id: string) => {
 export const AdminProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const t = useTranslate();
   const { record: product, error } = useAdminDetail<IAdminProduct>(
     id,
     loadProduct,

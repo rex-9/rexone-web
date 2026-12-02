@@ -1,5 +1,5 @@
 import { PaymentService } from ".";
-import { AppLocales, translate } from "../../locales";
+import { AppLocales, t } from "../../locales";
 import { getApiError, parsePagyList, parseRecord } from "../../services/api.service";
 import {
   IAccess,
@@ -32,7 +32,7 @@ class PaymentController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.LoadProducts),
+        t(AppLocales.Payment.Errors.LoadProducts),
       ),
     };
   }
@@ -109,7 +109,7 @@ class PaymentController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.LoadSubscriptions),
+        t(AppLocales.Payment.Errors.LoadSubscriptions),
       ),
     };
   }
@@ -135,7 +135,7 @@ class PaymentController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.CancelSubscription),
+        t(AppLocales.Payment.Errors.CancelSubscription),
       ),
     };
   }
@@ -161,7 +161,7 @@ class PaymentController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.ResumeSubscription),
+        t(AppLocales.Payment.Errors.ResumeSubscription),
       ),
     };
   }
@@ -187,7 +187,7 @@ class PaymentController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.LoadPurchases),
+        t(AppLocales.Payment.Errors.LoadPurchases),
       ),
     };
   }
@@ -217,7 +217,7 @@ class PaymentController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.CheckoutDialog.InvalidCode),
+        t(AppLocales.Payment.CheckoutDialog.InvalidCode),
       ),
       remaining_attempts: meta?.remaining_attempts,
       cooldown_remaining: meta?.cooldown_remaining,
@@ -267,7 +267,7 @@ class PaymentController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Payment.Errors.CreateCheckout),
+        t(AppLocales.Payment.Errors.CreateCheckout),
       ),
     };
   }

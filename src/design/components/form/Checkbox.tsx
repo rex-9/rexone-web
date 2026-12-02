@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "../../helpers";
+import { Tooltip } from "../common/Tooltip";
 
 export interface ICheckboxProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -7,6 +8,7 @@ export interface ICheckboxProps extends Omit<
 > {
   children?: React.ReactNode;
   containerClassName?: string;
+  tooltip?: string;
 }
 
 export type CheckboxProps = ICheckboxProps;
@@ -15,6 +17,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
   children,
   className,
   containerClassName,
+  tooltip,
   ...props
 }) => {
   const checkboxInput = (
@@ -28,7 +31,7 @@ export const Checkbox: React.FC<CheckboxProps> = ({
     />
   );
 
-  if (!children && !containerClassName) {
+  if (!children && !containerClassName && !tooltip) {
     return checkboxInput;
   }
 
@@ -40,7 +43,12 @@ export const Checkbox: React.FC<CheckboxProps> = ({
       )}
     >
       {checkboxInput}
-      {children ? <span>{children}</span> : null}
+      {(children || tooltip) && (
+        <span className="inline-flex flex-1 items-center gap-1.5 min-w-0">
+          {children ? <span className="truncate">{children}</span> : null}
+          <Tooltip content={tooltip} />
+        </span>
+      )}
     </label>
   );
 };

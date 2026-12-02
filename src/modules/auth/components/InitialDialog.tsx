@@ -14,7 +14,7 @@ import {
 import { DialogAuthSteps, TAuthStep } from "..";
 import { AuthController } from "..";
 import { UserController, USER_PEEK_STATUS } from "../../user";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { AnalyticsService } from "../../../services";
 import { ANALYTICS_AUTH_METHODS } from "../../../constants";
 import { navigateContinueURL } from "../helpers";
@@ -33,7 +33,6 @@ export const InitialDialog: React.FC<IInitialDialogProps> = ({
   onClose,
 }) => {
   const { signin, setGoogleChallengeToken } = useAuth();
-  const t = useTranslate();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { success } = useToast();

@@ -7,7 +7,7 @@ import React, {
   ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { translate } from "../locales";
+import { t } from "../locales";
 import { Toast, type TToastTypes } from "../design/components/overlay/Toast";
 
 interface IToastContextType {
@@ -31,7 +31,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({
 
   const showToast = useCallback(
     (type: TToastTypes, message: string, title?: string) => {
-      setToast({ type, message: translate(message), title });
+      setToast({ type, message: t(message), title });
     },
     [],
   );

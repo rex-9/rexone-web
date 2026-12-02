@@ -1,5 +1,5 @@
 import { IApiPagination } from "../../../models";
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import {
   getApiError,
   parsePagyList,
@@ -35,7 +35,7 @@ class ChatController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.LoadRooms),
+        t(AppLocales.Admin.Chat.Errors.LoadRooms),
       ),
     };
   }
@@ -55,7 +55,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.DeleteRoom),
+        t(AppLocales.Admin.Chat.Errors.DeleteRoom),
       ),
     };
   }
@@ -119,7 +119,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.LoadRoom),
+        t(AppLocales.Admin.Chat.Errors.LoadRoom),
       ),
     };
   }
@@ -146,7 +146,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.UpdateRoom),
+        t(AppLocales.Admin.Chat.Errors.UpdateRoom),
       ),
     };
   }
@@ -171,7 +171,7 @@ class ChatController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.LoadMessages),
+        t(AppLocales.Admin.Chat.Errors.LoadMessages),
       ),
     };
   }
@@ -191,7 +191,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.DeleteMessage),
+        t(AppLocales.Admin.Chat.Errors.DeleteMessage),
       ),
     };
   }
@@ -255,7 +255,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.LoadMessage),
+        t(AppLocales.Admin.Chat.Errors.LoadMessage),
       ),
     };
   }
@@ -282,7 +282,7 @@ class ChatController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Chat.Errors.UpdateMessage),
+        t(AppLocales.Admin.Chat.Errors.UpdateMessage),
       ),
     };
   }

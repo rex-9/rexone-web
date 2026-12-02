@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { useLoading } from "../../../../contexts/LoadingContext";
 import type { IAsset, IAssetChild } from "../../../../models";
 import {
@@ -98,7 +98,6 @@ export const AdminAssetForm: React.FC<IAdminAssetFormProps> = ({
   isUpdatingSubtitle = false,
   onCancel,
 }) => {
-  const t = useTranslate();
   const { isLoading, setLoading } = useLoading();
   const isCreate = mode === ADMIN_ACTIONS.CREATE;
 

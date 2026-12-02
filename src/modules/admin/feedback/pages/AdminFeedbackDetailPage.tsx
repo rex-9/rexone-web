@@ -1,6 +1,6 @@
 // src/modules/admin/feedback/pages/AdminFeedbackDetailPage.tsx
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -25,11 +25,10 @@ import {
   FormContainer,
 } from "../../components";
 import { ADMIN_FEEDBACK_PRIORITY, ADMIN_FEEDBACK_STATUS } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { Admin } from "../..";
 
 export const AdminFeedbackDetailPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(
     `${t(AppLocales.Admin.Feedback.Drawer.Title)} | ${t(AppLocales.Admin.Common.Detail.Admin)}`,
   );
@@ -48,8 +47,7 @@ export const AdminFeedbackDetailPage: React.FC = () => {
   const [error, setError] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
 
-  const statusOptions = useMemo(
-    () => [
+  const statusOptions = [
       {
         value: ADMIN_FEEDBACK_STATUS.NEW,
         label: t(AppLocales.Admin.Feedback.Filters.Open),
@@ -66,12 +64,9 @@ export const AdminFeedbackDetailPage: React.FC = () => {
         value: ADMIN_FEEDBACK_STATUS.CLOSED,
         label: t(AppLocales.Admin.Feedback.Filters.Closed),
       },
-    ],
-    [t],
-  );
+    ];
 
-  const priorityOptions = useMemo(
-    () => [
+  const priorityOptions = [
       {
         value: ADMIN_FEEDBACK_PRIORITY.LOW,
         label: t(AppLocales.Admin.Feedback.Filters.Low),
@@ -92,9 +87,7 @@ export const AdminFeedbackDetailPage: React.FC = () => {
         value: ADMIN_FEEDBACK_PRIORITY.CRITICAL,
         label: t(AppLocales.Admin.Feedback.Filters.Urgent),
       },
-    ],
-    [t],
-  );
+    ];
 
   useEffect(() => {
     if (!id) return;
@@ -117,7 +110,7 @@ export const AdminFeedbackDetailPage: React.FC = () => {
     };
 
     void loadFeedback();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -231,7 +224,22 @@ export const AdminFeedbackDetailPage: React.FC = () => {
                 </div>
               )}
 
-              {(feedback.device || feedback.browser || feedback.os) && (
+              {(feedback.app_version || feedback.metadata?.app_version) && (
+                <div className="flex justify-between items-center py-1.5 border-b border-glass-border/40">
+                  <span className="text-base-content/60">{t(AppLocales.Admin.Feedback.Detail.AppVersion)}</span>
+                  <span className="font-mono text-base-content">
+                    {feedback.app_version || feedback.metadata?.app_version}
+                  </span>
+                </div>
+              )}
+
+              {(feedback.device ||
+                feedback.browser ||
+                feedback.os ||
+                feedback.page ||
+                feedback.metadata?.locale ||
+                feedback.metadata?.viewport ||
+                feedback.metadata?.user_agent) && (
                 <div className="pt-2 text-xs opacity-60 font-mono space-y-1">
                   <div>{t(AppLocales.Admin.Feedback.Detail.DeviceTelemetry)}:</div>
                   <div className="p-2 rounded-lg border border-glass-border bg-glass-card/60 shadow-glass-card break-all">
@@ -240,6 +248,10 @@ export const AdminFeedbackDetailPage: React.FC = () => {
                       feedback.os,
                       feedback.browser,
                       feedback.device,
+                      feedback.metadata?.viewport,
+                      feedback.metadata?.locale,
+                      feedback.page,
+                      feedback.metadata?.user_agent,
                     ]
                       .filter(Boolean)
                       .join(" • ")}

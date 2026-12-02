@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -46,7 +46,7 @@ import {
   VERSION_STATUSES,
 } from "../constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 type VersionLifecycleAction =
   | typeof ADMIN_ACTIONS.DISCARD
@@ -59,7 +59,6 @@ interface IAdminVersionsPageProps {
 export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabParam = searchParams.get("tab");
@@ -174,7 +173,6 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
     sortBy,
     sortOrder,
     statusFilter,
-    t,
     view,
   ]);
 
@@ -189,8 +187,7 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [isUserVersionsTab, loadVersions, permissionsLoading]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminVersion>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminVersion>[] = [
       {
         key: ADMIN_VERSION_TABLE_KEYS.NUMBER,
         header: t(AppLocales.Admin.Versions.Table.Number),
@@ -309,9 +306,7 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
           />
         ),
       },
-    ],
-    [navigate, openVersionDetail, t, view],
-  );
+    ];
 
   const handleLifecycleAction = async () => {
     if (
@@ -347,7 +342,7 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
       ? ADMIN_VERSION_TABS.DISCARDED
       : ADMIN_VERSION_TABS.ACTIVE;
 
-  const tabItems = useMemo<ITabItem<string>[]>(() => {
+  const tabItems: ITabItem<string>[] = (() => {
     const items: ITabItem<string>[] = [
       {
         value: ADMIN_VERSION_TABS.ACTIVE,
@@ -381,14 +376,7 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
     }
 
     return items;
-  }, [
-    canDelete,
-    canReadUserVersions,
-    isUserVersionsTab,
-    pagination?.total_count,
-    t,
-    view,
-  ]);
+  })();
 
   const handleTabChange = useCallback(
     (tab: string) => {

@@ -9,7 +9,7 @@ import {
   TextLink,
   FormContainer,
 } from "../../../design/components";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { DialogAuthSteps, TAuthStep } from "..";
 import { ButtonVariants } from "../../../design";
 
@@ -32,7 +32,6 @@ export const SignupPasswordCreateDialog: React.FC<
   onClose,
   onBack,
 }) => {
-  const t = useTranslate();
   const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState("");
   const [searchParams] = useSearchParams();

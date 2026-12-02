@@ -20,10 +20,9 @@ import {
 } from "../../components";
 import { ADMIN_CHAT_ROLES } from "../constants";
 import type { TAdminChatRole } from "../types";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminChatMessageEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Chat.MessageEditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -62,7 +61,7 @@ export const AdminChatMessageEditPage: React.FC = () => {
     };
 
     void loadMessage();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

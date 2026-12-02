@@ -6,7 +6,7 @@ import {
   IAssetUploadResponse,
   IAssetUploadOptions,
 } from "../../models";
-import { AppLocales, translate } from "../../locales";
+import { AppLocales, t } from "../../locales";
 import { getApiError, parseRecord } from "../../services/api.service";
 import type { ICurrentUserUpdateValues } from "./types";
 
@@ -17,14 +17,14 @@ class UserController {
     if (
       status?.code === 403 &&
       response.data?.status?.error ===
-        translate(AppLocales.Auth.Initial.AccountDiscarded)
+        t(AppLocales.Auth.Initial.AccountDiscarded)
     ) {
       return USER_PEEK_STATUS.DISCARDED;
     }
 
     if (response.error || !response.data?.data) {
       console.error("Error peeking user:", response.error);
-      throw new Error(translate(response.error || AppLocales.Auth.Initial.UserCheckFailed));
+      throw new Error(t(response.error || AppLocales.Auth.Initial.UserCheckFailed));
     }
 
     const { user_exists, confirmed } = response.data.data;
@@ -66,7 +66,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.User.Errors.Update),
+        t(AppLocales.User.Errors.Update),
       ),
     };
   }
@@ -90,7 +90,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.User.Errors.Delete),
+        t(AppLocales.User.Errors.Delete),
       ),
     };
   }

@@ -9,7 +9,7 @@ import { useDocumentTitle } from "../../../../hooks";
 import { iconsLib } from "../../../../assets";
 import { Button } from "../../../../design";
 import { ButtonVariants, ButtonSizes } from "../../../../design/constants";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import type { IAsset, IAssetChild } from "../../../../models";
 import SocketService, {
   ISocketMessage,
@@ -25,7 +25,6 @@ import { Admin } from "../..";
 import { NOTIFICATION_SOCKET_TYPES } from "../../../notification";
 
 export const AdminAssetEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Assets.EditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -149,7 +148,7 @@ export const AdminAssetEditPage: React.FC = () => {
     };
 
     void loadAsset();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmitEdit = async (values: IAdminAssetEditFormValues) => {
     if (!id) return;

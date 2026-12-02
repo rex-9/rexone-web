@@ -9,7 +9,7 @@ import {
   TextArea,
 } from "../../../design/components";
 import { useToast, useLoading } from "../../../contexts";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { iconsLib } from "../../../assets";
 import AiController from "../ai.controller";
 import {
@@ -25,7 +25,6 @@ import { ButtonSizes, ButtonVariants } from "../../../design";
 import { getUtcNowIso } from "../../../helpers";
 
 export const AiPage: React.FC = () => {
-  const t = useTranslate();
   const { success, error, info, warning } = useToast();
   const { isLoading, setLoading } = useLoading();
   const {

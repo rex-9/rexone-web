@@ -26,32 +26,41 @@ export interface IChatResult {
   error?: string;
 }
 
+export interface IChatMessageMetadata {
+  status?: TAiMessageStatus;
+  tts_status?: string;
+  tts_error?: string;
+  system_prompt?: string;
+  temperature?: number;
+  max_tokens?: number;
+  error?: string | null;
+  assistant_message_id?: string;
+  usage?: Record<string, unknown>;
+  model?: string;
+  split_id?: string;
+  chunk_index?: number;
+  total_chunks?: number;
+}
+
 export interface IMessage {
   id: string;
   role: TAiChatRole;
   content: string;
   room_id?: string;
   assets?: IAsset[];
-  metadata?: {
-    status?: TAiMessageStatus;
-    tts_status?: string;
-    system_prompt?: string;
-    temperature?: number;
-    max_tokens?: number;
-    error?: string | null;
-    assistant_message_id?: string;
-    usage?: Record<string, number>;
-    model?: string;
-    split_id?: string;
-    chunk_index?: number;
-    total_chunks?: number;
-  };
+  metadata?: IChatMessageMetadata;
   created_at: string;
+}
+
+export interface IChatRoomMetadata {
+  topic?: string;
+  context_summary?: string;
 }
 
 export interface IRoom {
   id: string;
   title: string;
+  metadata?: IChatRoomMetadata | null;
   message_count: number;
   last_message: string | null;
   created_at: string;

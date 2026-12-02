@@ -5,7 +5,7 @@ import { Button, Dialog, TextInput, FormContainer } from "../../../design/compon
 import { useToast, useLoading } from "../../../contexts";
 import { DialogAuthSteps, TAuthStep } from "..";
 import { AuthController } from "..";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { AnalyticsService } from "../../../services";
 import { ANALYTICS_AUTH_METHODS } from "../../../constants";
 
@@ -30,7 +30,6 @@ export const SignupInfoDialog: React.FC<ISignupInfoDialogProps> = ({
   onClose,
   onBack,
 }) => {
-  const t = useTranslate();
   const { success } = useToast();
   const { isLoading, setLoading } = useLoading();
   const [fullName, setFullName] = useState(fullNameParam);

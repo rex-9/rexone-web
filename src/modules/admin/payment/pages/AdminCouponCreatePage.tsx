@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
@@ -19,7 +18,7 @@ import {
 } from "../../../../design/components/form";
 import { useLoading } from "../../../../contexts";
 import { useDocumentTitle, usePermissions } from "../../../../hooks";
-import { AppLocales } from "../../../../locales/app_locales";
+import { AppLocales, t } from "../../../../locales";
 import { PageHeader } from "../../components";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
 import PaymentController from "../payment.controller";
@@ -37,7 +36,6 @@ import {
 } from "../../../payment/constants";
 
 export const AdminCouponCreatePage: React.FC = () => {
-  const { t } = useTranslation();
   useDocumentTitle(t(AppLocales.Admin.Coupons.CreateTitle));
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();

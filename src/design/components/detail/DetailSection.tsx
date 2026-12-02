@@ -1,10 +1,12 @@
 // src/design/components/detail/DetailSection.tsx
 import React from "react";
 import { cn } from "../../helpers";
+import { Tooltip } from "../common/Tooltip";
 
 export interface IDetailSectionProps {
   title: React.ReactNode;
   description?: React.ReactNode;
+  tooltip?: string;
   icon?: React.ComponentType<{ className?: string }>;
   badge?: React.ReactNode;
   actions?: React.ReactNode;
@@ -17,6 +19,7 @@ export interface IDetailSectionProps {
 export const DetailSection: React.FC<IDetailSectionProps> = ({
   title,
   description,
+  tooltip,
   icon: Icon,
   badge,
   actions,
@@ -27,12 +30,12 @@ export const DetailSection: React.FC<IDetailSectionProps> = ({
 }) => (
   <section
     className={cn(
-      "relative overflow-hidden rounded-2xl border border-glass-border bg-glass-card backdrop-blur-md shadow-glass-card transition-all duration-200 hover:border-glass-border-hover",
+      "relative rounded-2xl border border-glass-border bg-glass-card backdrop-blur-md shadow-glass-card transition-all duration-200 hover:border-glass-border-hover",
       className,
     )}
   >
     {accent && (
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-linear-to-r from-primary via-primary-light to-transparent" />
+      <div className="pointer-events-none absolute top-0 left-0 right-0 h-0.5 rounded-t-2xl bg-linear-to-r from-primary via-primary-light to-transparent" />
     )}
 
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-glass-border px-5 py-4 sm:px-6">
@@ -47,6 +50,7 @@ export const DetailSection: React.FC<IDetailSectionProps> = ({
             <h2 className="text-sm sm:text-base font-bold tracking-tight text-base-content truncate">
               {title}
             </h2>
+            <Tooltip content={tooltip} />
             {badge}
           </div>
           {description && (

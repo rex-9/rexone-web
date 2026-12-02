@@ -4,11 +4,10 @@ import { useToast } from "../../../contexts/ToastContext";
 import { Button } from "../../../design/components/button/Button";
 import { ButtonVariants } from "../../../design/constants";
 import AppRoutes from "../../../AppRoutes";
-import { useTranslate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 import { PaymentController } from "..";
 
 export const PaymentSuccessPage: React.FC = () => {
-  const t = useTranslate();
   const { success } = useToast();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
@@ -30,7 +29,7 @@ export const PaymentSuccessPage: React.FC = () => {
     return () => {
       active = false;
     };
-  }, [sessionId, success, t]);
+  }, [sessionId, success]);
 
   return (
     <div className="max-w-md mx-auto w-full bg-glass-card border border-glass-border rounded-2xl p-8 shadow-glass-card backdrop-blur-md text-center space-y-4">

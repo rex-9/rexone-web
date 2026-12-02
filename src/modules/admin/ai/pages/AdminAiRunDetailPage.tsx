@@ -18,7 +18,7 @@ import {
 } from "../../../../design";
 import { AdminState } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   formatAiCost,
   resolveAiTokenBreakdown,
@@ -33,7 +33,6 @@ const loadRun = async (id: string) => {
 
 export const AdminAiRunDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
 
   const { record: run, error } = useAdminDetail<IAdminAiRun>(id, loadRun);
   const tokens = resolveAiTokenBreakdown(
@@ -360,9 +359,36 @@ export const AdminAiRunDetailPage: React.FC = () => {
                 title={t(AppLocales.Admin.Ai.RunDetail.RequestMetadata)}
                 icon={iconsLib.document}
               >
-                <pre className="rounded-xl border border-glass-border bg-glass-card shadow-glass-card backdrop-blur-md p-4 font-mono text-xs overflow-x-auto text-base-content/90 max-h-60">
-                  {JSON.stringify(run.metadata, null, 2)}
-                </pre>
+                <DetailGrid columns={2}>
+                  <DetailField
+                    label={t(AppLocales.Admin.Ai.RunDetail.Endpoint)}
+                    value={run.metadata.endpoint || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Ai.RunDetail.RoomId)}
+                    value={
+                      run.metadata.room_id ? (
+                        <span className="font-mono text-xs">{run.metadata.room_id}</span>
+                      ) : (
+                        "—"
+                      )
+                    }
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Ai.RunDetail.Language)}
+                    value={run.metadata.language || "—"}
+                  />
+                  <DetailField
+                    label={t(AppLocales.Admin.Ai.RunDetail.AnalysisType)}
+                    value={run.metadata.analysis_type || "—"}
+                  />
+                  {run.metadata.cached_tokens != null && (
+                    <DetailField
+                      label={t(AppLocales.Admin.Ai.RunDetail.CachedTokens)}
+                      value={run.metadata.cached_tokens.toLocaleString()}
+                    />
+                  )}
+                </DetailGrid>
               </DetailSection>
             )}
         </div>

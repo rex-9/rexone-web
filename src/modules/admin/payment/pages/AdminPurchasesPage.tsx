@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
@@ -21,7 +21,7 @@ import {
 } from "../../../../hooks";
 import { useLoading } from "../../../../contexts";
 import type { IApiPagination } from "../../../../models";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import {
   ADMIN_ACTIONS,
   ADMIN_PAGE_SIZE,
@@ -49,7 +49,6 @@ const money = (amount: number, currency: string) =>
   }).format(amount / 100);
 
 export const AdminPurchasesPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Purchases.Title)} | Admin`);
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -135,15 +134,13 @@ export const AdminPurchasesPage: React.FC = () => {
     sortBy,
     sortOrder,
     status,
-    t,
   ]);
 
   useEffect(() => {
     void loadPurchases();
   }, [loadPurchases]);
 
-  const columns: IAdminTableColumn<IAdminPurchase>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminPurchase>[] = [
       {
         key: ADMIN_PURCHASE_TABLE_KEYS.PURCHASE,
         header: t(AppLocales.Admin.Purchases.Table.Purchase),
@@ -207,9 +204,7 @@ export const AdminPurchasesPage: React.FC = () => {
           />
         ),
       },
-    ],
-    [t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

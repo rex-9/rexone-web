@@ -7,7 +7,7 @@ import { useLoading } from "../../../../contexts/LoadingContext";
 import { useToast } from "../../../../contexts/ToastContext";
 import { useDocumentTitle } from "../../../../hooks";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import NotificationController from "../notification.controller";
 import type {
   IAdminNotificationTemplate,
@@ -20,7 +20,6 @@ import { ADMIN_ACTIONS } from "../../constants";
 import { AdminNotificationForm } from "./AdminNotificationForm";
 
 export const AdminNotificationEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(
     `${t(AppLocales.Admin.Notifications.Templates.Dialog.EditTitle)} | Admin`,
   );
@@ -55,7 +54,7 @@ export const AdminNotificationEditPage: React.FC = () => {
     };
 
     void loadTemplate();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (values: IAdminNotificationTemplateFormValues) => {
     if (!id) return;

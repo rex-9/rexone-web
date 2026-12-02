@@ -13,10 +13,9 @@ import {
 import { AlertDialog } from "../../components";
 import { AdminRoleForm } from "./AdminRoleForm";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminRoleCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Roles.CreateTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -38,7 +37,7 @@ export const AdminRoleCreatePage: React.FC = () => {
     };
 
     void loadPermissions();
-  }, [setLoading, t]);
+  }, [setLoading]);
 
   const handleSubmit = async (values: IAdminRoleFormValues) => {
     setLoading(true, { overlay: false });

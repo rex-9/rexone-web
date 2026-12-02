@@ -5,9 +5,9 @@
  */
 
 import React, { useId } from "react";
-import { iconsLib } from "../../../assets";
 import { cn } from "../../helpers";
 import { InputType, InputVariant, InputVariants } from "../../constants";
+import { Tooltip } from "../common/Tooltip";
 
 export interface ITextInputProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> {
@@ -19,6 +19,7 @@ export interface ITextInputProps
   fullWidth?: boolean;
   variant?: InputVariant;
   tooltip?: string;
+  showCounter?: boolean;
 }
 
 export const TextInput: React.FC<ITextInputProps> = ({
@@ -29,9 +30,12 @@ export const TextInput: React.FC<ITextInputProps> = ({
   fullWidth = true,
   variant = InputVariants.DEFAULT,
   tooltip,
+  showCounter = false,
   className,
   id,
   disabled,
+  value,
+  maxLength,
   ...props
 }) => {
   const generatedId = useId();
@@ -39,6 +43,12 @@ export const TextInput: React.FC<ITextInputProps> = ({
   const hasError = !!error;
   const displayText = error || helperText;
   const isGlass = variant === InputVariants.GLASS;
+  const currentLength =
+    typeof value === "string"
+      ? value.length
+      : typeof value === "number"
+        ? String(value).length
+        : 0;
 
   return (
     <div className={cn("flex flex-col", fullWidth && "w-full")}>
@@ -53,14 +63,7 @@ export const TextInput: React.FC<ITextInputProps> = ({
           >
             {label}
           </label>
-          {tooltip && (
-            <div
-              className="tooltip tooltip-top flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-              data-tip={tooltip}
-            >
-              <iconsLib.info className="h-3.5 w-3.5" />
-            </div>
-          )}
+          <Tooltip content={tooltip} />
         </div>
       )}
 
@@ -68,12 +71,14 @@ export const TextInput: React.FC<ITextInputProps> = ({
         <input
           {...props}
           id={inputId}
+          value={value}
+          maxLength={maxLength}
           disabled={disabled}
           className={cn(
-            "w-full transition-all duration-200 ease-out focus:outline-none",
+            "w-full transition-all duration-200 ease-out focus:outline-none text-body-m font-primary",
             isGlass
-              ? "bg-transparent text-base-content border-0 border-b border-glass-border rounded-none px-0 py-3 text-base font-primary placeholder:text-base-content/50 focus:border-b-primary focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)]"
-              : "px-4 py-3 rounded-xl border bg-glass-card text-base-content placeholder:text-base-content/40 focus:ring-1 focus:ring-primary focus:border-primary",
+              ? "bg-transparent text-base-content border-0 border-b border-glass-border rounded-none px-0 py-3 placeholder:text-base-content/50 focus:border-b-primary focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)]"
+              : "px-4 py-3 rounded-xl border bg-glass-card text-base-content placeholder:text-base-content/40 shadow-glass-card backdrop-blur-md hover:border-glass-border-hover focus:ring-1 focus:ring-primary focus:border-primary",
             !label && tooltip ? "pr-10" : "",
             hasError &&
               (isGlass
@@ -89,26 +94,38 @@ export const TextInput: React.FC<ITextInputProps> = ({
         />
 
         {!label && tooltip && (
-          <div className="absolute right-3 flex items-center text-base-content/40 hover:text-base-content transition-colors z-10">
-            <div
-              className="tooltip tooltip-top flex items-center"
-              data-tip={tooltip}
-            >
-              <iconsLib.info className="h-4 w-4 cursor-help" />
-            </div>
+          <div className="absolute right-3 flex items-center z-10">
+            <Tooltip content={tooltip} iconClassName="h-4 w-4" />
           </div>
         )}
       </div>
 
-      {displayText && (
-        <span
-          className={cn(
-            "text-caption text-xs mt-1",
-            hasError ? "text-error" : "text-base-content/60",
+      {(displayText || (showCounter && maxLength)) && (
+        <div className="flex justify-between items-center gap-2 mt-1">
+          {displayText && (
+            <span
+              className={cn(
+                "text-caption text-xs",
+                hasError ? "text-error" : "text-base-content/60",
+              )}
+            >
+              {displayText}
+            </span>
           )}
-        >
-          {displayText}
-        </span>
+
+          {showCounter && maxLength && (
+            <span
+              className={cn(
+                "text-xs ml-auto font-mono",
+                currentLength > maxLength * 0.9
+                  ? "text-warning"
+                  : "text-base-content/50",
+              )}
+            >
+              {currentLength} / {maxLength}
+            </span>
+          )}
+        </div>
       )}
     </div>
   );

@@ -1,13 +1,21 @@
 import { ToastTypes, type TToastTypes } from "../design";
-import { NOTIFICATION_SOCKET_TYPES } from "../modules/notification";
+import {
+  NOTIFICATION_SOCKET_TYPES,
+  type TAsyncOperationStatus,
+  type TAsyncOperationType,
+} from "../modules/notification";
 
 export type ISocketMessage = {
   type: string;
   message?: string;
   id?: string;
+  notification_id?: string | null;
   title?: string;
   link?: string | null;
   clients?: string[];
+  operation_id?: string | null;
+  operation_type?: TAsyncOperationType | null;
+  operation_status?: TAsyncOperationStatus | null;
   data?: Record<string, unknown>;
   created_at?: string;
   channel?: string;

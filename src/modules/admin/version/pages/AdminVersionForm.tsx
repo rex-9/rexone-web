@@ -8,6 +8,7 @@ import {
   Dropdown,
   FormActionRow,
   FormContainer,
+  NumberInput,
   TextArea,
   TextInput,
   Toggle,
@@ -17,7 +18,7 @@ import {
   VERSION_SEMVER_PATTERN,
   VERSION_STATUSES,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { formatDateTime } from "../../../../helpers";
 
 interface IAdminVersionFormProps {
@@ -84,7 +85,6 @@ export const AdminVersionForm: React.FC<IAdminVersionFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const t = useTranslate();
   const [values, setValues] = useState<IAdminVersionFormState>(() =>
     buildInitialValues(version),
   );
@@ -220,7 +220,7 @@ export const AdminVersionForm: React.FC<IAdminVersionFormProps> = ({
           ]}
         />
 
-        <div className="flex items-end">
+        <div className="flex items-end min-h-10">
           <Toggle
             checked={values.is_force_update}
             onCheckedChange={(checked) =>
@@ -230,32 +230,30 @@ export const AdminVersionForm: React.FC<IAdminVersionFormProps> = ({
           />
         </div>
 
-        <TextInput
+        <NumberInput
           label={t(AppLocales.Admin.Versions.Form.IosBuildLabel)}
           placeholder={t(AppLocales.Admin.Versions.Form.BuildPlaceholder)}
-          type="number"
+          allowDecimals={false}
           min={1}
-          step={1}
           value={values.ios_build_number}
           error={iosBuildError}
           helperText={t(AppLocales.Admin.Versions.Form.BuildHelper)}
-          onChange={(event) => {
-            updateValue("ios_build_number", event.target.value);
+          onChange={(_val, raw) => {
+            updateValue("ios_build_number", raw);
             if (iosBuildError) setIosBuildError("");
           }}
         />
 
-        <TextInput
+        <NumberInput
           label={t(AppLocales.Admin.Versions.Form.AndroidBuildLabel)}
           placeholder={t(AppLocales.Admin.Versions.Form.BuildPlaceholder)}
-          type="number"
+          allowDecimals={false}
           min={1}
-          step={1}
           value={values.android_build_number}
           error={androidBuildError}
           helperText={t(AppLocales.Admin.Versions.Form.BuildHelper)}
-          onChange={(event) => {
-            updateValue("android_build_number", event.target.value);
+          onChange={(_val, raw) => {
+            updateValue("android_build_number", raw);
             if (androidBuildError) setAndroidBuildError("");
           }}
         />

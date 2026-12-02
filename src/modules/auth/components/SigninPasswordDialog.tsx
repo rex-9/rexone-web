@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth, useToast, useLoading } from "../../../contexts";
-import { useCountdown, useTranslate } from "../../../hooks";
+import { useCountdown } from "../../../hooks";
 import {
   Button,
   Dialog,
@@ -13,7 +13,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { DialogAuthSteps, TAuthStep } from "..";
 import { AuthController } from "..";
-import { AppLocales } from "../../../locales/app_locales";
+import { AppLocales, t } from "../../../locales";
 import { ButtonVariants } from "../../../design";
 import { AnalyticsService } from "../../../services";
 import { ANALYTICS_AUTH_METHODS } from "../../../constants";
@@ -44,7 +44,6 @@ export const SigninPasswordDialog: React.FC<ISigninPasswordDialogProps> = ({
 }) => {
   const { signin } = useAuth();
   const { isLoading, setLoading } = useLoading();
-  const t = useTranslate();
   const navigate = useNavigate();
   const { success, info } = useToast();
   const formRef = useRef<HTMLFormElement>(null);

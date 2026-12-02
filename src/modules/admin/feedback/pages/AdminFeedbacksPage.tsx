@@ -1,6 +1,6 @@
 // src/modules/admin/feedback/pages/AdminFeedbackPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -42,11 +42,10 @@ import {
   ADMIN_FEEDBACK_STATUS,
   ADMIN_FEEDBACK_TABLE_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import { Admin } from "../..";
 
 export const AdminFeedbacksPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Feedback.Title)} | Admin`);
 
   const navigate = useNavigate();
@@ -137,7 +136,6 @@ export const AdminFeedbacksPage: React.FC = () => {
     setLoading,
     sortBy,
     sortOrder,
-    t,
   ]);
 
   useEffect(() => {
@@ -150,8 +148,7 @@ export const AdminFeedbacksPage: React.FC = () => {
     return () => window.clearTimeout(timeoutId);
   }, [loadFeedbacks, permissionsLoading]);
 
-  const columns: IAdminTableColumn<IAdminFeedback>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminFeedback>[] = [
       {
         key: ADMIN_FEEDBACK_TABLE_KEYS.CATEGORY,
         header: t(AppLocales.Admin.Feedback.Table.Category),
@@ -172,12 +169,12 @@ export const AdminFeedbacksPage: React.FC = () => {
               {item.content}
             </div>
             {item.rating && (
-              <div className="text-caption text-warning pt-0.5">
+              <div className="text-caption font-semibold text-warning pt-0.5 whitespace-nowrap">
                 {"⭐".repeat(item.rating)} ({item.rating}/10)
               </div>
             )}
             {item.admin_notes && (
-              <div className="line-clamp-1 text-caption text-primary opacity-80 text-xs mt-0.5">
+              <div className="line-clamp-1 text-caption text-primary opacity-80 mt-0.5">
                 Note: {item.admin_notes}
               </div>
             )}
@@ -191,10 +188,12 @@ export const AdminFeedbacksPage: React.FC = () => {
         render: (item) => (
           <div>
             <div className="font-semibold text-base-content">
-              {item.user_name || item.user_email || "Anonymous"}
+              {item.user_name ||
+                item.user_email ||
+                t(AppLocales.Admin.Feedback.Detail.Anonymous)}
             </div>
             {item.platform && (
-              <div className="text-caption text-base-content opacity-60 text-xs">
+              <div className="text-caption text-base-content opacity-60">
                 {item.platform}
                 {" • "}
                 {item.app_version && item.version_id ? (
@@ -246,9 +245,7 @@ export const AdminFeedbacksPage: React.FC = () => {
           <DateTime value={item.created_at} format={DateTimeFormats.ADMIN} />
         ),
       },
-    ],
-    [navigate, t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

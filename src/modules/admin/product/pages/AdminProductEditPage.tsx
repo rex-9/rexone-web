@@ -16,10 +16,9 @@ import {
 import ProductController from "../product.controller";
 import { AdminProductForm } from "./AdminProductForm";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminProductEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Products.EditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -46,7 +45,7 @@ export const AdminProductEditPage: React.FC = () => {
     };
 
     void loadProduct();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (values: IAdminProductFormValues) => {
     if (!id) return;

@@ -18,7 +18,7 @@ import {
   TextInput,
 } from "../../components";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 interface IAdminRoleFormProps {
   mode: typeof ADMIN_ACTIONS.CREATE | typeof ADMIN_ACTIONS.EDIT;
@@ -35,7 +35,6 @@ export const AdminRoleForm: React.FC<IAdminRoleFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const t = useTranslate();
   const [name, setName] = useState(role?.name ?? "");
   const [description, setDescription] = useState(role?.description ?? "");
   const [nameError, setNameError] = useState("");

@@ -562,6 +562,10 @@ export const AppLocales = {
         OriginalPrice: "admin.coupons.detail.original_price",
         DiscountDeducted: "admin.coupons.detail.discount_deducted",
         NetAmountCharged: "admin.coupons.detail.net_amount_charged",
+        SyncStatus: "admin.coupons.detail.sync_status",
+        SyncedAt: "admin.coupons.detail.synced_at",
+        FailedAt: "admin.coupons.detail.failed_at",
+        SyncError: "admin.coupons.detail.sync_error",
       },
       Form: {
         SingleMode: "admin.coupons.form.single_mode",
@@ -775,6 +779,7 @@ export const AppLocales = {
         EmailsHelper: "admin.accesses.grant_dialog.emails_helper",
         DurationLabel: "admin.accesses.grant_dialog.duration_label",
         DurationDays: "admin.accesses.grant_dialog.duration_days",
+        CustomDurationLabel: "admin.accesses.grant_dialog.custom_duration_label",
         Lifetime: "admin.accesses.grant_dialog.lifetime",
         GrantButton: "admin.accesses.grant_dialog.grant_button",
         Granting: "admin.accesses.grant_dialog.granting",
@@ -942,6 +947,10 @@ export const AppLocales = {
         SystemPrompt: "admin.ai.profile_detail.system_prompt",
         NoSystemPrompt: "admin.ai.profile_detail.no_system_prompt",
         Settings: "admin.ai.profile_detail.settings",
+        TopP: "admin.ai.profile_detail.top_p",
+        PresencePenalty: "admin.ai.profile_detail.presence_penalty",
+        FrequencyPenalty: "admin.ai.profile_detail.frequency_penalty",
+        StopSequences: "admin.ai.profile_detail.stop_sequences",
       },
       ProfileForm: {
         KeyLabel: "admin.ai.profile_form.key_label",
@@ -1001,6 +1010,10 @@ export const AppLocales = {
         OutputChars: "admin.ai.run_detail.output_chars",
         Error: "admin.ai.run_detail.error",
         RequestMetadata: "admin.ai.run_detail.request_metadata",
+        Endpoint: "admin.ai.run_detail.endpoint",
+        RoomId: "admin.ai.run_detail.room_id",
+        Language: "admin.ai.run_detail.language",
+        AnalysisType: "admin.ai.run_detail.analysis_type",
       },
       Toasts: {
         ProfileCreateSuccess: "admin.ai.toasts.profile_create_success",
@@ -1030,6 +1043,7 @@ export const AppLocales = {
         Anonymous: "admin.feedback.detail.anonymous",
         None: "admin.feedback.detail.none",
         Platform: "admin.feedback.detail.platform",
+        AppVersion: "admin.feedback.detail.app_version",
         DeviceTelemetry: "admin.feedback.detail.device_telemetry",
         AdminNotes: "admin.feedback.detail.admin_notes",
         AdminNotesPlaceholder: "admin.feedback.detail.admin_notes_placeholder",
@@ -1100,6 +1114,12 @@ export const AppLocales = {
         NotAvailable: "admin.logs.detail.not_available",
         LoadFailed: "admin.logs.detail.load_failed",
         UpdateFailed: "admin.logs.detail.update_failed",
+        Component: "admin.logs.detail.component",
+        Action: "admin.logs.detail.action",
+        Endpoint: "admin.logs.detail.endpoint",
+        ErrorType: "admin.logs.detail.error_type",
+        StatusCode: "admin.logs.detail.status_code",
+        Attempt: "admin.logs.detail.attempt",
       },
       Tabs: {
         ActiveLogs: "admin.logs.tabs.active_logs",
@@ -1138,7 +1158,6 @@ export const AppLocales = {
         Browser: "admin.logs.drawer.browser",
         Os: "admin.logs.drawer.os",
         Url: "admin.logs.drawer.url",
-        StorageSnapshot: "admin.logs.drawer.storage_snapshot",
         CookiesSnapshot: "admin.logs.drawer.cookies_snapshot",
         MarkResolved: "admin.logs.drawer.mark_resolved",
         MarkUnresolved: "admin.logs.drawer.mark_unresolved",
@@ -1468,6 +1487,7 @@ export const AppLocales = {
             "admin.notifications.user_notifications.detail.notification_message",
           TargetLink:
             "admin.notifications.user_notifications.detail.target_link",
+          CtaText: "admin.notifications.user_notifications.detail.cta_text",
           ReadStatus:
             "admin.notifications.user_notifications.detail.read_status",
           Platforms: "admin.notifications.user_notifications.detail.platforms",
@@ -1722,6 +1742,8 @@ export const AppLocales = {
         IosBuild: "admin.versions.detail.ios_build",
         AndroidBuild: "admin.versions.detail.android_build",
         Released: "admin.versions.detail.released",
+        MinOsVersion: "admin.versions.detail.min_os_version",
+        ReleaseNotes: "admin.versions.detail.release_notes",
       },
       Tabs: {
         ActiveVersions: "admin.versions.tabs.active_versions",
@@ -1826,6 +1848,8 @@ export const AppLocales = {
     Retry: "common.retry",
     LocalTimeZone: "common.local_timezone",
     NotAvailable: "common.not_available",
+    SwitchToDayMode: "common.switch_to_day_mode",
+    SwitchToNightMode: "common.switch_to_night_mode",
   },
   User: {
     Profile: "user.profile",
@@ -1976,6 +2000,7 @@ export const AppLocales = {
   },
   Notifications: {
     Title: "notifications.title",
+    FilterLabel: "notifications.filter_label",
     FilterAll: "notifications.filter_all",
     FilterUnread: "notifications.filter_unread",
     FilterRead: "notifications.filter_read",

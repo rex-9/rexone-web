@@ -1,4 +1,4 @@
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { IApiPagination } from "../../../models";
 import {
   getApiError,
@@ -30,7 +30,7 @@ class UserController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.LoadListFailed),
+        t(AppLocales.Admin.Users.Errors.LoadListFailed),
       ),
     };
   }
@@ -54,7 +54,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.LoadOneFailed),
+        t(AppLocales.Admin.Users.Errors.LoadOneFailed),
       ),
     };
   }
@@ -79,7 +79,7 @@ class UserController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.LoadListFailed),
+        t(AppLocales.Admin.Users.Errors.LoadListFailed),
       ),
     };
   }
@@ -100,7 +100,7 @@ class UserController {
         user.id,
         user.iam?.roles.map((role) => role.id) ?? [],
         roleIds,
-        translate(AppLocales.Admin.Users.Errors.CreateFailed),
+        t(AppLocales.Admin.Users.Errors.CreateFailed),
       );
       if (roleError) return { success: false, error: roleError };
 
@@ -115,7 +115,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.CreateFailed),
+        t(AppLocales.Admin.Users.Errors.CreateFailed),
       ),
     };
   }
@@ -139,7 +139,7 @@ class UserController {
         id,
         user.iam?.roles.map((role) => role.id) ?? [],
         roleIds,
-        translate(AppLocales.Admin.Users.Errors.UpdateFailed),
+        t(AppLocales.Admin.Users.Errors.UpdateFailed),
       );
       if (roleError) return { success: false, error: roleError };
 
@@ -154,7 +154,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.UpdateFailed),
+        t(AppLocales.Admin.Users.Errors.UpdateFailed),
       ),
     };
   }
@@ -178,7 +178,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.DeleteFailed),
+        t(AppLocales.Admin.Users.Errors.DeleteFailed),
       ),
     };
   }
@@ -202,7 +202,7 @@ class UserController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.UpdateFailed),
+        t(AppLocales.Admin.Users.Errors.UpdateFailed),
       ),
     };
   }
@@ -227,7 +227,7 @@ class UserController {
       roles: [],
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Users.Errors.LoadRolesFailed),
+        t(AppLocales.Admin.Users.Errors.LoadRolesFailed),
       ),
     };
   }

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import type {
   IAdminNotificationTemplate,
   IAdminNotificationTemplateFormValues,
@@ -23,8 +23,16 @@ import {
   FormContainer,
   TextArea,
   TextInput,
+  Toggle,
 } from "../../components";
-import { Button, Badge, BadgeVariants, ComponentSizes } from "../../../../design";
+import {
+  Button,
+  Badge,
+  BadgeVariants,
+  ComponentSizes,
+  Tooltip,
+  TooltipPositions,
+} from "../../../../design";
 import { ButtonVariants } from "../../../../design/constants";
 import { ADMIN_ACTIONS } from "../../constants";
 
@@ -46,7 +54,6 @@ const emptyForm: IAdminNotificationTemplateFormValues = {
   admin: true,
   in_app_title: "",
   in_app_body: "",
-  in_app_data: {},
   push_title: "",
   push_body: "",
   push_template_id: "",
@@ -61,7 +68,6 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const t = useTranslate();
   const isCreate = mode === ADMIN_ACTIONS.CREATE;
 
   const [formValues, setFormValues] =
@@ -78,7 +84,6 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
           admin: template.admin ?? true,
           in_app_title: template.in_app_title || "",
           in_app_body: template.in_app_body || "",
-          in_app_data: template.in_app_data || {},
           push_title: template.push_title || "",
           push_body: template.push_body || "",
           push_template_id: template.push_template_id || "",
@@ -129,8 +134,7 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
     [],
   );
 
-  const linkOptions = useMemo(
-    () => [
+  const linkOptions = [
       {
         value: NOTIFICATION_TEMPLATE_LINKS.NONE,
         label: t(
@@ -167,9 +171,7 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
           AppLocales.Admin.Notifications.Templates.Dialog.LinkOptions.Ai,
         ),
       },
-    ],
-    [t],
-  );
+    ];
 
   const handleChange = <K extends keyof IAdminNotificationTemplateFormValues>(
     field: K,
@@ -356,30 +358,21 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
             rows={2}
           />
 
-          <div className="rounded-lg border border-glass-border/60 bg-glass-card/40 p-3 space-y-1">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                checked={formValues.admin}
-                onChange={(e) => handleChange("admin", e.target.checked)}
-              >
-                {t(AppLocales.Admin.Notifications.Templates.Dialog.AdminOnly)}
-              </Checkbox>
-              <div
-                className="tooltip tooltip-right flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-                data-tip={t(
-                  AppLocales.Admin.Notifications.Templates.Dialog
-                    .AdminOnlyTooltip,
-                )}
-              >
-                <iconsLib.info className="h-4 w-4 text-primary" />
-              </div>
-            </div>
-            <p className="text-caption text-xs text-base-content/60 pl-8">
-              {t(
-                AppLocales.Admin.Notifications.Templates.Dialog
-                  .AdminOnlyHelper,
+          <div className="rounded-xl border border-glass-border/60 bg-glass-card/40 p-3">
+            <Toggle
+              checked={formValues.admin}
+              onCheckedChange={(checked) => handleChange("admin", checked)}
+              label={t(
+                AppLocales.Admin.Notifications.Templates.Dialog.AdminOnly,
               )}
-            </p>
+              description={t(
+                AppLocales.Admin.Notifications.Templates.Dialog.AdminOnlyHelper,
+              )}
+              tooltip={t(
+                AppLocales.Admin.Notifications.Templates.Dialog
+                  .AdminOnlyTooltip,
+              )}
+            />
           </div>
 
           <div className="space-y-2 pt-1">
@@ -387,15 +380,14 @@ export const AdminNotificationForm: React.FC<IAdminNotificationFormProps> = ({
               <p className="text-body-s font-semibold text-base-content">
                 {t(AppLocales.Admin.Notifications.Templates.Dialog.ClientsLabel)}
               </p>
-              <div
-                className="tooltip tooltip-right flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-                data-tip={t(
+              <Tooltip
+                content={t(
                   AppLocales.Admin.Notifications.Templates.Dialog
                     .ClientsTooltip,
                 )}
-              >
-                <iconsLib.info className="h-4 w-4 text-primary" />
-              </div>
+                position={TooltipPositions.RIGHT}
+                iconClassName="h-4 w-4 text-primary"
+              />
             </div>
             <p className="text-caption text-xs text-base-content/60">
               {t(

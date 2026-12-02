@@ -13,7 +13,7 @@ import {
 } from "../../../../design";
 import { AdminState } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import AccessController from "../access.controller";
 import type { IAdminAccess } from "../types";
 
@@ -23,7 +23,6 @@ const loadAccess = async (id: string) => {
 };
 export const AdminAccessDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const t = useTranslate();
   const { record: access, error } = useAdminDetail<IAdminAccess>(
     id,
     loadAccess,

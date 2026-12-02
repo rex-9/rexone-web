@@ -4,12 +4,24 @@ import { LOG_SEVERITIES, LOG_PLATFORMS, LOG_ENVIRONMENTS } from "./constants";
 
 export type Severity = (typeof LOG_SEVERITIES)[keyof typeof LOG_SEVERITIES];
 export type Platform = (typeof LOG_PLATFORMS)[keyof typeof LOG_PLATFORMS];
-export type Environment = (typeof LOG_ENVIRONMENTS)[keyof typeof LOG_ENVIRONMENTS];
+export type Environment =
+  (typeof LOG_ENVIRONMENTS)[keyof typeof LOG_ENVIRONMENTS];
+
+export interface ILogMetadata {
+  app_version?: string;
+  component?: string;
+  action?: string;
+  endpoint?: string;
+  attempt?: number;
+  user_id?: string;
+  status_code?: number;
+  error_type?: string;
+}
 
 export interface ILogPayload {
   message: string;
   severity?: Severity;
-  context?: Record<string, unknown>;
+  metadata?: ILogMetadata;
   stack_trace?: string[];
   local_storage_keys?: string[];
   session_storage_keys?: string[];

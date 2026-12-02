@@ -1,7 +1,7 @@
 // src/modules/speech/speech.controller.ts
 
 import SpeechService from "./speech.service";
-import { AppLocales, translate } from "../../locales";
+import { AppLocales, t } from "../../locales";
 import type {
   ISpeechSnapshot,
   ISpeechSynthesizeResult,
@@ -28,8 +28,8 @@ export class SpeechController {
         success: false,
         error:
           (err instanceof Error ? err.message : undefined) ||
-          translate(AppLocales.Speech.PlaybackFailed) ||
-          translate(AppLocales.Speech.TtsFailed),
+          t(AppLocales.Speech.PlaybackFailed) ||
+          t(AppLocales.Speech.TtsFailed),
       };
     }
   }
@@ -51,8 +51,8 @@ export class SpeechController {
       success: false,
       error:
         result.error ||
-        translate(AppLocales.Speech.TtsFailed) ||
-        translate(AppLocales.Ai.TtsFailed),
+        t(AppLocales.Speech.TtsFailed) ||
+        t(AppLocales.Ai.TtsFailed),
     };
   }
 
@@ -72,7 +72,7 @@ export class SpeechController {
       success: false,
       error:
         result.error ||
-        translate(AppLocales.Speech.SttFailed) ||
+        t(AppLocales.Speech.SttFailed) ||
         "Failed to transcribe audio",
     };
   }
@@ -92,7 +92,7 @@ export class SpeechController {
       success: false,
       error:
         result.error ||
-        translate(AppLocales.Speech.SttFailed) ||
+        t(AppLocales.Speech.SttFailed) ||
         "Failed to transcribe audio",
     };
   }
@@ -118,8 +118,8 @@ export class SpeechController {
       success: false,
       error:
         result.error ||
-        translate(AppLocales.Speech.TtsFailed) ||
-        translate(AppLocales.Ai.TtsFailed),
+        t(AppLocales.Speech.TtsFailed) ||
+        t(AppLocales.Ai.TtsFailed),
     };
   }
 

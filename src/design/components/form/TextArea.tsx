@@ -6,9 +6,9 @@
  */
 
 import React, { useRef, useEffect, useId } from "react";
-import { iconsLib } from "../../../assets";
 import { cn } from "../../helpers";
 import { InputVariant, InputVariants } from "../../constants";
+import { Tooltip } from "../common/Tooltip";
 
 export interface ITextAreaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -88,23 +88,16 @@ export const TextArea: React.FC<ITextAreaProps> = ({
   };
 
   return (
-    <div className={cn("flex flex-col gap-1", fullWidth && "w-full")}>
+    <div className={cn("flex flex-col", fullWidth && "w-full")}>
       {label && (
         <div className="flex items-center gap-1.5 mb-1">
           <label
             htmlFor={inputId}
-            className="text-sm font-medium text-base-content"
+            className="text-body-s font-medium text-base-content"
           >
             {label}
           </label>
-          {tooltip && (
-            <div
-              className="tooltip tooltip-top flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-              data-tip={tooltip}
-            >
-              <iconsLib.info className="h-3.5 w-3.5" />
-            </div>
-          )}
+          <Tooltip content={tooltip} />
         </div>
       )}
 
@@ -118,10 +111,10 @@ export const TextArea: React.FC<ITextAreaProps> = ({
         rows={rows}
         onKeyDown={handleKeyDown}
         className={cn(
-          "w-full transition-all duration-200 ease-out focus:outline-none",
+          "w-full transition-all duration-200 ease-out focus:outline-none text-body-m font-primary",
           isGlass
-            ? "bg-transparent text-base-content border-0 border-b border-glass-border rounded-none px-0 py-3 text-base font-primary placeholder:text-base-content/50 focus:border-b-primary focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)]"
-            : "rounded-xl px-4 py-3 text-base border bg-glass-card text-base-content placeholder:text-base-content/40 focus:ring-1 focus:ring-primary focus:border-primary shadow-glass-card backdrop-blur-md",
+            ? "bg-transparent text-base-content border-0 border-b border-glass-border rounded-none px-0 py-3 placeholder:text-base-content/50 focus:border-b-primary focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-primary)]"
+            : "rounded-xl px-4 py-3 border bg-glass-card text-base-content placeholder:text-base-content/40 focus:ring-1 focus:ring-primary focus:border-primary shadow-glass-card backdrop-blur-md",
           "disabled:opacity-40 disabled:cursor-not-allowed",
           disabled && !isGlass && "disabled:bg-glass-card-hover",
           hasError
@@ -133,31 +126,33 @@ export const TextArea: React.FC<ITextAreaProps> = ({
         )}
       />
 
-      <div className="flex justify-between items-center gap-2">
-        {displayText && (
-          <span
-            className={cn(
-              "text-xs",
-              hasError ? "text-error" : "text-base-content/60",
-            )}
-          >
-            {displayText}
-          </span>
-        )}
+      {(displayText || (showCounter && maxLength)) && (
+        <div className="flex justify-between items-center gap-2 mt-1">
+          {displayText && (
+            <span
+              className={cn(
+                "text-caption text-xs",
+                hasError ? "text-error" : "text-base-content/60",
+              )}
+            >
+              {displayText}
+            </span>
+          )}
 
-        {showCounter && maxLength && (
-          <span
-            className={cn(
-              "text-xs ml-auto",
-              currentLength > maxLength * 0.9
-                ? "text-warning"
-                : "text-base-content/50",
-            )}
-          >
-            {currentLength} / {maxLength}
-          </span>
-        )}
-      </div>
+          {showCounter && maxLength && (
+            <span
+              className={cn(
+                "text-xs ml-auto font-mono",
+                currentLength > maxLength * 0.9
+                  ? "text-warning"
+                  : "text-base-content/50",
+              )}
+            >
+              {currentLength} / {maxLength}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 };

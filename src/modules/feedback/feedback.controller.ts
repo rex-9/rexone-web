@@ -5,87 +5,37 @@ import {
   ICreateFeedbackRequest,
   IFeedback,
   IFeedbackListParams,
+  IFeedbackMetadata,
 } from "./types";
 import { parsePagyList } from "../../services/api.service";
-import {
-  BROWSER_NAMES,
-  OS_NAMES,
-  USER_AGENT_TOKENS,
-  type TBrowserName,
-  type TOsName,
-} from "../log/constants";
+import { BROWSER_NAMES, OS_NAMES } from "../log/constants";
+import LogController from "../log/log.controller";
 
 export class FeedbackController {
-  private static detectBrowser(): TBrowserName {
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-    if (
-      ua.includes(USER_AGENT_TOKENS.CHROME) &&
-      !ua.includes(USER_AGENT_TOKENS.EDGE)
-    ) {
-      return BROWSER_NAMES.CHROME;
-    }
-    if (
-      ua.includes(USER_AGENT_TOKENS.SAFARI) &&
-      !ua.includes(USER_AGENT_TOKENS.CHROME)
-    ) {
-      return BROWSER_NAMES.SAFARI;
-    }
-    if (ua.includes(USER_AGENT_TOKENS.FIREFOX)) return BROWSER_NAMES.FIREFOX;
-    if (ua.includes(USER_AGENT_TOKENS.EDGE)) return BROWSER_NAMES.EDGE;
-    return BROWSER_NAMES.UNKNOWN;
-  }
-
-  private static detectOS(): TOsName {
-    const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-    if (ua.includes(USER_AGENT_TOKENS.MAC_OS)) return OS_NAMES.MACOS;
-    if (ua.includes(USER_AGENT_TOKENS.WINDOWS)) return OS_NAMES.WINDOWS;
-    if (ua.includes(USER_AGENT_TOKENS.LINUX)) return OS_NAMES.LINUX;
-    if (ua.includes(USER_AGENT_TOKENS.ANDROID)) return OS_NAMES.ANDROID;
-    if (
-      ua.includes(USER_AGENT_TOKENS.IPHONE) ||
-      ua.includes(USER_AGENT_TOKENS.IPAD)
-    ) {
-      return OS_NAMES.IOS;
-    }
-    return OS_NAMES.UNKNOWN;
-  }
-
   /**
-   * Submits feedback with automatic device, browser, and route telemetry.
+   * Submits feedback with automatic device, browser, and page telemetry
+   * strictly conforming to the backend Feedback::Metadata contract (Law U15).
    * Frictionless: does not navigate or reload page.
    */
   static async submitFeedback(params: {
     content: string;
     rating?: number;
-    metadata?: Record<string, unknown>;
+    metadata?: IFeedbackMetadata;
   }): Promise<IFeedback> {
-    const page =
-      typeof window !== "undefined"
-        ? window.location.pathname + window.location.search
-        : "";
-    const device =
-      typeof window !== "undefined" && window.screen
-        ? `${window.screen.width}x${window.screen.height}`
-        : "Unknown Device";
-    const pathname =
-      typeof window !== "undefined" ? window.location.pathname : "";
-    const referrer =
-      typeof document !== "undefined" ? document.referrer || null : null;
-    const language =
-      typeof navigator !== "undefined" ? navigator.language : "en";
+    const telemetry = LogController.getBrowserTelemetry();
 
     const feedback: ICreateFeedbackRequest = {
       content: params.content.trim(),
       rating: params.rating,
-      page,
-      browser: this.detectBrowser(),
-      os: this.detectOS(),
-      device,
+      page: telemetry.page,
+      browser: telemetry.browser?.name ?? BROWSER_NAMES.UNKNOWN,
+      os: telemetry.os?.name ?? OS_NAMES.UNKNOWN,
+      device: telemetry.screenResolution,
       metadata: {
         ...params.metadata,
-        pathname,
-        referrer,
-        language,
+        locale: params.metadata?.locale || telemetry.locale,
+        ...(telemetry.userAgent ? { user_agent: telemetry.userAgent } : {}),
+        ...(telemetry.viewport ? { viewport: telemetry.viewport } : {}),
       },
     };
 

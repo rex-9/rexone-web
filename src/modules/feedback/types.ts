@@ -7,11 +7,9 @@ import {
 
 export interface IFeedbackMetadata {
   app_version?: string;
-  screen?: string;
-  route?: string;
   locale?: string;
   user_agent?: string;
-  [key: string]: unknown;
+  viewport?: string;
 }
 
 export interface IFeedback {

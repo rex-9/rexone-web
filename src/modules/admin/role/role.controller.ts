@@ -1,5 +1,5 @@
 import { getApiError, parsePagyList, parseRecord } from "../../../services/api.service";
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import RoleService from "./role.service";
 import type { IApiPagination, IJsonApiResource } from "../../../models";
 import {
@@ -31,7 +31,7 @@ class RoleController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Roles.Errors.LoadList),
+        t(AppLocales.Admin.Roles.Errors.LoadList),
       ),
     };
   }
@@ -53,7 +53,7 @@ class RoleController {
 
     return {
       success: false,
-      error: getApiError(response, translate(AppLocales.Admin.Roles.Errors.LoadOne)),
+      error: getApiError(response, t(AppLocales.Admin.Roles.Errors.LoadOne)),
     };
   }
 
@@ -77,7 +77,7 @@ class RoleController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Roles.Errors.LoadPermissions),
+        t(AppLocales.Admin.Roles.Errors.LoadPermissions),
       ),
     };
   }
@@ -99,7 +99,7 @@ class RoleController {
 
     return {
       success: false,
-      error: getApiError(response, translate(AppLocales.Admin.Roles.Errors.Create)),
+      error: getApiError(response, t(AppLocales.Admin.Roles.Errors.Create)),
     };
   }
 
@@ -123,7 +123,7 @@ class RoleController {
 
     return {
       success: false,
-      error: getApiError(response, translate(AppLocales.Admin.Roles.Errors.Update)),
+      error: getApiError(response, t(AppLocales.Admin.Roles.Errors.Update)),
     };
   }
 
@@ -140,7 +140,7 @@ class RoleController {
 
     return {
       success: false,
-      error: getApiError(response, translate(AppLocales.Admin.Roles.Errors.Delete)),
+      error: getApiError(response, t(AppLocales.Admin.Roles.Errors.Delete)),
     };
   }
 

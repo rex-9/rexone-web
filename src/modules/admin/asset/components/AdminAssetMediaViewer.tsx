@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { iconsLib } from "../../../../assets";
 import { Button, Image, Player } from "../../../../design";
 import { ButtonVariants } from "../../../../design/constants";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import AppConfig from "../../../../AppConfig";
 import AssetController from "../../../asset/asset.controller";
 import type { IAsset, IAssetPlaybackResponse } from "../../../../models";
@@ -29,7 +29,6 @@ export const AdminAssetMediaViewer: React.FC<IAdminAssetMediaViewerProps> = ({
   showDownload = true,
   className = "",
 }) => {
-  const t = useTranslate();
 
   const isVideo = isVideoAsset(asset);
   const isAudio = isAudioAsset(asset);

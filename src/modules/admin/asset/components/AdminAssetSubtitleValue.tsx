@@ -1,6 +1,6 @@
 import React from "react";
 import { StatusBadge, TextLink } from "../../../../design";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import type { IChildAsset } from "../../../../models";
 import { formatAssetFileSize } from "../constants";
 
@@ -11,7 +11,6 @@ interface IAdminAssetSubtitleValueProps {
 export const AdminAssetSubtitleValue: React.FC<
   IAdminAssetSubtitleValueProps
 > = ({ subtitle }) => {
-  const t = useTranslate();
 
   if (!subtitle?.url) return "—";
 

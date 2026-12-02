@@ -15,7 +15,7 @@ import {
   AdminState,
 } from "../../components";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import AssetController from "../asset.controller";
 import { formatAssetFileSize, getAssetChildren } from "../constants";
 import { AdminAssetChildrenTable, AdminAssetMediaViewer } from "../components";
@@ -29,7 +29,6 @@ export const AdminAssetDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const toast = useToast();
-  const t = useTranslate();
   const { record: asset, error, reload } = useAdminDetail<IAsset>(id, loadAsset);
   const listPath = AppRoutes.client.protected.admin.ASSETS;
 

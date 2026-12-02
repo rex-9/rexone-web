@@ -10,6 +10,7 @@ import React, { useId, useState, useEffect } from "react";
 import { iconsLib } from "../../../assets";
 import { cn } from "../../helpers";
 import { InputVariant, InputVariants } from "../../constants";
+import { Tooltip } from "../common/Tooltip";
 
 export interface INumberInputProps {
   label?: string;
@@ -194,14 +195,7 @@ export const NumberInput: React.FC<INumberInputProps> = ({
           >
             {label}
           </label>
-          {tooltip && (
-            <div
-              className="tooltip tooltip-top flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-              data-tip={tooltip}
-            >
-              <iconsLib.info className="h-3.5 w-3.5" />
-            </div>
-          )}
+          <Tooltip content={tooltip} />
         </div>
       )}
 

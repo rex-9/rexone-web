@@ -25,11 +25,7 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log to backend with component stack
-    LogController.logError(error, {
-      componentStack: errorInfo.componentStack,
-      eventType: "react_error_boundary",
-    });
+    void LogController.logBoundaryError(error, errorInfo.componentStack);
   }
 
   render() {

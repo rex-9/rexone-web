@@ -5,12 +5,11 @@ import { iconsLib } from "../../../../assets";
 import { Button } from "../../../../design";
 import { ButtonSizes, ButtonVariants } from "../../../../design/constants";
 import { useDocumentTitle } from "../../../../hooks";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import { PageHeader } from "../../components";
 import { AdminRedemptionsTable } from "../components";
 
 export const AdminUserCouponsPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(t(AppLocales.Admin.UserCoupons.Title));
   const navigate = useNavigate();
 

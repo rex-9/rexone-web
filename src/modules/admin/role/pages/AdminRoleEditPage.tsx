@@ -10,10 +10,9 @@ import { IAdminPermission, IAdminRole, IAdminRoleFormValues } from "../types";
 import { AlertDialog, AdminState } from "../../components";
 import { AdminRoleForm } from "./AdminRoleForm";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminRoleEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Roles.EditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -48,7 +47,7 @@ export const AdminRoleEditPage: React.FC = () => {
     };
 
     void loadData();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (values: IAdminRoleFormValues) => {
     if (!id) return;

@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -23,7 +17,7 @@ import {
   ButtonSizes,
   ButtonVariants,
 } from "../../../../design";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import SocketService, {
   ISocketMessage,
 } from "../../../../services/socket.service";
@@ -72,7 +66,6 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
   const isActive = view === ADMIN_VIEW_MODES.ACTIVE;
-  const t = useTranslate();
 
   useDocumentTitle(
     isActive
@@ -175,19 +168,18 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
       }
     },
     [
-      page,
-      sortBy,
-      sortOrder,
-      searchQuery,
-      typeFilter,
-      formatFilter,
-      statusFilter,
-      recordScopeFilter,
-      isActive,
-      setLoading,
-      toast,
-      t,
-    ],
+    page,
+    sortBy,
+    sortOrder,
+    searchQuery,
+    typeFilter,
+    formatFilter,
+    statusFilter,
+    recordScopeFilter,
+    isActive,
+    setLoading,
+    toast,
+  ],
   );
 
   useEffect(() => {
@@ -466,7 +458,7 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
     }
   };
 
-  const batchActions = useMemo(() => {
+  const batchActions = (() => {
     if (isActive) {
       return [
         {
@@ -494,7 +486,7 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
         onClick: () => setIsBatchDestroyOpen(true),
       },
     ];
-  }, [isActive, t]);
+  })();
 
   const handleCompress = useCallback(async (asset: IAsset) => {
     setCompressingId(asset.id);
@@ -522,9 +514,9 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
     } finally {
       setCompressingId(null);
     }
-  }, [t, toast]);
+  }, [toast]);
 
-  const columns: IAdminTableColumn<IAsset>[] = useMemo(() => {
+  const columns: IAdminTableColumn<IAsset>[] = (() => {
     const base: IAdminTableColumn<IAsset>[] = [
       {
         key: ADMIN_ASSET_COLUMNS.PREVIEW,
@@ -731,7 +723,7 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
     }
 
     return base;
-  }, [isActive, navigate, t, canUpdate, compressingId, handleCompress]);
+  })();
 
   return (
     <div className="space-y-6">

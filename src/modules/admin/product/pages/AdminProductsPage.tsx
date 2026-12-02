@@ -1,6 +1,6 @@
 // src/modules/admin/products/pages/AdminProductsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -38,7 +38,7 @@ import {
   ADMIN_PRODUCT_TABLE_KEYS,
 } from "../constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 const formatPrice = (amount: number, currency: string, freeLabel = "Free"): string => {
   if (amount === 0) return freeLabel;
@@ -60,7 +60,6 @@ interface IAdminProductsPageProps {
 export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Products.Title)} | Admin`
@@ -161,7 +160,7 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
       setError(result.error || t(AppLocales.Admin.Products.Errors.LoadList));
     }
     setLoading(false);
-  }, [can, page, searchQuery, setLoading, sortBy, sortOrder, t, view]);
+  }, [can, page, searchQuery, setLoading, sortBy, sortOrder, view]);
 
   useEffect(() => {
     if (permissionsLoading) return;
@@ -173,8 +172,7 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
     return () => window.clearTimeout(timeoutId);
   }, [loadProducts, permissionsLoading]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminProduct>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminProduct>[] = [
       {
         key: ADMIN_PRODUCT_TABLE_KEYS.IDENTITY,
         header: t(AppLocales.Admin.Products.Table.Product),
@@ -283,9 +281,7 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
           />
         ),
       },
-    ],
-    [navigate, t, view],
-  );
+    ];
 
   const handleLifecycleAction = async () => {
     if (

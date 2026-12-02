@@ -33,7 +33,7 @@ export const Badge: React.FC<IBadgeProps> = ({
     [BadgeVariants.DEFAULT]:
       "bg-glass-card text-base-content border border-glass-border shadow-glass-card backdrop-blur-md font-medium",
     [BadgeVariants.NEON]:
-      "border border-primary/70 bg-glass-tag-bg text-white font-semibold font-primary transition-all duration-200 hover:bg-glass-tag-bg-hover hover:border-primary hover:text-white hover:shadow-neon",
+      "border border-primary/70 bg-glass-tag-bg text-base-content font-semibold font-primary transition-all duration-200 hover:bg-primary hover:border-primary hover:text-primary-content hover:shadow-neon",
     [BadgeVariants.PRIMARY]:
       "bg-primary/20 text-secondary border border-primary/35 font-medium",
     [BadgeVariants.SECONDARY]:

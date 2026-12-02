@@ -14,9 +14,10 @@
     "not_found_desc": "The page you are looking for does not exist.",
     "retry": "Retry",
     "local_timezone": "Local timezone",
-    "not_available": "Not available"
+    "not_available": "Not available",
+    "switch_to_day_mode": "Switch to day mode",
+    "switch_to_night_mode": "Switch to night mode"
   },
-
   "user": {
     "profile": "User Profile",
     "account_info": "Account Information",
@@ -43,7 +44,6 @@
       "delete_success": "Account deleted successfully"
     }
   },
-
   "feedback": {
     "title": "Share Your Feedback",
     "description": "We value your thoughts and ideas to help improve RexOne.",
@@ -58,7 +58,6 @@
     "error_empty": "Please enter your feedback.",
     "error_submit": "Failed to submit feedback. Please try again."
   },
-
   "ai": {
     "title": "AI Assistant",
     "rooms": "Chat Rooms",
@@ -94,7 +93,6 @@
       "delete_room": "Failed to delete room"
     }
   },
-
   "speech": {
     "tts_failed": "Failed to synthesize speech",
     "stt_failed": "Failed to transcribe audio",
@@ -102,7 +100,6 @@
     "permission_denied": "Microphone permission was denied",
     "audio_required": "Audio file or URL is required"
   },
-
   "payment": {
     "title": "Billing & Subscriptions",
     "subscriptions": "Subscriptions",
@@ -154,7 +151,6 @@
       "attempts_remaining": "{{attempts}} attempt(s) remaining"
     }
   },
-
   "auth": {
     "sign_out": "Sign Out",
     "shared": {
@@ -171,7 +167,9 @@
         "google_authentication_failed": "Google authentication failed.",
         "google_signin_complete_failed": "Failed to complete Google sign in."
       },
-      "validation": { "passcode_length": "Passcode must be 6 digits" }
+      "validation": {
+        "passcode_length": "Passcode must be 6 digits"
+      }
     },
     "initial": {
       "title": "Welcome to RexOne",
@@ -179,19 +177,26 @@
       "continue_with_google": "Continue with Google",
       "or": "or",
       "email_helper": "Enter your email to sign in or create an account",
-      "validation": { "invalid_email": "Please enter a valid email address." },
+      "validation": {
+        "invalid_email": "Please enter a valid email address."
+      },
       "errors": {
         "user_check_failed": "Failed to check user. Please try again.",
         "account_discarded": "This account is in the recycle bin. Contact an administrator to restore it.",
         "google_signin_failed": "Google sign in failed",
         "google_signin_retry": "Google sign in failed. Please try again."
       },
-      "feedback": { "google_signin_success": "Signed in with Google" },
+      "feedback": {
+        "google_signin_success": "Signed in with Google"
+      },
       "ad_blocker": {
         "title": "Ad Blocker Detected",
         "description": "Please disable your ad blocker and retry Google sign in."
       },
-      "actions": { "retry": "Retry", "checking": "Checking..." }
+      "actions": {
+        "retry": "Retry",
+        "checking": "Checking..."
+      }
     },
     "signin_passcode": {
       "title": "Sign In",
@@ -217,7 +222,9 @@
         "please_wait": "Please wait...",
         "sign_in": "Sign In"
       },
-      "links": { "forgot_passcode": "Forgot your passcode?" }
+      "links": {
+        "forgot_passcode": "Forgot your passcode?"
+      }
     },
     "signup_passcode_create": {
       "title": {
@@ -268,7 +275,9 @@
         "signin_with_new_passcode": "Please sign in with your new passcode.",
         "google_signin_complete": "Google sign-in complete!"
       },
-      "actions": { "resetting": "Resetting passcode..." }
+      "actions": {
+        "resetting": "Resetting passcode..."
+      }
     },
     "signup_info": {
       "title": "Complete Profile",
@@ -322,16 +331,19 @@
     "forgot_passcode": {
       "title": "Reset Passcode",
       "description": "Enter your email to receive a reset link.",
-      "feedback": { "reset_link_sent": "Reset link sent to your email." },
+      "feedback": {
+        "reset_link_sent": "Reset link sent to your email."
+      },
       "actions": {
         "resend_in": "Resend in {{seconds}}s",
         "sending": "Sending...",
         "send_reset_link": "Send Passcode Reset Link"
       },
-      "links": { "back_to_signin": "Back to Sign In" }
+      "links": {
+        "back_to_signin": "Back to Sign In"
+      }
     }
   },
-
   "admin": {
     "layout": {
       "signed_in_as": "Signed in as",
@@ -658,7 +670,9 @@
       "title": "Purchases",
       "description": "Review one-time purchases, payment outcomes, and Stripe payment records.",
       "search": "Search user, product, payment intent, or charge...",
-      "filters": { "all": "All statuses" },
+      "filters": {
+        "all": "All statuses"
+      },
       "table": {
         "purchase": "Purchase",
         "user": "User",
@@ -680,7 +694,9 @@
         "transaction_id": "Transaction ID",
         "order_id": "Order ID"
       },
-      "errors": { "load": "Failed to load purchases" }
+      "errors": {
+        "load": "Failed to load purchases"
+      }
     },
     "subscriptions": {
       "title": "Subscriptions",
@@ -710,7 +726,9 @@
         "started_at": "Started",
         "payment_method": "Payment method"
       },
-      "errors": { "load": "Failed to load subscriptions" }
+      "errors": {
+        "load": "Failed to load subscriptions"
+      }
     },
     "coupons": {
       "title": "Promotions & Coupons",
@@ -762,7 +780,11 @@
         "coupon_code": "Coupon Code",
         "original_price": "Original Price",
         "discount_deducted": "Discount Deducted",
-        "net_amount_charged": "Net Amount Charged"
+        "net_amount_charged": "Net Amount Charged",
+        "sync_status": "Sync Status",
+        "synced_at": "Synced At",
+        "failed_at": "Failed At",
+        "sync_error": "Sync Error"
       },
       "form": {
         "single_mode": "Single Coupon",
@@ -976,6 +998,7 @@
         "emails_helper": "Enter email addresses separated by commas, spaces, or newlines.",
         "duration_label": "Access Duration",
         "duration_days": "{{days}} Days",
+        "custom_duration_label": "Custom Duration (Days)",
         "lifetime": "Lifetime / No Expiration",
         "grant_button": "Grant Access",
         "granting": "Granting Access..."
@@ -1139,7 +1162,11 @@
         "parameters": "Execution Parameters",
         "system_prompt": "System Prompt",
         "no_system_prompt": "No system prompt configured for this profile.",
-        "settings": "Settings & Extra Config"
+        "settings": "Advanced Settings",
+        "top_p": "Top P",
+        "presence_penalty": "Presence Penalty",
+        "frequency_penalty": "Frequency Penalty",
+        "stop_sequences": "Stop Sequences"
       },
       "profile_form": {
         "key_label": "Profile Key",
@@ -1196,7 +1223,11 @@
         "input_chars": "Input Characters",
         "output_chars": "Output Characters",
         "error": "Error Diagnostics",
-        "request_metadata": "Request Metadata"
+        "request_metadata": "Request Metadata",
+        "endpoint": "Endpoint",
+        "room_id": "Room ID",
+        "language": "Language",
+        "analysis_type": "Analysis Type"
       },
       "toasts": {
         "profile_create_success": "AI profile created successfully",
@@ -1227,6 +1258,7 @@
         "none": "None",
         "platform": "Platform",
         "device_telemetry": "Device telemetry",
+        "app_version": "App version",
         "admin_notes": "Admin moderation notes",
         "admin_notes_placeholder": "Enter internal moderation and resolution notes..."
       },
@@ -1295,7 +1327,13 @@
         "device_spec": "Device specification",
         "not_available": "N/A",
         "load_failed": "Failed to load log details",
-        "update_failed": "Failed to update log status"
+        "update_failed": "Failed to update log status",
+        "component": "Component",
+        "action": "Action",
+        "endpoint": "Endpoint",
+        "error_type": "Error Type",
+        "status_code": "Status Code",
+        "attempt": "Attempt"
       },
       "tabs": {
         "active_logs": "Active Logs",
@@ -1334,7 +1372,6 @@
         "browser": "Browser",
         "os": "Operating System",
         "url": "Trigger URL",
-        "storage_snapshot": "Storage Keys Snapshot",
         "cookies_snapshot": "Cookies Snapshot",
         "mark_resolved": "Mark as Resolved",
         "mark_unresolved": "Mark as Unresolved",
@@ -1599,6 +1636,7 @@
           "notification_title": "Title",
           "notification_message": "Message Body",
           "target_link": "Target Link",
+          "cta_text": "CTA Button Text",
           "read_status": "Read Status",
           "platforms": "Target Platforms",
           "sent_at": "Sent Date",
@@ -1845,7 +1883,9 @@
         "force_update": "Force update",
         "ios_build": "iOS build",
         "android_build": "Android build",
-        "released": "Released"
+        "released": "Released",
+        "min_os_version": "Minimum OS Version",
+        "release_notes": "Release Notes"
       },
       "tabs": {
         "active_versions": "Active Versions",
@@ -1952,6 +1992,7 @@
   },
   "notifications": {
     "title": "Notifications",
+    "filter_label": "Filter:",
     "filter_all": "All",
     "filter_unread": "Unread",
     "filter_read": "Read",

@@ -9,10 +9,9 @@ import { AlertDialog, AdminState } from "../../components";
 import VersionController from "../version.controller";
 import { AdminVersionForm } from "./AdminVersionForm";
 import { ADMIN_ACTIONS } from "../../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminVersionEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Versions.EditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -39,7 +38,7 @@ export const AdminVersionEditPage: React.FC = () => {
     };
 
     void loadVersion();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (values: IAdminVersionFormValues) => {
     if (!id) return;

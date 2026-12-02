@@ -113,7 +113,7 @@ const AdminTableHeaderCell: React.FC<{
   return (
     <th
       className={cn(
-        "bg-base-200/90 text-caption font-bold uppercase tracking-wider text-base-content/80 border-b border-base-300 py-3.5",
+        "bg-base-300/70 text-caption font-bold uppercase tracking-wider text-base-content/80 border-b border-base-300 py-3.5",
         className,
       )}
     >
@@ -175,7 +175,7 @@ export function AdminTable<T>({
           <AdminTableHead>
             <AdminTableRow>
               {selectable && (
-                <th className="bg-glass-card-hover border-b border-glass-border w-12 text-center px-3 py-3.5">
+                <th className="bg-base-300/70 border-b border-base-300 w-12 text-center px-3 py-3.5">
                   <div className="flex items-center justify-center">
                     <Checkbox
                       checked={!!allSelected}

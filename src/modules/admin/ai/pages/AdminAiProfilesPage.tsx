@@ -49,10 +49,9 @@ import {
   ADMIN_AI_PROFILE_SORT_KEYS,
 } from "../constants";
 import { formatAiRatePerMillion } from "../helpers/aiCost.helper";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminAiProfilesPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Ai.ProfilesTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -121,7 +120,7 @@ export const AdminAiProfilesPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [searchInput, searchQuery, updateFilters]);
 
-  const providerFilterOptions = useMemo(() => {
+  const providerFilterOptions = (() => {
     const dynamicProviders = (config?.providers || []).map(
       (providerItem) => ({
         value: providerItem.key,
@@ -135,9 +134,9 @@ export const AdminAiProfilesPage: React.FC = () => {
       },
       ...dynamicProviders,
     ];
-  }, [config, t]);
+  })();
 
-  const modelFilterOptions = useMemo(() => {
+  const modelFilterOptions = (() => {
     const providers = config?.providers || [];
     const targetProviders = providerFilter
       ? providers.filter((providerItem) => providerItem.key === providerFilter)
@@ -159,7 +158,7 @@ export const AdminAiProfilesPage: React.FC = () => {
       },
       ...allModels,
     ];
-  }, [config, providerFilter, t]);
+  })();
 
   const presetKeySet = useMemo(
     () =>
@@ -169,17 +168,14 @@ export const AdminAiProfilesPage: React.FC = () => {
     [config],
   );
 
-  const statusFilterOptions = useMemo(
-    () => [
+  const statusFilterOptions = [
       {
         value: "",
         label: t(AppLocales.Admin.Ai.Filters.AllStatuses),
       },
       { value: ADMIN_AI_FILTER.ACTIVE, label: ADMIN_COMMON_LABELS.ACTIVE },
       { value: ADMIN_AI_FILTER.INACTIVE, label: ADMIN_COMMON_LABELS.INACTIVE },
-    ],
-    [t],
-  );
+    ];
 
   const loadProfiles = useCallback(async () => {
     if (!can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.AI_PROFILES)) return;
@@ -219,7 +215,6 @@ export const AdminAiProfilesPage: React.FC = () => {
     modelFilter,
     searchQuery,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
@@ -239,7 +234,7 @@ export const AdminAiProfilesPage: React.FC = () => {
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.SyncPrices));
     }
-  }, [setLoading, t, toast]);
+  }, [setLoading, toast]);
 
   const handleDestroy = useCallback(async () => {
     if (!destroyTarget) return;
@@ -254,10 +249,9 @@ export const AdminAiProfilesPage: React.FC = () => {
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.DestroyProfile));
     }
-  }, [destroyTarget, loadProfiles, setLoading, t, toast]);
+  }, [destroyTarget, loadProfiles, setLoading, toast]);
 
-  const columns: IAdminTableColumn<IAdminAiProfile>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminAiProfile>[] = [
       {
         key: "key",
         header: t(AppLocales.Admin.Ai.ProfilesTable.Key),
@@ -445,9 +439,7 @@ export const AdminAiProfilesPage: React.FC = () => {
           );
         },
       },
-    ],
-    [config, navigate, presetKeySet, t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

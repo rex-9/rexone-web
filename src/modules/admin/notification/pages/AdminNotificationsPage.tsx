@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { useLoading } from "../../../../contexts/LoadingContext";
 import { useToast } from "../../../../contexts/ToastContext";
 import { useDocumentTitle, usePermissions } from "../../../../hooks";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import type { IUser } from "../../../../models";
 import UserController from "../../user/user.controller";
 import RoleController from "../../role/role.controller";
@@ -46,6 +46,8 @@ import {
   SearchInput,
   StatusBadge,
   Badge,
+  Tooltip,
+  TooltipPositions,
 } from "../../../../design/components";
 import {
   BadgeVariants,
@@ -84,7 +86,6 @@ const mergeUsersById = (currentUsers: IUser[], nextUsers: IUser[]) => {
 };
 
 export const AdminNotificationsPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Notifications.Title)} | Admin`);
 
   const toast = useToast();
@@ -147,7 +148,7 @@ export const AdminNotificationsPage: React.FC = () => {
     [setSearchParams],
   );
 
-  const tabItems = useMemo<ITabItem<TNotificationAdminTab>[]>(() => {
+  const tabItems: ITabItem<TNotificationAdminTab>[] = (() => {
     const tabs: ITabItem<TNotificationAdminTab>[] = [
       {
         value: NOTIFICATION_ADMIN_TABS.BROADCAST,
@@ -170,7 +171,7 @@ export const AdminNotificationsPage: React.FC = () => {
     }
 
     return tabs;
-  }, [canReadUserNotifications, t]);
+  })();
 
   useEffect(() => {
     if (permissionsLoading) return;
@@ -214,7 +215,7 @@ export const AdminNotificationsPage: React.FC = () => {
     };
 
     void loadInitialData();
-  }, [canReadRoles, permissionsLoading, setLoading, t]);
+  }, [canReadRoles, permissionsLoading, setLoading]);
 
   const searchRecipients = useCallback(
     async (search: string) => {
@@ -242,7 +243,7 @@ export const AdminNotificationsPage: React.FC = () => {
         );
       }
     },
-    [canReadUsers, setLoading, t],
+    [canReadUsers, setLoading],
   );
 
   useEffect(() => {
@@ -290,8 +291,7 @@ export const AdminNotificationsPage: React.FC = () => {
     [availableTemplates],
   );
 
-  const audienceOptions = useMemo(
-    () => [
+  const audienceOptions = [
       {
         value: NOTIFICATION_AUDIENCE_TYPES.ALL,
         label: t(AppLocales.Admin.Notifications.Labels.AllUsers),
@@ -308,9 +308,7 @@ export const AdminNotificationsPage: React.FC = () => {
         value: NOTIFICATION_AUDIENCE_TYPES.USERS,
         label: t(AppLocales.Admin.Notifications.Labels.SelectedUsers),
       },
-    ],
-    [canReadRoles, t],
-  );
+    ];
 
   const selectedTemplate = useMemo(
     () => availableTemplates.find((t) => t.event === values.event),
@@ -625,15 +623,13 @@ export const AdminNotificationsPage: React.FC = () => {
                           )}
                         </span>
                       </Checkbox>
-                      <div
-                        className="tooltip tooltip-left flex items-center text-base-content/50 hover:text-base-content transition-colors cursor-help"
-                        data-tip={t(
+                      <Tooltip
+                        content={t(
                           AppLocales.Admin.Notifications.Labels
                             .IncludeTransactionalTooltip,
                         )}
-                      >
-                        <iconsLib.info className="h-3.5 w-3.5" />
-                      </div>
+                        position={TooltipPositions.LEFT}
+                      />
                     </div>
                   </div>
 

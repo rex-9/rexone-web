@@ -15,6 +15,14 @@ export interface IAdminNotificationFormValues {
   send_email: boolean;
 }
 
+export interface INotificationTemplateMetadata {
+  source?: string;
+  product_name?: string;
+  active_until?: string;
+  amount?: string;
+  currency?: string;
+}
+
 export interface IAdminNotificationTemplate {
   id?: string;
   event: string;
@@ -26,10 +34,10 @@ export interface IAdminNotificationTemplate {
   cta_text?: string | null;
   clients: string[];
   admin?: boolean;
+  metadata?: INotificationTemplateMetadata | null;
   unavailable_reason?: string;
   in_app_title?: string | null;
   in_app_body?: string | null;
-  in_app_data?: Record<string, unknown>;
   push_title?: string | null;
   push_body?: string | null;
   push_template_id?: string | null;
@@ -52,9 +60,9 @@ export interface IAdminNotificationTemplateFormValues {
   cta_text?: string;
   clients: string[];
   admin: boolean;
+  metadata?: INotificationTemplateMetadata;
   in_app_title?: string;
   in_app_body?: string;
-  in_app_data?: Record<string, unknown>;
   push_title?: string;
   push_body?: string;
   push_template_id?: string;

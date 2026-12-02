@@ -1,5 +1,5 @@
 import { IApiPagination } from "../../../models";
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import {
   getApiError,
   parsePagyList,
@@ -35,7 +35,7 @@ class VersionController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.LoadList),
+        t(AppLocales.Admin.Versions.Errors.LoadList),
       ),
     };
   }
@@ -59,7 +59,7 @@ class VersionController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.LoadOne),
+        t(AppLocales.Admin.Versions.Errors.LoadOne),
       ),
     };
   }
@@ -84,7 +84,7 @@ class VersionController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.LoadList),
+        t(AppLocales.Admin.Versions.Errors.LoadList),
       ),
     };
   }
@@ -110,7 +110,7 @@ class VersionController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.Create),
+        t(AppLocales.Admin.Versions.Errors.Create),
       ),
     };
   }
@@ -139,7 +139,7 @@ class VersionController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.Update),
+        t(AppLocales.Admin.Versions.Errors.Update),
       ),
     };
   }
@@ -160,7 +160,7 @@ class VersionController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.Discard),
+        t(AppLocales.Admin.Versions.Errors.Discard),
       ),
     };
   }
@@ -186,7 +186,7 @@ class VersionController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Versions.Errors.Restore),
+        t(AppLocales.Admin.Versions.Errors.Restore),
       ),
     };
   }
@@ -211,7 +211,7 @@ class VersionController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.UserVersions.Errors.LoadList),
+        t(AppLocales.Admin.UserVersions.Errors.LoadList),
       ),
     };
   }
@@ -242,7 +242,7 @@ class VersionController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.UserVersions.Errors.LoadList),
+        t(AppLocales.Admin.UserVersions.Errors.LoadList),
       ),
     };
   }

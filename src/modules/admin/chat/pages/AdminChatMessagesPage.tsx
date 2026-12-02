@@ -1,6 +1,6 @@
 // src/modules/admin/chat/pages/AdminChatMessagesPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -40,7 +40,7 @@ import {
   ADMIN_CHAT_MESSAGE_TABLE_KEYS,
   ADMIN_CHAT_ROLES,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 interface IAdminChatMessagesPageProps {
   view?: TAdminViewMode;
@@ -49,7 +49,6 @@ interface IAdminChatMessagesPageProps {
 export const AdminChatMessagesPage: React.FC<IAdminChatMessagesPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Chat.MessagesTitle)} | Admin`
@@ -119,7 +118,7 @@ export const AdminChatMessagesPage: React.FC<IAdminChatMessagesPageProps> = ({
       setError(result.error || t(AppLocales.Admin.Chat.Errors.LoadMessages));
     }
     setLoading(false);
-  }, [can, page, setLoading, sortBy, sortOrder, t, view]);
+  }, [can, page, setLoading, sortBy, sortOrder, view]);
 
   useEffect(() => {
     void loadMessages();
@@ -136,10 +135,9 @@ export const AdminChatMessagesPage: React.FC<IAdminChatMessagesPageProps> = ({
     } else {
       toast.error(result.error || t(AppLocales.Admin.Chat.Errors.UpdateMessage));
     }
-  }, [loadMessages, setLoading, t, toast]);
+  }, [loadMessages, setLoading, toast]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminChatMessage>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminChatMessage>[] = [
       {
         key: ADMIN_CHAT_MESSAGE_TABLE_KEYS.ROLE,
         header: t(AppLocales.Admin.Chat.MessagesTable.Role),
@@ -215,9 +213,7 @@ export const AdminChatMessagesPage: React.FC<IAdminChatMessagesPageProps> = ({
           />
         ),
       },
-    ],
-    [handleUndiscard, navigate, t, view],
-  );
+    ];
 
   const handleDiscard = async () => {
     if (!discardTarget) return;

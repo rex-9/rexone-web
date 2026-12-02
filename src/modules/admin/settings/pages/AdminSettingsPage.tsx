@@ -25,10 +25,9 @@ import {
   usePermissions,
   useSocket,
 } from "../../../../hooks";
-import { AppLocales, i18n, useTranslate } from "../../../../locales";
+import { AppLocales, i18n, t } from "../../../../locales";
 
 export const AdminSettingsPage: React.FC = () => {
-  const t = useTranslate();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { isSuperAdmin, permissions } = usePermissions();
@@ -41,14 +40,10 @@ export const AdminSettingsPage: React.FC = () => {
   const resolvedTheme: ThemeVariant =
     theme === ThemeVariants.NIGHT ? ThemeVariants.NIGHT : ThemeVariants.DAY;
 
-  const displayName = useMemo(
-    () =>
-      currentUser?.name ||
+  const displayName = currentUser?.name ||
       currentUser?.username ||
       currentUser?.email ||
-      t(AppLocales.Admin.Layout.DefaultAdminUser),
-    [currentUser, t],
-  );
+      t(AppLocales.Admin.Layout.DefaultAdminUser);
 
   const roleNames = useMemo(
     () =>

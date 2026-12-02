@@ -4,15 +4,14 @@ import { useToast } from "../../../contexts/ToastContext";
 import { Button } from "../../../design/components/button/Button";
 import { ButtonVariants } from "../../../design/constants";
 import AppRoutes from "../../../AppRoutes";
-import { useTranslate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 
 export const PaymentCancelPage: React.FC = () => {
-  const t = useTranslate();
   const { info } = useToast();
 
   useEffect(() => {
     info(t(AppLocales.Payment.CancelDesc));
-  }, [info, t]);
+  }, [info]);
 
   return (
     <div className="max-w-md mx-auto w-full bg-glass-card border border-glass-border rounded-2xl p-8 shadow-glass-card backdrop-blur-md text-center space-y-4">

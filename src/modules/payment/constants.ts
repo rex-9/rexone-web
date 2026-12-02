@@ -101,6 +101,11 @@ export const COUPON_METADATA_KEYS = {
   FAILED_AT: "failed_at",
 } as const;
 
+export const CHECKOUT_QUERY_PARAMS = {
+  PRODUCT_ID: "product_id",
+  COUPON: "coupon",
+} as const;
+
 /**
  * Official Stripe minimum charge amounts in minor currency units
  * Reference: https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts

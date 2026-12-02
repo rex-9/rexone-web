@@ -1,7 +1,7 @@
 // src/controllers/auth.controller.ts
 
 import AuthService from "./auth.service";
-import { AppLocales, translate } from "../../locales";
+import { AppLocales, t } from "../../locales";
 import { IApiMeta, IApiResponseStatus, IJsonApiResource, IUser } from "../../models";
 import { getApiError, parseRecord } from "../../services/api.service";
 import { IGoogleSignInCompleteResult, IGoogleSignInStartResult } from "./types";
@@ -60,7 +60,7 @@ class AuthController {
         otpSent: true,
         message:
           status.message ||
-          translate(AppLocales.Auth.Shared.VerificationCodeSent),
+          t(AppLocales.Auth.Shared.VerificationCodeSent),
       };
     }
 
@@ -79,7 +79,7 @@ class AuthController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Auth.Shared.SignInFailed),
+        t(AppLocales.Auth.Shared.SignInFailed),
       ),
       remainingAttempts: meta?.remaining_attempts,
       cooldownRemaining: meta?.cooldown_remaining,
@@ -100,7 +100,7 @@ class AuthController {
           return {
             success: false,
             statusCode: status.code,
-            errorMessage: translate(AppLocales.Auth.Shared.GooglePasscodeRequired),
+            errorMessage: t(AppLocales.Auth.Shared.GooglePasscodeRequired),
           };
         }
         return {
@@ -125,7 +125,7 @@ class AuthController {
       success: false,
       statusCode: status?.code || 401,
       errorMessage:
-        status?.error || translate(AppLocales.Auth.Shared.GoogleAuthenticationFailed),
+        status?.error || t(AppLocales.Auth.Shared.GoogleAuthenticationFailed),
     };
   }
 
@@ -164,7 +164,7 @@ class AuthController {
       errorMessage:
         result.errorMessage ||
         status?.error ||
-        translate(AppLocales.Auth.Shared.GoogleSignInCompleteFailed),
+        t(AppLocales.Auth.Shared.GoogleSignInCompleteFailed),
       user: result.user,
       token: result.token,
     };

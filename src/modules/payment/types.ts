@@ -183,7 +183,6 @@ export interface ICouponMetadata {
   sync_error?: string;
   failed_at?: string;
   synced_at?: string;
-  [key: string]: unknown;
 }
 
 export interface IPaymentMethodDetails {
@@ -192,6 +191,7 @@ export interface IPaymentMethodDetails {
   exp_month?: number;
   exp_year?: number;
   country?: string;
+  type?: string;
   funding?: string;
   order_id?: string;
   purchase_token?: string;
@@ -199,14 +199,12 @@ export interface IPaymentMethodDetails {
   transaction_id?: string;
   original_transaction_id?: string;
   bundle_id?: string;
-  [key: string]: unknown;
 }
 
 export interface IPaymentMetadata {
-  user_id?: string;
-  product_id?: string;
   coupon_id?: string;
-  [key: string]: unknown;
+  order_id?: string;
+  cancel_reason?: string;
 }
 
 export interface ICoupon {

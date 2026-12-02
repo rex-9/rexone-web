@@ -1,5 +1,6 @@
 // src/modules/admin/log/types.ts
 import type { TSortOrder } from "../../../hooks/useSort";
+import type { ILogMetadata } from "../../log/types";
 import type {
   TAdminLogSeverity,
   TAdminLogPlatform,
@@ -21,7 +22,7 @@ export interface IAdminLog {
   device?: string | null;
   url?: string | null;
   method?: string | null;
-  context?: Record<string, unknown> | null;
+  metadata?: ILogMetadata | null;
   stack_trace?: string[] | null;
   local_storage_keys?: string[] | null;
   session_storage_keys?: string[] | null;

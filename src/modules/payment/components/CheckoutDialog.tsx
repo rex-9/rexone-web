@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { Dialog } from "../../../design/components/overlay";
 import { Button, Badge } from "../../../design/components";
 import { FormContainer, TextInput } from "../../../design/components/form";
 import {
+  ButtonTypes,
   ButtonVariants,
   BadgeVariants,
   ComponentSizes,
 } from "../../../design/constants";
 import { iconsLib } from "../../../assets";
-import { AppLocales } from "../../../locales/app_locales";
+import { AppLocales, t } from "../../../locales";
+import { DialogParams } from "../../auth";
+import { CHECKOUT_QUERY_PARAMS, PAYMENT_CURRENCIES } from "../constants";
 import { IProduct, ICouponValidationResult } from "../types";
 import PaymentController from "../payment.controller";
 import { useToast } from "../../../contexts/ToastContext";
@@ -22,7 +25,10 @@ interface ICheckoutDialogProps {
   onSuccess: () => void;
 }
 
-const formatMoney = (cents: number, currency: string = "usd") => {
+const formatMoney = (
+  cents: number,
+  currency: string = PAYMENT_CURRENCIES.USD,
+) => {
   return new Intl.NumberFormat(undefined, {
     style: "currency",
     currency: currency.toUpperCase(),
@@ -35,15 +41,28 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
   onClose,
   onSuccess,
 }) => {
-  const { t } = useTranslation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { success, error: toastError } = useToast();
-  const [couponCode, setCouponCode] = useState("");
+  const [couponCode, setCouponCode] = useState(() =>
+    (searchParams.get(CHECKOUT_QUERY_PARAMS.COUPON) || "").trim().toUpperCase(),
+  );
   const [isValidating, setIsValidating] = useState(false);
   const [validationResult, setValidationResult] =
     useState<ICouponValidationResult | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [remainingAttempts, setRemainingAttempts] = useState<number>(3);
+
+  const syncCouponUrlParam = (code: string) => {
+    if (searchParams.get(DialogParams.DIALOG) !== DialogParams.CHECKOUT) return;
+    const params = new URLSearchParams(searchParams);
+    if (code) {
+      params.set(CHECKOUT_QUERY_PARAMS.COUPON, code);
+    } else {
+      params.delete(CHECKOUT_QUERY_PARAMS.COUPON);
+    }
+    setSearchParams(params, { replace: true });
+  };
 
   // Cooldown countdown hook
   const cooldown = useCountdown(0);
@@ -58,16 +77,43 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
     prevCooldownActiveRef.current = cooldown.isActive;
   }, [cooldown.isActive]);
 
-  // Reset state when opening with a new product or closing
+  const urlCoupon = (searchParams.get(CHECKOUT_QUERY_PARAMS.COUPON) || "")
+    .trim()
+    .toUpperCase();
+  const initializedProductRef = useRef<string | null>(null);
+
+  // Reset state when opening with a new product or closing, and pre-fill URL coupon
   useEffect(() => {
-    if (isOpen) {
-      setCouponCode("");
-      setValidationResult(null);
-      setCouponError(null);
-      setIsSubmitting(false);
-      setRemainingAttempts(3);
+    if (!isOpen || !product?.id) {
+      initializedProductRef.current = null;
+      return;
     }
-  }, [isOpen, product?.id]);
+    if (initializedProductRef.current === product.id) return;
+    initializedProductRef.current = product.id;
+
+    setCouponCode(urlCoupon);
+    setValidationResult(null);
+    setCouponError(null);
+    setIsSubmitting(false);
+    setRemainingAttempts(3);
+
+    if (urlCoupon) {
+      setIsValidating(true);
+      void PaymentController.validateCoupon(urlCoupon, product.id).then(
+        (result) => {
+          setIsValidating(false);
+          if (result.success && result.data) {
+            setValidationResult(result.data);
+            setCouponError(null);
+          } else {
+            setCouponError(
+              result.error || t(AppLocales.Payment.CheckoutDialog.InvalidCode),
+            );
+          }
+        },
+      );
+    }
+  }, [isOpen, product?.id, urlCoupon]);
 
   if (!product) return null;
 
@@ -116,6 +162,7 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
       setCouponError(null);
       setRemainingAttempts(3);
       cooldown.clear();
+      syncCouponUrlParam(cleanCode);
     } else {
       handleCouponFailure(result);
     }
@@ -125,6 +172,7 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
     setCouponCode("");
     setValidationResult(null);
     setCouponError(null);
+    syncCouponUrlParam("");
   };
 
   const handleCheckout = async () => {
@@ -286,7 +334,7 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
                 />
               </div>
               <Button
-                type="submit"
+                type={ButtonTypes.SUBMIT}
                 variant={ButtonVariants.SECONDARY}
                 size={ComponentSizes.MD}
                 disabled={!couponCode.trim() || isValidating || isSubmitting || cooldown.isActive}

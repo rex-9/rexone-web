@@ -14,7 +14,7 @@ import { useAuth, useToast, useLoading } from "../../../contexts";
 import { useNavigate } from "react-router-dom";
 import AppRoutes from "../../../AppRoutes";
 import { AuthController } from "..";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import { ButtonVariants } from "../../../design";
 import { AnalyticsService } from "../../../services";
 import { ANALYTICS_AUTH_METHODS } from "../../../constants";
@@ -43,7 +43,6 @@ export const SignupPasswordConfirmDialog: React.FC<
 }) => {
   const { signin, googleChallengeToken, setGoogleChallengeToken } = useAuth();
   const { isLoading, setLoading } = useLoading();
-  const t = useTranslate();
   const navigate = useNavigate();
   const { success } = useToast();
   const formRef = useRef<HTMLFormElement>(null);

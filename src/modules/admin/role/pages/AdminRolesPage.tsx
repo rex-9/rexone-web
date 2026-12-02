@@ -1,6 +1,6 @@
 // src/modules/admin/role/pages/AdminRolesPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -29,7 +29,7 @@ import {
   ADMIN_ROLE_SORT_KEYS,
   ADMIN_ROLE_TABLE_KEYS,
 } from "../constants";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 const countPermissions = (role: IAdminRole): number =>
   Object.values(role.permissions ?? {}).reduce(
@@ -44,7 +44,6 @@ interface IAdminRolesPageProps {
 export const AdminRolesPage: React.FC<IAdminRolesPageProps> = ({
   view = ADMIN_VIEW_MODES.ACTIVE,
 }) => {
-  const t = useTranslate();
   useDocumentTitle(
     view === ADMIN_VIEW_MODES.ACTIVE
       ? `${t(AppLocales.Admin.Roles.Title)} | Admin`
@@ -80,7 +79,7 @@ export const AdminRolesPage: React.FC<IAdminRolesPageProps> = ({
       setError(result.error || t(AppLocales.Admin.Roles.Errors.LoadList));
     }
     setLoading(false);
-  }, [setLoading, sortBy, sortOrder, t, view]);
+  }, [setLoading, sortBy, sortOrder, view]);
 
   useEffect(() => {
     void fetchRoles();
@@ -97,10 +96,9 @@ export const AdminRolesPage: React.FC<IAdminRolesPageProps> = ({
     } else {
       toast.error(result.error || t(AppLocales.Admin.Roles.Errors.Update));
     }
-  }, [fetchRoles, setLoading, t, toast]);
+  }, [fetchRoles, setLoading, toast]);
 
-  const columns = useMemo<IAdminTableColumn<IAdminRole>[]>(
-    () => [
+  const columns: IAdminTableColumn<IAdminRole>[] = [
       {
         key: ADMIN_ROLE_TABLE_KEYS.NAME,
         header: t(AppLocales.Admin.Roles.Table.RoleName),
@@ -188,9 +186,7 @@ export const AdminRolesPage: React.FC<IAdminRolesPageProps> = ({
           />
         ),
       },
-    ],
-    [handleUndiscard, navigate, t, view],
-  );
+    ];
 
   const handleDiscard = async () => {
     if (!discardTarget) return;

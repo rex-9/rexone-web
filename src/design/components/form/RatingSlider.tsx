@@ -1,6 +1,8 @@
+// src/design/components/form/RatingSlider.tsx
 import React from "react";
 import { cn } from "../../helpers";
 import { Badge } from "../common/Badge";
+import { Tooltip } from "../common/Tooltip";
 import { BadgeVariants, ComponentSizes } from "../../constants";
 
 export interface IRatingSliderProps {
@@ -9,6 +11,7 @@ export interface IRatingSliderProps {
   min?: number;
   max?: number;
   label?: string;
+  tooltip?: string;
   className?: string;
   disabled?: boolean;
 }
@@ -27,6 +30,7 @@ export const RatingSlider: React.FC<IRatingSliderProps> = ({
   min = 1,
   max = 10,
   label,
+  tooltip,
   className,
   disabled = false,
 }) => {
@@ -34,11 +38,14 @@ export const RatingSlider: React.FC<IRatingSliderProps> = ({
 
   return (
     <div className={cn("flex flex-col gap-2 w-full", className)}>
-      <div className="flex justify-between items-center">
+      <div className="flex justify-between items-center gap-2">
         {label && (
-          <span className="text-sm font-medium text-base-content/80">
-            {label}
-          </span>
+          <div className="inline-flex items-center gap-1.5">
+            <span className="text-body-s font-medium text-base-content">
+              {label}
+            </span>
+            <Tooltip content={tooltip} />
+          </div>
         )}
         <Badge
           variant={BadgeVariants.PRIMARY}
@@ -64,7 +71,7 @@ export const RatingSlider: React.FC<IRatingSliderProps> = ({
           disabled={disabled}
           className="range range-primary text-primary range-xs w-full"
         />
-        <div className="flex justify-between text-xs px-1 mt-1 text-base-content/50 font-mono">
+        <div className="flex justify-between text-caption px-1 mt-1 text-base-content/50 font-mono">
           <span>{min} (Low)</span>
           <span>5</span>
           <span>{max} (High)</span>

@@ -1,5 +1,5 @@
 import { IApiPagination, IJsonApiResource } from "../../../models";
-import { AppLocales, translate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 import {
   getApiError,
   parsePagyList,
@@ -33,7 +33,7 @@ class ProductController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.LoadList),
+        t(AppLocales.Admin.Products.Errors.LoadList),
       ),
     };
   }
@@ -57,7 +57,7 @@ class ProductController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.LoadOne),
+        t(AppLocales.Admin.Products.Errors.LoadOne),
       ),
     };
   }
@@ -82,7 +82,7 @@ class ProductController {
       pagination: null,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.LoadList),
+        t(AppLocales.Admin.Products.Errors.LoadList),
       ),
     };
   }
@@ -110,7 +110,7 @@ class ProductController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.Create),
+        t(AppLocales.Admin.Products.Errors.Create),
       ),
     };
   }
@@ -139,7 +139,7 @@ class ProductController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.Update),
+        t(AppLocales.Admin.Products.Errors.Update),
       ),
     };
   }
@@ -163,7 +163,7 @@ class ProductController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.Discard),
+        t(AppLocales.Admin.Products.Errors.Discard),
       ),
     };
   }
@@ -187,7 +187,7 @@ class ProductController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Products.Errors.Restore),
+        t(AppLocales.Admin.Products.Errors.Restore),
       ),
     };
   }

@@ -6,7 +6,7 @@ import AppRoutes from "../../../../AppRoutes";
 import { useToast } from "../../../../contexts/ToastContext";
 import { useDocumentTitle } from "../../../../hooks";
 import { iconsLib } from "../../../../assets";
-import { AppLocales, useTranslate } from "../../../../locales";
+import { AppLocales, t } from "../../../../locales";
 import { AlertDialog, PageHeader } from "../../components";
 import { Button } from "../../../../design/components";
 import { ButtonSizes, ButtonVariants } from "../../../../design/constants";
@@ -15,7 +15,6 @@ import { AdminAssetForm } from "./AdminAssetForm";
 import { Admin } from "../..";
 
 export const AdminAssetCreatePage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(
     `${t(AppLocales.Admin.Assets.UploadDialog.Title)} | Admin`,
   );

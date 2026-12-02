@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import React from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import AppConfig from "../../../AppConfig";
 import AppRoutes from "../../../AppRoutes";
 import { icons, iconsLib } from "../../../assets";
+import { AppLocales, t } from "../../../locales";
+import { DialogParams } from "../../../modules/auth";
 import { FeedbackDialog } from "../../../modules/feedback";
 import { Button } from "../button";
 import { Asset } from "../media";
@@ -84,7 +86,13 @@ export const HeadNavbar: React.FC<HeadNavbarProps> = ({
   showNotifications = true,
   showFeedback = true,
 }) => {
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const openFeedbackDialog = () => {
+    const params = new URLSearchParams(searchParams);
+    params.set(DialogParams.DIALOG, DialogParams.FEEDBACK);
+    setSearchParams(params, { replace: true });
+  };
 
   const resolvedLeading =
     leading !== undefined ? leading : !isAdmin ? <HeadNavbarBrand /> : null;
@@ -112,9 +120,9 @@ export const HeadNavbar: React.FC<HeadNavbarProps> = ({
                   variant={ButtonVariants.GLASS}
                   size={ComponentSizes.SM}
                   className="h-9 w-9 p-0 inline-flex items-center justify-center rounded-lg"
-                  onClick={() => setFeedbackOpen(true)}
-                  title="Send Feedback"
-                  aria-label="Send Feedback"
+                  onClick={openFeedbackDialog}
+                  title={t(AppLocales.Feedback.Title)}
+                  aria-label={t(AppLocales.Feedback.Title)}
                 >
                   <iconsLib.feedback className="h-5 w-5 text-base-content/80 hover:text-base-content transition-colors" />
                 </Button>
@@ -130,10 +138,7 @@ export const HeadNavbar: React.FC<HeadNavbarProps> = ({
           </>
         )}
       </header>
-      <FeedbackDialog
-        isOpen={feedbackOpen}
-        onClose={() => setFeedbackOpen(false)}
-      />
+      <FeedbackDialog />
     </>
   );
 };

@@ -7,7 +7,7 @@ import {
   parsePagyList,
   parseRecord,
 } from "../../../services/api.service";
-import { translate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 import {
   IAdminNotificationDelivery,
   IAdminNotificationFormValues,
@@ -56,7 +56,7 @@ class NotificationController {
       templates: [],
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Notifications.Errors.LoadTemplates),
+        t(AppLocales.Admin.Notifications.Errors.LoadTemplates),
       ),
     };
   }
@@ -82,7 +82,7 @@ class NotificationController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Notifications.Errors.LoadTemplates),
+        t(AppLocales.Admin.Notifications.Errors.LoadTemplates),
       ),
     };
   }
@@ -192,7 +192,7 @@ class NotificationController {
       success: false,
       error: getApiError(
         response,
-        translate(AppLocales.Admin.Notifications.Errors.Send),
+        t(AppLocales.Admin.Notifications.Errors.Send),
       ),
     };
   }

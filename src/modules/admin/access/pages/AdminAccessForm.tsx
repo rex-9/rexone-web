@@ -1,8 +1,8 @@
 // src/modules/admin/access/pages/AdminAccessForm.tsx
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { iconsLib } from "../../../../assets";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 import type { IAdminAccess } from "../types";
 import {
   ADMIN_ACCESS_DURATION_OPTIONS,
@@ -40,7 +40,6 @@ export const AdminAccessForm: React.FC<IAdminAccessFormProps> = ({
   onSubmit,
   onCancel,
 }) => {
-  const t = useTranslate();
   const isCreate = mode === ADMIN_ACTIONS.CREATE;
 
   // Create mode state
@@ -55,8 +54,7 @@ export const AdminAccessForm: React.FC<IAdminAccessFormProps> = ({
 
   const [alertMessage, setAlertMessage] = useState("");
 
-  const durationOptions = useMemo(
-    () => [
+  const durationOptions = [
       {
         value: ADMIN_ACCESS_DURATION_OPTIONS.DAYS_30,
         label: t(AppLocales.Admin.Accesses.GrantDialog.DurationDays, {
@@ -83,9 +81,7 @@ export const AdminAccessForm: React.FC<IAdminAccessFormProps> = ({
         value: ADMIN_ACCESS_DURATION_OPTIONS.CUSTOM,
         label: "Custom Duration (Days)",
       },
-    ],
-    [t],
-  );
+    ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -271,7 +267,10 @@ export const AdminAccessForm: React.FC<IAdminAccessFormProps> = ({
                   {durationOption === ADMIN_ACCESS_DURATION_OPTIONS.CUSTOM && (
                     <div className="pt-2">
                       <NumberInput
-                        label="Custom Duration (Days)"
+                        label={t(
+                          AppLocales.Admin.Accesses.GrantDialog
+                            .CustomDurationLabel,
+                        )}
                         min={1}
                         step={1}
                         allowDecimals={false}

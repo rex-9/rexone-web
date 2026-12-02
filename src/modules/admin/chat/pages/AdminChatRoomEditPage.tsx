@@ -17,10 +17,9 @@ import {
   FormContainer,
   TextInput,
 } from "../../components";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminChatRoomEditPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Chat.RoomEditTitle)} | Admin`);
 
   const { id } = useParams<{ id: string }>();
@@ -49,7 +48,7 @@ export const AdminChatRoomEditPage: React.FC = () => {
     };
 
     void loadRoom();
-  }, [id, setLoading, t]);
+  }, [id, setLoading]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

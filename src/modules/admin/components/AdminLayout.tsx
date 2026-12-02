@@ -10,7 +10,7 @@ import { ButtonTypes, ButtonVariants, ComponentSizes } from "../../../design/con
 import { HeadNavbarBrand } from "../../../design/components/common";
 import { AdminSidebarNav } from "./AdminSidebarNav";
 import { cn } from "../../../design/helpers";
-import { useTranslate, AppLocales } from "../../../locales";
+import { t, AppLocales } from "../../../locales";
 import { useAdminSidebar } from "../hooks";
 
 interface IAdminLayoutProps {
@@ -18,7 +18,6 @@ interface IAdminLayoutProps {
 }
 
 export const AdminLayout: React.FC<IAdminLayoutProps> = ({ children }) => {
-  const t = useTranslate();
   const { isCollapsed, isMobileOpen, toggleCollapse, closeMobile } =
     useAdminSidebar();
   const settingsLabel = t(AppLocales.Admin.Nav.Items.Settings);

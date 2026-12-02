@@ -2,7 +2,7 @@
  * RexOne Design System - Main Export
  *
  * Central export point for the entire design system
- * Import from here: import { colors, typography, spacing } from '@/design-system'
+ * Import from here: import { colors, font, spacing } from '@/design-system'
  */
 
 // Export all elements

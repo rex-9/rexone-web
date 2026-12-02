@@ -7,7 +7,7 @@
  */
 
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import {
   colors,
   radius,
@@ -21,12 +21,21 @@ import {
 // CLASS NAME UTILITIES
 // ============================================================
 
+const customTwMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: Object.keys(font.fontSize),
+      shadow: Object.keys(shadows),
+    },
+  },
+});
+
 /**
  * Merge class names with Tailwind conflict resolution
  * @example cn("p-4", "p-8") => "p-8"
  */
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+  return customTwMerge(clsx(inputs));
 }
 
 // ============================================================

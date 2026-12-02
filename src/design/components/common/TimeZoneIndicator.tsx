@@ -1,11 +1,10 @@
 import React from "react";
 import { iconsLib } from "../../../assets";
 import { useBrowserTimeZone } from "../../../hooks";
-import { AppLocales, useTranslate } from "../../../locales";
+import { AppLocales, t } from "../../../locales";
 
 export const TimeZoneIndicator: React.FC = () => {
   const { timeZone, utcOffset } = useBrowserTimeZone();
-  const t = useTranslate();
   const label = t(AppLocales.Common.LocalTimeZone);
 
   return (

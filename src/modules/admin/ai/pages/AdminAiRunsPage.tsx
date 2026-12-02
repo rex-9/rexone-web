@@ -1,6 +1,6 @@
 // src/modules/admin/ai/pages/AdminAiRunsPage.tsx
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
@@ -43,10 +43,9 @@ import {
   formatAiCost,
   resolveAiTokenBreakdown,
 } from "../helpers/aiCost.helper";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 export const AdminAiRunsPage: React.FC = () => {
-  const t = useTranslate();
   useDocumentTitle(`${t(AppLocales.Admin.Ai.RunsTitle)} | Admin`);
 
   const navigate = useNavigate();
@@ -113,7 +112,7 @@ export const AdminAiRunsPage: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [searchInput, searchQuery, updateFilters]);
 
-  const providerFilterOptions = useMemo(() => {
+  const providerFilterOptions = (() => {
     const dynamicProviders = (config?.providers || []).map(
       (providerItem) => ({
         value: providerItem.key,
@@ -127,9 +126,9 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...dynamicProviders,
     ];
-  }, [config, t]);
+  })();
 
-  const modelFilterOptions = useMemo(() => {
+  const modelFilterOptions = (() => {
     const providers = config?.providers || [];
     const targetProviders = providerFilter
       ? providers.filter((providerItem) => providerItem.key === providerFilter)
@@ -151,21 +150,17 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...allModels,
     ];
-  }, [config, providerFilter, t]);
+  })();
 
-  const statusFilterOptions = useMemo(
-    () =>
-      ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => ({
+  const statusFilterOptions = ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => ({
         value: o.value,
         label:
           o.value === ""
             ? t(AppLocales.Admin.Ai.Filters.AllStatuses)
             : o.label,
-      })),
-    [t],
-  );
+      }));
 
-  const featureFilterOptions = useMemo(() => {
+  const featureFilterOptions = (() => {
     const presetMap = new Map(
       (config?.profile_key_presets || []).map((item) => [
         item.key,
@@ -188,7 +183,7 @@ export const AdminAiRunsPage: React.FC = () => {
       },
       ...dynamicFeatures,
     ];
-  }, [config, t]);
+  })();
 
   const loadRuns = useCallback(async () => {
     if (!can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.AI_RUNS)) return;
@@ -230,15 +225,13 @@ export const AdminAiRunsPage: React.FC = () => {
     modelFilter,
     searchQuery,
     setLoading,
-    t,
   ]);
 
   useEffect(() => {
     void loadRuns();
   }, [loadRuns]);
 
-  const columns: IAdminTableColumn<IAdminAiRun>[] = useMemo(
-    () => [
+  const columns: IAdminTableColumn<IAdminAiRun>[] = [
       {
         key: "id",
         header: t(AppLocales.Admin.Ai.RunsTable.Id),
@@ -415,9 +408,7 @@ export const AdminAiRunsPage: React.FC = () => {
             "-"
           ),
       },
-    ],
-    [t],
-  );
+    ];
 
   return (
     <div className="space-y-6">

@@ -200,7 +200,7 @@ for (const file of sourceFiles) {
   const inspect = (node, parent = null) => {
     if (!node || typeof node !== "object") return;
 
-    // Detect t() or translate() calls
+    // Detect t() calls
     if (node.type === "CallExpression") {
       const expr = node.callee;
       const fnName =
@@ -210,7 +210,7 @@ for (const file of sourceFiles) {
             ? expr.property.name
             : null;
 
-      if (fnName === "t" || fnName === "translate") {
+      if (fnName === "t") {
         const lineNum = node.loc?.start.line ?? 1;
         const colNum = (node.loc?.start.column ?? 0) + 1;
         const loc = `${name}:${lineNum}:${colNum}`;

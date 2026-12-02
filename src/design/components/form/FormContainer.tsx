@@ -1,5 +1,5 @@
 import React from "react";
-import { useTranslate } from "../../../locales";
+import { t } from "../../../locales";
 import { cn } from "../../helpers";
 import { FormVariant, FormVariants } from "../../constants";
 
@@ -21,16 +21,17 @@ export const FormContainer = React.forwardRef<
       variant = FormVariants.DEFAULT,
       className,
       onSubmit,
+      noValidate = true,
       ...props
     },
     ref,
   ) => {
-    const t = useTranslate();
     const isGlass = variant === FormVariants.GLASS;
 
     return (
       <form
         {...props}
+        noValidate={noValidate}
         ref={ref}
         onSubmit={onSubmit}
         className={cn(

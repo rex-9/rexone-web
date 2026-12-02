@@ -2,7 +2,7 @@
 import React from "react";
 import { iconsLib } from "../../../../assets";
 import { cn } from "../../../../design/helpers";
-import { useTranslate, AppLocales } from "../../../../locales";
+import { t, AppLocales } from "../../../../locales";
 
 interface ICacheSourceBadgeProps {
   isFetching: boolean;
@@ -15,7 +15,6 @@ export const CacheSourceBadge: React.FC<ICacheSourceBadgeProps> = ({
   isHistorical,
   className,
 }) => {
-  const t = useTranslate();
 
   if (isFetching) {
     return (
