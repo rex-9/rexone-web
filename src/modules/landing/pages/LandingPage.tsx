@@ -15,6 +15,7 @@ import {
   DoctrineCard,
   FeatureShowcase,
   ProductHuntBadge,
+  LaunchScalerBadge,
   ComparisonSection,
   FaqSection,
   LandingFooter,
@@ -225,9 +226,10 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
             stillness together. 🏹
           </p>
 
-          {/* Product Hunt Review Badge */}
-          <div className="pt-2 flex justify-center">
+          {/* Product Hunt & LaunchScaler Badges */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <ProductHuntBadge />
+            <LaunchScalerBadge />
           </div>
         </section>
 
@@ -448,13 +450,16 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
             ))}
           </div>
 
-          {/* Product Hunt Community Review Callout */}
+          {/* Community Review & Launch Badges */}
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5">
             <p className="text-xs sm:text-sm text-base-content/70 tracking-wide font-medium">
               Experienced RexOne? Share your review with the community on
-              Product Hunt:
+              Product Hunt &amp; LaunchScaler:
             </p>
-            <ProductHuntBadge />
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <ProductHuntBadge />
+              <LaunchScalerBadge />
+            </div>
           </div>
         </section>
 

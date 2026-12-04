@@ -13,6 +13,7 @@ export { DoctrineCard } from "./DoctrineCard";
 export { FeatureShowcase } from "./FeatureShowcase";
 export { LegalLayout } from "./LegalLayout";
 export { ProductHuntBadge } from "./ProductHuntBadge";
+export { LaunchScalerBadge } from "./LaunchScalerBadge";
 export { ComparisonSection } from "./ComparisonSection";
 export { FaqSection, GENERAL_FAQS, COMPARISON_FAQS } from "./FaqSection";
 export type { IFaqItem, IFaqSectionProps } from "./FaqSection";
