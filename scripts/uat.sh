@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RexOne Web — UAT Staging Runner
+# RexOne Web - UAT Staging Runner
 # ==============================================================================
 # Runs the local Vite development server targeting the remote UAT server.
 #
@@ -19,7 +19,7 @@ export VITE_REACT_APP_SERVER_BASE_URL="${VITE_REACT_APP_SERVER_BASE_URL:-https:/
 export VITE_REACT_APP_SERVER_WS_BASE_URL="${VITE_REACT_APP_SERVER_WS_BASE_URL:-wss://uat.api.rexone.com}"
 
 echo "===================================================================="
-echo "🌐 RexOne Web — Running against UAT STAGING Server"
+echo "🌐 RexOne Web - Running against UAT STAGING Server"
 echo "===================================================================="
 echo "   Target API  : $VITE_REACT_APP_SERVER_BASE_URL"
 echo "   Target WS   : $VITE_REACT_APP_SERVER_WS_BASE_URL"

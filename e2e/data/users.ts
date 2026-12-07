@@ -1,6 +1,6 @@
 // e2e/data/users.ts
 //
-// Centralized test data — like spec/factories/users.rb
+// Centralized test data - like spec/factories/users.rb
 // Uses seeded test users for confirmed sign-in/reset and dynamic users for registration.
 //
 

@@ -440,7 +440,7 @@ export const AdminCouponsPage: React.FC = () => {
           <DateTime
             value={coupon.created_at}
             format={DateTimeFormats.DATE}
-            fallback="—"
+            fallback="-"
           />
         ),
       },

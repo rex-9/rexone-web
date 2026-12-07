@@ -49,7 +49,7 @@
     "description": "We value your thoughts and ideas to help improve RexOne.",
     "rate_experience": "Rate your experience (1 - 10)",
     "tell_us_more": "What's on your mind?",
-    "placeholder": "Tell us anything — bugs, suggestions, questions, or ideas. We triage automatically!",
+    "placeholder": "Tell us anything - bugs, suggestions, questions, or ideas. We triage automatically!",
     "submit": "Send Feedback",
     "submitting": "Submitting...",
     "success_message": "Thank you for your feedback!",
@@ -1994,7 +1994,7 @@
     },
     "user_versions": {
       "title": "User Versions",
-      "title_with_version": "{{number}} — {{title}}",
+      "title_with_version": "{{number}} - {{title}}",
       "description": "Current install snapshot per user and platform across every version.",
       "scoped_description": "Current install snapshot per user and platform for this version.",
       "back_to_versions": "Back to versions",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RexOne Web — Production Runner
+# RexOne Web - Production Runner
 # ==============================================================================
 # Runs the local Vite development server targeting the remote Production server.
 #
@@ -19,7 +19,7 @@ export VITE_REACT_APP_SERVER_BASE_URL="${VITE_REACT_APP_SERVER_BASE_URL:-https:/
 export VITE_REACT_APP_SERVER_WS_BASE_URL="${VITE_REACT_APP_SERVER_WS_BASE_URL:-wss://api.rexone.com}"
 
 echo "===================================================================="
-echo "🚨 RexOne Web — Running against PRODUCTION Server"
+echo "🚨 RexOne Web - Running against PRODUCTION Server"
 echo "===================================================================="
 echo "   Target API  : $VITE_REACT_APP_SERVER_BASE_URL"
 echo "   Target WS   : $VITE_REACT_APP_SERVER_WS_BASE_URL"

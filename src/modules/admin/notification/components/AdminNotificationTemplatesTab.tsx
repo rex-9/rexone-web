@@ -206,7 +206,7 @@ export const AdminNotificationTemplatesTab: React.FC = () => {
             )}
             {!hasSocket && !hasPush && !hasEmail && (
               <span className="text-caption text-base-content/40 text-xs">
-                —
+                -
               </span>
             )}
           </div>
@@ -218,7 +218,7 @@ export const AdminNotificationTemplatesTab: React.FC = () => {
       header: t(AppLocales.Admin.Notifications.Templates.Columns.TargetLink),
       render: (record) => (
         <span className="text-caption font-mono text-xs text-base-content/70">
-          {record.link || "—"}
+          {record.link || "-"}
         </span>
       ),
     },

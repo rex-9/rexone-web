@@ -180,7 +180,7 @@ export const AdminUserVersionsPage: React.FC<IAdminUserVersionsPageProps> = ({
         header: t(AppLocales.Admin.UserVersions.Table.Build),
         render: (userVersion) => (
           <span className="text-base-content">
-            {userVersion.build_number ?? "—"}
+            {userVersion.build_number ?? "-"}
           </span>
         ),
       },

@@ -165,7 +165,7 @@ export const AdminSubscriptionDetailPage: React.FC = () => {
                 value={
                   record.cancel_at_period_end
                     ? t(AppLocales.Admin.Subscriptions.Scheduled)
-                    : "—"
+                    : "-"
                 }
               />
               <DetailField

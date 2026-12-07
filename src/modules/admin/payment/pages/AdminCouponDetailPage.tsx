@@ -413,7 +413,7 @@ export const AdminCouponDetailPage: React.FC = () => {
                         status={coupon.metadata[COUPON_METADATA_KEYS.STATUS]}
                       />
                     ) : (
-                      "—"
+                      "-"
                     )
                   }
                 />
@@ -426,7 +426,7 @@ export const AdminCouponDetailPage: React.FC = () => {
                         format={DateTimeFormats.ADMIN}
                       />
                     ) : (
-                      "—"
+                      "-"
                     )
                   }
                 />

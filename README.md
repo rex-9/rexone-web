@@ -6,7 +6,7 @@
 
 ### Start from One. Not from Zero. A disciplined React client, built to turn a powerful foundation into a clear product experience.
 
-A production-grade web foundation for authenticated, modern web applications. Identity, payments, access control, media, AI, real-time delivery, localization, client telemetry, and reusable interface primitives meet here—not as isolated demos, but as one coherent, modular browser application.
+A production-grade web foundation for authenticated, modern web applications. Identity, payments, access control, media, AI, real-time delivery, localization, client telemetry, and reusable interface primitives meet here - not as isolated demos, but as one coherent, modular browser application.
 
 Built under the same creed as RexOne Core: **Start from One. Not from Zero. Clear in thought, exact in structure, simple in use, and strong enough to endure what comes after launch.**
 
@@ -53,7 +53,7 @@ Instead of burning money and compute wasting AI tokens on weak, inconsistent fro
 
 ### Discipline-Driven Development (DDD): The Unvarnished Frontend Truth
 
-RexOne Web pioneers **Discipline-Driven Development (DDD)** for client-side applications. In an era where AI agents can generate hundreds of React components in seconds, the bottleneck is never component generation—it is **preventing chaotic state corruption, brittle DOM hacks, and architectural rot**.
+RexOne Web pioneers **Discipline-Driven Development (DDD)** for client-side applications. In an era where AI agents can generate hundreds of React components in seconds, the bottleneck is never component generation - it is **preventing chaotic state corruption, brittle DOM hacks, and architectural rot**.
 
 > _You bring the idea. AI writes the code. RexOne keeps both of you from destroying the foundation._
 
@@ -97,7 +97,7 @@ RexOne Web stops architectural decay before it starts:
 
 Its boundaries are deliberate. UI components own interaction and presentation. Controllers coordinate application outcomes. Services own transport. Models describe contracts. Contexts own cross-cutting browser state. Modules keep product capabilities together. The result is a foundation that can grow without making every feature depend on every other feature.
 
-And no—the interface was not assembled by stacking dependencies until a demo appeared.
+And no - the interface was not assembled by stacking dependencies until a demo appeared.
 
 Authentication edge cases were traced. Sensitive passcodes were kept out of URLs. Session replacement and expiry were handled centrally. Runtime and React failures were made observable. Translation keys were organized by domain. Real user journeys are verified by automated Playwright E2E suites. The client is built to remain understandable after the first release, not merely attractive before it.
 
@@ -134,7 +134,7 @@ The difficult part of frontend work is rarely rendering one more screen. It is p
 
 So the ambition is not to provide the largest component library or the most elaborate state layer.
 
-It is to provide a **clear client foundation**—strong enough to carry ambitious products, flexible enough to surrender its shape to them, and disciplined enough that the next developer can follow data from interaction to API and back without archaeology.
+It is to provide a **clear client foundation** - strong enough to carry ambitious products, flexible enough to surrender its shape to them, and disciplined enough that the next developer can follow data from interaction to API and back without archaeology.
 
 ## Feature map
 
@@ -342,8 +342,8 @@ For the complete Coolify deployment guide, see **[`docs/DEPLOYMENT.md`](docs/DEP
 
 ## Other Repos in RexOne Ecosystem
 
-- [RexOne Core](https://github.com/rex-9/rexone-core) — Rails API, IAM, payments, jobs, notifications, storage, AI, administration, and observability
-- [RexOne Mobile](https://github.com/rex-9/rexone_mobile) — mobile client
+- [RexOne Core](https://github.com/rex-9/rexone-core) - Rails API, IAM, payments, jobs, notifications, storage, AI, administration, and observability
+- [RexOne Mobile](https://github.com/rex-9/rexone_mobile) - mobile client
 
 ## 🎨 Rebranding
 
@@ -389,7 +389,7 @@ RexOne Web is architected, forged, and maintained by Rex ([@rex-9](https://githu
 
 > _"Sharing is like lighting candles from one candle to another: sharing one's light does not make its own flame dimmer or weaker, but the world illuminates more and more with each light shared... making the world more and more beautiful... one light at a time... ~ "_
 >
-> — **Htet Naing (Rex9)**, _Creator of RexOne_
+> - **Htet Naing (Rex9)**, _Creator of RexOne_
 
 ## Author
 

@@ -125,7 +125,7 @@ export const AdminPurchaseDetailPage: React.FC = () => {
                       format={DateTimeFormats.ADMIN}
                     />
                   ) : (
-                    "—"
+                    "-"
                   )
                 }
               />

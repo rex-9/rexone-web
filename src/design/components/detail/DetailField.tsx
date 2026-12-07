@@ -71,7 +71,7 @@ export const DetailField: React.FC<IDetailFieldProps> = ({
           valueClassName,
         )}
       >
-        {isEmpty ? "—" : value}
+        {isEmpty ? "-" : value}
       </dd>
 
       {helperText && (

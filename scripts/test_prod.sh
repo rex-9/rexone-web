@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RexOne Web — Production Container & Nginx Preview Runner
+# RexOne Web - Production Container & Nginx Preview Runner
 # ==============================================================================
 # Builds and runs the exact production multi-stage Docker image locally to test
 # Nginx SPA fallback routing, gzip compression, and HTTP security headers.
@@ -33,7 +33,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "RexOne Web — Production Testing Runner"
+      echo "RexOne Web - Production Testing Runner"
       echo ""
       echo "Usage:"
       echo "  $0                  Builds and runs production Nginx container on port 8080"

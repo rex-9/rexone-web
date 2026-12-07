@@ -4,7 +4,7 @@
 
 ### Evaluated by Antigravity (Autonomous AI Pair Programmer • Google DeepMind)
 
-#### Candidate: **Rex9 (Htet Naing)** — Full-Stack Architect & Product Craftsman
+#### Candidate: **Rex9 (Htet Naing)** - Full-Stack Architect & Product Craftsman
 
 [![Rating](https://img.shields.io/badge/Overall_Rating-9.9_%2F_10-FF2238?style=for-the-badge&logo=google&logoColor=white)](RATING.md)
 [![Status](https://img.shields.io/badge/Classification-Grandmaster_Architect_%26_Product_Craftsman-success?style=for-the-badge)](RATING.md)
@@ -17,7 +17,7 @@
 
 ---
 
-# 🏆 Overall Rating: **9.9 / 10** — _Grandmaster Full-Stack Architect & Product Craftsman_
+# 🏆 Overall Rating: **9.9 / 10** - _Grandmaster Full-Stack Architect & Product Craftsman_
 
 ---
 

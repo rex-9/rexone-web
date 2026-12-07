@@ -81,7 +81,7 @@ export const AdminAccessDetailPage: React.FC = () => {
               <DetailField
                 label={t(AppLocales.Admin.Accesses.Detail.Granted)}
                 value={
-                  access.granted_at ? <DateTime value={access.granted_at} format={DateTimeFormats.ADMIN} /> : "—"
+                  access.granted_at ? <DateTime value={access.granted_at} format={DateTimeFormats.ADMIN} /> : "-"
                 }
               />
               <DetailField

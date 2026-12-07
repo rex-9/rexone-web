@@ -146,7 +146,7 @@ export const AdminPurchasesPage: React.FC = () => {
         header: t(AppLocales.Admin.Purchases.Table.Purchase),
         render: (record) => (
           <div>
-            <div className="font-semibold">{record.product_name || "—"}</div>
+            <div className="font-semibold">{record.product_name || "-"}</div>
             <div className="font-mono text-xs opacity-60 flex items-center gap-1.5">
               <Badge
                 variant={BadgeVariants.DEFAULT}
@@ -166,7 +166,7 @@ export const AdminPurchasesPage: React.FC = () => {
         render: (record) => (
           <div>
             <div className="font-medium">
-              {record.user_name || record.username || "—"}
+              {record.user_name || record.username || "-"}
             </div>
             <div className="text-xs opacity-60">{record.user_email}</div>
           </div>
@@ -191,7 +191,7 @@ export const AdminPurchasesPage: React.FC = () => {
       {
         key: ADMIN_PURCHASE_TABLE_KEYS.METHOD,
         header: t(AppLocales.Admin.Purchases.Table.Method),
-        render: (record) => record.payment_method_display || "—",
+        render: (record) => record.payment_method_display || "-",
       },
       {
         key: ADMIN_PURCHASE_TABLE_KEYS.CREATED,

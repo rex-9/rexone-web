@@ -12,7 +12,7 @@ export const AdminAssetSubtitleValue: React.FC<
   IAdminAssetSubtitleValueProps
 > = ({ subtitle }) => {
 
-  if (!subtitle?.url) return "—";
+  if (!subtitle?.url) return "-";
 
   return (
     <span className="inline-flex flex-wrap items-center justify-end gap-2">
