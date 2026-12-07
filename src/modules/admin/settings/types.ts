@@ -8,7 +8,6 @@ export type TSettingCategory =
   | "payment"
   | "ai"
   | "speech"
-  | "storage"
   | "media";
 
 export type TSettingValueType =
@@ -39,6 +38,7 @@ export interface IAdminSettingIntegrationStatus {
   key: string;
   category: TSettingCategory | string;
   label: string;
+  active: boolean;
   configured: boolean;
   missing_env_keys: string[];
   setting_keys: string[];

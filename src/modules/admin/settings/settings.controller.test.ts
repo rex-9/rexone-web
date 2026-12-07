@@ -51,6 +51,7 @@ describe("SettingsController", () => {
                 key: "ai.anthropic",
                 category: "ai",
                 label: "Anthropic",
+                active: false,
                 configured: false,
                 missing_env_keys: ["ANTHROPIC_API_KEY"],
                 setting_keys: ["ai.anthropic_base_url", "ai.anthropic_model"],

@@ -17,7 +17,6 @@ export const SETTING_CATEGORIES = {
   PAYMENT: "payment",
   AI: "ai",
   SPEECH: "speech",
-  STORAGE: "storage",
   MEDIA: "media",
 } as const;
 
@@ -29,7 +28,6 @@ export const SETTING_CATEGORY_ORDER: readonly TSettingCategory[] = [
   SETTING_CATEGORIES.PAYMENT,
   SETTING_CATEGORIES.AI,
   SETTING_CATEGORIES.SPEECH,
-  SETTING_CATEGORIES.STORAGE,
   SETTING_CATEGORIES.MEDIA,
 ];
 

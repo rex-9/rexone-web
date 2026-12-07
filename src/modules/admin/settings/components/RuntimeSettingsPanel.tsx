@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { iconsLib } from "../../../../assets";
-import { useToast } from "../../../../contexts";
+import { useLoading, useToast } from "../../../../contexts";
 import {
   BadgeVariants,
   ButtonTypes,
@@ -10,7 +10,6 @@ import {
   ComponentSizes,
   DropdownSizes,
 } from "../../../../design/constants";
-import { cn } from "../../../../design/helpers";
 import { usePermissions } from "../../../../hooks";
 import { AppLocales, t } from "../../../../locales";
 import { Admin } from "../..";
@@ -44,7 +43,6 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
   payment: AppLocales.Admin.Settings.Runtime.Categories.Payment,
   ai: AppLocales.Admin.Settings.Runtime.Categories.Ai,
   speech: AppLocales.Admin.Settings.Runtime.Categories.Speech,
-  storage: AppLocales.Admin.Settings.Runtime.Categories.Storage,
   media: AppLocales.Admin.Settings.Runtime.Categories.Media,
 };
 
@@ -53,8 +51,28 @@ const resolveCategoryLabel = (category: string): string => {
   return key ? t(key) : category;
 };
 
+const formatSecondsHint = (key: string, rawValue: string): string | null => {
+  if (!key.endsWith("_seconds")) return null;
+  const seconds = Number(rawValue);
+  if (!Number.isFinite(seconds) || seconds < 60) return null;
+  if (seconds % 86400 === 0) {
+    const days = seconds / 86400;
+    return `${days}d`;
+  }
+  if (seconds % 3600 === 0) {
+    const hours = seconds / 3600;
+    return `${hours}h`;
+  }
+  if (seconds % 60 === 0) {
+    const mins = seconds / 60;
+    return `${mins}m`;
+  }
+  return null;
+};
+
 export const RuntimeSettingsPanel: React.FC = () => {
   const { success: showSuccessToast, error: showErrorToast } = useToast();
+  const { isLoading, setLoading } = useLoading();
   const { can } = usePermissions();
   const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.SETTINGS);
 
@@ -66,34 +84,36 @@ export const RuntimeSettingsPanel: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>(
     SETTING_CATEGORIES.ALL,
   );
+  const [customizedOnly, setCustomizedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [resetTarget, setResetTarget] = useState<IAdminSetting | null>(null);
   const [isResetting, setIsResetting] = useState(false);
 
   const loadSettings = useCallback(async () => {
-    setIsLoading(true);
+    setLoading(true);
     setLoadError("");
 
-    const result = await Admin.SettingsController.getSettings();
-    if (result.success) {
-      setSettings(result.settings);
-      setIntegrations(result.integrations);
-      const nextDrafts: Record<string, string> = {};
-      result.settings.forEach((item) => {
-        nextDrafts[item.id] = item.value ?? "";
-      });
-      setDrafts(nextDrafts);
-    } else {
-      setLoadError(
-        result.error || t(AppLocales.Admin.Settings.Runtime.LoadErrorTitle),
-      );
+    try {
+      const result = await Admin.SettingsController.getSettings();
+      if (result.success) {
+        setSettings(result.settings);
+        setIntegrations(result.integrations);
+        const nextDrafts: Record<string, string> = {};
+        result.settings.forEach((item) => {
+          nextDrafts[item.id] = item.value ?? "";
+        });
+        setDrafts(nextDrafts);
+      } else {
+        setLoadError(
+          result.error || t(AppLocales.Admin.Settings.Runtime.LoadErrorTitle),
+        );
+      }
+    } finally {
+      setLoading(false);
     }
-
-    setIsLoading(false);
-  }, []);
+  }, [setLoading]);
 
   useEffect(() => {
     void loadSettings();
@@ -107,6 +127,11 @@ export const RuntimeSettingsPanel: React.FC = () => {
     return counts;
   }, [settings]);
 
+  const customizedCount = useMemo(
+    () => settings.filter((item) => item.customized).length,
+    [settings],
+  );
+
   const orderedCategories = useMemo(() => {
     const present = new Set(settings.map((item) => item.category));
     const ordered = SETTING_CATEGORY_ORDER.filter((cat) => present.has(cat));
@@ -119,6 +144,10 @@ export const RuntimeSettingsPanel: React.FC = () => {
   const filteredSettings = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return settings.filter((item) => {
+      if (customizedOnly && !item.customized) {
+        return false;
+      }
+
       if (
         activeCategory !== SETTING_CATEGORIES.ALL &&
         item.category !== activeCategory
@@ -134,7 +163,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
         item.description.toLowerCase().includes(query)
       );
     });
-  }, [settings, activeCategory, searchQuery]);
+  }, [settings, activeCategory, customizedOnly, searchQuery]);
 
   const groupedSections = useMemo(() => {
     const groups = new Map<string, IAdminSetting[]>();
@@ -164,10 +193,10 @@ export const RuntimeSettingsPanel: React.FC = () => {
     return result;
   }, [filteredSettings, orderedCategories]);
 
-  const unconfiguredByCategory = useMemo(() => {
+  const unconfiguredActiveByCategory = useMemo(() => {
     const map = new Map<string, IAdminSettingIntegrationStatus[]>();
     integrations.forEach((item) => {
-      if (item.configured) return;
+      if (item.configured || !item.active) return;
       const bucket = map.get(item.category);
       if (bucket) {
         bucket.push(item);
@@ -208,6 +237,13 @@ export const RuntimeSettingsPanel: React.FC = () => {
     }));
   }, []);
 
+  const refreshIntegrations = useCallback(async () => {
+    const result = await Admin.SettingsController.getSettings();
+    if (result.success) {
+      setIntegrations(result.integrations);
+    }
+  }, []);
+
   const handleSave = async (setting: IAdminSetting) => {
     if (!canUpdate || savingId !== null) return;
 
@@ -221,6 +257,9 @@ export const RuntimeSettingsPanel: React.FC = () => {
 
     if (result.success && result.setting) {
       replaceSettingRecord(result.setting);
+      if (result.setting.allowed_values.length > 0) {
+        void refreshIntegrations();
+      }
       showSuccessToast(
         t(AppLocales.Admin.Settings.Runtime.SavedToast, {
           label: result.setting.label,
@@ -243,6 +282,9 @@ export const RuntimeSettingsPanel: React.FC = () => {
 
     if (result.success && result.setting) {
       replaceSettingRecord(result.setting);
+      if (result.setting.allowed_values.length > 0) {
+        void refreshIntegrations();
+      }
       showSuccessToast(
         t(AppLocales.Admin.Settings.Runtime.ResetToast, {
           label: result.setting.label,
@@ -351,7 +393,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
                 size={ComponentSizes.SM}
                 onClick={() => setSearchQuery("")}
               >
-                {t(AppLocales.Admin.Settings.Runtime.Discard)}
+                {t(AppLocales.Admin.Settings.Runtime.Clear)}
               </Button>
             )}
             <Button
@@ -367,37 +409,52 @@ export const RuntimeSettingsPanel: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveCategory(SETTING_CATEGORIES.ALL)}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-body-s font-medium transition-all",
-              activeCategory === SETTING_CATEGORIES.ALL
-                ? "border-primary/50 bg-primary/15 text-primary"
-                : "border-glass-border bg-base-200/40 text-base-content/75 hover:border-primary/30 hover:text-base-content",
-            )}
+          <Button
+            type={ButtonTypes.BUTTON}
+            variant={
+              activeCategory === SETTING_CATEGORIES.ALL && !customizedOnly
+                ? ButtonVariants.PRIMARY
+                : ButtonVariants.GLASS
+            }
+            size={ComponentSizes.SM}
+            onClick={() => {
+              setActiveCategory(SETTING_CATEGORIES.ALL);
+              setCustomizedOnly(false);
+            }}
           >
             <span>{t(AppLocales.Admin.Settings.Runtime.AllCategories)}</span>
-            <span className="text-caption opacity-70">{settings.length}</span>
-          </button>
+            <span className="text-caption opacity-75">{settings.length}</span>
+          </Button>
+
+          <Button
+            type={ButtonTypes.BUTTON}
+            variant={
+              customizedOnly ? ButtonVariants.PRIMARY : ButtonVariants.GLASS
+            }
+            size={ComponentSizes.SM}
+            onClick={() => setCustomizedOnly((prev) => !prev)}
+          >
+            <span>{t(AppLocales.Admin.Settings.Runtime.CustomizedOnly)}</span>
+            <span className="text-caption opacity-75">{customizedCount}</span>
+          </Button>
 
           {orderedCategories.map((category) => (
-            <button
+            <Button
               key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-body-s font-medium transition-all",
+              type={ButtonTypes.BUTTON}
+              variant={
                 activeCategory === category
-                  ? "border-primary/50 bg-primary/15 text-primary"
-                  : "border-glass-border bg-base-200/40 text-base-content/75 hover:border-primary/30 hover:text-base-content",
-              )}
+                  ? ButtonVariants.PRIMARY
+                  : ButtonVariants.GLASS
+              }
+              size={ComponentSizes.SM}
+              onClick={() => setActiveCategory(category)}
             >
               <span>{resolveCategoryLabel(category)}</span>
-              <span className="text-caption opacity-70">
+              <span className="text-caption opacity-75">
                 {categoryCounts[category] ?? 0}
               </span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -422,9 +479,10 @@ export const RuntimeSettingsPanel: React.FC = () => {
             icon={iconsLib.settings}
             title={t(AppLocales.Admin.Settings.Runtime.EmptyTitle)}
             message={t(AppLocales.Admin.Settings.Runtime.EmptyDesc)}
-            actionLabel={t(AppLocales.Admin.Settings.Runtime.Refresh)}
+            actionLabel={t(AppLocales.Admin.Settings.Runtime.ResetFilters)}
             onAction={() => {
               setActiveCategory(SETTING_CATEGORIES.ALL);
+              setCustomizedOnly(false);
               setSearchQuery("");
             }}
           />
@@ -442,26 +500,24 @@ export const RuntimeSettingsPanel: React.FC = () => {
                 </span>
               </div>
 
-              {(unconfiguredByCategory.get(section.category)?.length ?? 0) >
-                0 && (
+              {(unconfiguredActiveByCategory.get(section.category)?.length ??
+                0) > 0 && (
                 <div className="rounded-xl border border-warning/35 bg-warning/10 px-4 py-3 text-body-s text-base-content">
                   <p className="font-semibold text-warning">
-                    Server environment credentials required for full effect
+                    {t(AppLocales.Admin.Settings.Runtime.EnvRequiredTitle)}
                   </p>
                   <ul className="mt-1 list-disc space-y-0.5 pl-5 text-caption text-base-content/80">
-                    {unconfiguredByCategory
+                    {unconfiguredActiveByCategory
                       .get(section.category)
                       ?.map((integration) => (
                         <li key={integration.key}>
-                          <span className="font-medium text-base-content">
-                            {integration.label}
-                          </span>{" "}
-                          is not configured on the server (missing{" "}
-                          <code className="rounded bg-base-200/80 px-1 py-0.5 font-mono">
-                            {integration.missing_env_keys.join(", ")}
-                          </code>
-                          ). Developers must set and deploy these environment
-                          variables before these settings take effect.
+                          {t(
+                            AppLocales.Admin.Settings.Runtime.EnvRequiredItem,
+                            {
+                              label: integration.label,
+                              keys: integration.missing_env_keys.join(", "),
+                            },
+                          )}
                         </li>
                       ))}
                   </ul>
@@ -476,6 +532,10 @@ export const RuntimeSettingsPanel: React.FC = () => {
                   const isRowSaving = savingId === setting.id;
                   const missingIntegrations =
                     unconfiguredBySettingKey.get(setting.key) ?? [];
+                  const durationHint = formatSecondsHint(
+                    setting.key,
+                    draftValue || setting.default_value,
+                  );
 
                   return (
                     <div
@@ -510,10 +570,21 @@ export const RuntimeSettingsPanel: React.FC = () => {
                             {missingIntegrations.map((integration) => (
                               <Badge
                                 key={integration.key}
-                                variant={BadgeVariants.WARNING}
+                                variant={
+                                  integration.active
+                                    ? BadgeVariants.WARNING
+                                    : BadgeVariants.DEFAULT
+                                }
                                 size={ComponentSizes.XS}
                               >
-                                {integration.label} env missing
+                                {t(
+                                  integration.active
+                                    ? AppLocales.Admin.Settings.Runtime
+                                        .EnvMissingBadge
+                                    : AppLocales.Admin.Settings.Runtime
+                                        .OptionalEnvMissingBadge,
+                                  { label: integration.label },
+                                )}
                               </Badge>
                             ))}
                           </div>
@@ -535,6 +606,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
                                 setting.default_value ||
                                 t(AppLocales.Admin.Settings.Runtime.EmptyValue),
                             })}
+                            {durationHint ? ` (${durationHint})` : ""}
                           </p>
                         </div>
 

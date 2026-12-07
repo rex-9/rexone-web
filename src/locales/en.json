@@ -422,12 +422,19 @@
         "refresh": "Refresh",
         "save": "Save",
         "discard": "Discard",
+        "clear": "Clear",
+        "reset_filters": "Reset filters",
+        "customized_only": "Customized",
         "reset": "Reset",
         "reset_title": "Reset Setting to Default",
         "reset_confirm": "Reset to Default",
         "reset_message": "Restore {{label}} ({{key}}) back to its default value ({{value}})?",
         "public_badge": "Public",
         "customized_badge": "Customized",
+        "env_required_title": "Active provider environment credentials missing",
+        "env_required_item": "{{label}} is active but missing {{keys}} on the server. Developers must set and deploy these environment variables for it to work.",
+        "env_missing_badge": "{{label}} env missing",
+        "optional_env_missing_badge": "{{label}} optional env not set",
         "default_hint": "Default: {{value}}",
         "empty_value": "(empty)",
         "read_only_notice": "You have read-only access to runtime settings. Contact a super administrator if you need update permission.",
@@ -447,7 +454,6 @@
           "payment": "Payments",
           "ai": "AI Providers",
           "speech": "Speech",
-          "storage": "Storage",
           "media": "Media"
         }
       }
