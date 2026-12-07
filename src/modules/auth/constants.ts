@@ -49,6 +49,7 @@ export const AUTH_HEADERS = {
   PLATFORM: "X-Platform",
   LOCALE: "X-Locale",
   ACCEPT_LANGUAGE: "Accept-Language",
+  TIMEZONE: "X-Timezone",
   AUTHORIZATION: "Authorization",
   CONTENT_TYPE: "Content-Type",
   FORWARDED_HOST: "X-Forwarded-Host",

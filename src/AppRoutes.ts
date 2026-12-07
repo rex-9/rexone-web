@@ -138,6 +138,8 @@ class AppRoutes {
 
       // Feedback
       FEEDBACK: AppRoutes.api("/feedbacks"), // POST
+      // Runtime Public Settings
+      PUBLIC_SETTINGS: AppRoutes.api("/settings/public"), // GET
     },
 
     protected: {
@@ -343,6 +345,9 @@ class AppRoutes {
           "/client/versions/:id/user_versions",
         ), // GET
         APP_INSTALLS: AppRoutes.adminApi("/client/versions/user_versions"), // GET
+        SETTINGS: AppRoutes.adminApi("/settings"), // GET
+        SETTING_DETAIL: AppRoutes.adminApi("/settings/:id"), // GET, PUT
+        SETTING_RESET: AppRoutes.adminApi("/settings/:id/reset"), // POST
       },
     },
   };

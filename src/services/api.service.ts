@@ -70,8 +70,14 @@ axiosInstance.interceptors.request.use(
     // Always send platform so backend can enforce one active session per platform
     headers.set(AUTH_HEADERS.PLATFORM, PLATFORM_HEADER_VALUE);
 
-    // RexOne Core locale
+    // RexOne Core locale & device timezone
     headers.set(AUTH_HEADERS.LOCALE, getApiLocale());
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz) headers.set(AUTH_HEADERS.TIMEZONE, tz);
+    } catch {
+      // Ignore if Intl timezone lookup is unavailable
+    }
 
     if (config.data instanceof FormData) {
       headers.delete(AUTH_HEADERS.CONTENT_TYPE);

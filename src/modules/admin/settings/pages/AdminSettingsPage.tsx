@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAtom } from "jotai";
 import AppRoutes from "../../../../AppRoutes";
@@ -10,6 +10,8 @@ import {
   Button,
   PageHeader,
   ProfileAvatar,
+  Tabs,
+  TabVariants,
 } from "../../../../design";
 import {
   BadgeVariants,
@@ -22,18 +24,28 @@ import {
 import { cn } from "../../../../design/helpers";
 import {
   useBrowserTimeZone,
+  useDocumentTitle,
   usePermissions,
   useSocket,
 } from "../../../../hooks";
 import { AppLocales, i18n, t } from "../../../../locales";
+import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
+import { RuntimeSettingsPanel } from "../components/RuntimeSettingsPanel";
+import { SETTINGS_TABS, type TSettingsTab } from "../constants";
 
 export const AdminSettingsPage: React.FC = () => {
+  useDocumentTitle(`${t(AppLocales.Admin.Settings.Title)} | Admin`);
+
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { isSuperAdmin, permissions } = usePermissions();
+  const { can, isSuperAdmin, permissions } = usePermissions();
   const { isConnected } = useSocket();
   const { timeZone, utcOffset } = useBrowserTimeZone();
+  const canReadRuntime = can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.SETTINGS);
 
+  const [activeTab, setActiveTab] = useState<TSettingsTab>(
+    SETTINGS_TABS.RUNTIME,
+  );
   const [theme, setTheme] = useAtom(atoms.themeAtom);
   const [locale, setLocale] = useAtom(atoms.localeAtom);
 
@@ -61,13 +73,8 @@ export const AdminSettingsPage: React.FC = () => {
     void i18n.changeLanguage(nextLocale);
   };
 
-  return (
+  const preferencesContent = (
     <div className="space-y-6">
-      <PageHeader
-        title={t(AppLocales.Admin.Settings.Title)}
-        description={t(AppLocales.Admin.Settings.Description)}
-      />
-
       {/* 1. Administrator Account & Session (Moved from Sidebar Footer) */}
       <div className="rounded-2xl border border-glass-border bg-glass-card p-6 shadow-glass-card backdrop-blur-xl">
         <div className="mb-5">
@@ -352,6 +359,48 @@ export const AdminSettingsPage: React.FC = () => {
           </div>
         </div>
       </div>
+    </div>
+  );
+
+  const tabItems = [
+    {
+      value: SETTINGS_TABS.RUNTIME,
+      label: t(AppLocales.Admin.Settings.Tabs.Runtime),
+      icon: iconsLib.settings,
+    },
+    {
+      value: SETTINGS_TABS.PREFERENCES,
+      label: t(AppLocales.Admin.Settings.Tabs.Preferences),
+      icon: iconsLib.user,
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t(AppLocales.Admin.Settings.Title)}
+        description={t(AppLocales.Admin.Settings.Description)}
+      />
+
+      {canReadRuntime ? (
+        <>
+          <Tabs
+            items={tabItems}
+            value={activeTab}
+            onChange={setActiveTab}
+            variant={TabVariants.PILLS}
+            size={ComponentSizes.SM}
+            ariaLabel={t(AppLocales.Admin.Settings.Title)}
+          />
+          {activeTab === SETTINGS_TABS.RUNTIME ? (
+            <RuntimeSettingsPanel />
+          ) : (
+            preferencesContent
+          )}
+        </>
+      ) : (
+        preferencesContent
+      )}
     </div>
   );
 };

@@ -411,7 +411,46 @@
       "socket_disconnected": "Disconnected",
       "access_scope_label": "Privilege Scope",
       "super_admin_scope": "Super Admin (Full System Access)",
-      "permissions_count_scope": "{{count}} Active Permissions"
+      "permissions_count_scope": "{{count}} Active Permissions",
+      "tabs": {
+        "runtime": "Runtime Config",
+        "preferences": "Preferences"
+      },
+      "runtime": {
+        "search_placeholder": "Search by key, label, or description...",
+        "all_categories": "All",
+        "refresh": "Refresh",
+        "save": "Save",
+        "discard": "Discard",
+        "reset": "Reset",
+        "reset_title": "Reset Setting to Default",
+        "reset_confirm": "Reset to Default",
+        "reset_message": "Restore {{label}} ({{key}}) back to its default value ({{value}})?",
+        "public_badge": "Public",
+        "customized_badge": "Customized",
+        "default_hint": "Default: {{value}}",
+        "empty_value": "(empty)",
+        "read_only_notice": "You have read-only access to runtime settings. Contact a super administrator if you need update permission.",
+        "empty_title": "No matching settings",
+        "empty_desc": "Try clearing your search query or selecting another category.",
+        "load_error_title": "Unable to load runtime settings",
+        "saved_toast": "Updated {{label}}.",
+        "reset_toast": "Restored {{label}} to its default value.",
+        "save_error_toast": "Could not update setting.",
+        "enabled_label": "Enabled",
+        "disabled_label": "Disabled",
+        "categories": {
+          "general": "General",
+          "auth": "Authentication",
+          "email": "Email",
+          "notification": "Notifications",
+          "payment": "Payments",
+          "ai": "AI Providers",
+          "speech": "Speech",
+          "storage": "Storage",
+          "media": "Media"
+        }
+      }
     },
     "common": {
       "search_by": "Search by {{keys}}",

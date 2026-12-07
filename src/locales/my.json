@@ -411,7 +411,46 @@
       "socket_disconnected": "ချိတ်ဆက်မှု ပြတ်တောက်နေသည်",
       "access_scope_label": "ခွင့်ပြုချက် အဆင့်",
       "super_admin_scope": "Super Admin (စနစ်တစ်ခုလုံး စီမံခွင့်)",
-      "permissions_count_scope": "ခွင့်ပြုချက် {{count}} ခု ရရှိထားသည်"
+      "permissions_count_scope": "ခွင့်ပြုချက် {{count}} ခု ရရှိထားသည်",
+      "tabs": {
+        "runtime": "စနစ်လည်ပတ်မှု ဆက်တင်များ",
+        "preferences": "ကိုယ်ပိုင် ရွေးချယ်မှုများ"
+      },
+      "runtime": {
+        "search_placeholder": "Key၊ ခေါင်းစဉ် သို့မဟုတ် ဖော်ပြချက်ဖြင့် ရှာဖွေပါ...",
+        "all_categories": "အားလုံး",
+        "refresh": "ပြန်လည်ရယူမည်",
+        "save": "သိမ်းဆည်းမည်",
+        "discard": "ပယ်ဖျက်မည်",
+        "reset": "မူလအတိုင်းထားမည်",
+        "reset_title": "မူလတန်ဖိုးသို့ ပြန်ပြောင်းမည်",
+        "reset_confirm": "မူလအတိုင်း ပြန်ထားမည်",
+        "reset_message": "{{label}} ({{key}}) ကို မူလတန်ဖိုး ({{value}}) သို့ ပြန်လည်သတ်မှတ်လိုပါသလား?",
+        "public_badge": "အများသုံး",
+        "customized_badge": "ပြင်ဆင်ထားသည်",
+        "default_hint": "မူလတန်ဖိုး: {{value}}",
+        "empty_value": "(ဗလာ)",
+        "read_only_notice": "သင်သည် စနစ်ဆက်တင်များကို ကြည့်ရှုခွင့်သာ ရှိပါသည်။ ပြင်ဆင်ခွင့် လိုအပ်ပါက Super Admin ထံ ဆက်သွယ်ပါ။",
+        "empty_title": "ကိုက်ညီသော ဆက်တင် မရှိပါ",
+        "empty_desc": "ရှာဖွေမှု စာသားကို ရှင်းလင်းပါ သို့မဟုတ် အခြားအမျိုးအစားတစ်ခုကို ရွေးချယ်ပါ။",
+        "load_error_title": "စနစ်ဆက်တင်များကို ရယူ၍မရပါ",
+        "saved_toast": "{{label}} ကို သိမ်းဆည်းပြီးပါပြီ။",
+        "reset_toast": "{{label}} ကို မူလတန်ဖိုးသို့ ပြန်ထားပြီးပါပြီ။",
+        "save_error_toast": "ဆက်တင်ကို ပြင်ဆင်၍မရပါ။",
+        "enabled_label": "ဖွင့်ထားသည်",
+        "disabled_label": "ပိတ်ထားသည်",
+        "categories": {
+          "general": "အထွေထွေ",
+          "auth": "အကောင့်ဝင်ရောက်မှု",
+          "email": "အီးမေးလ်",
+          "notification": "အသိပေးချက်များ",
+          "payment": "ငွေပေးချေမှု",
+          "ai": "AI စနစ်",
+          "speech": "အသံစနစ်",
+          "storage": "သိုလှောင်မှု",
+          "media": "မီဒီယာ"
+        }
+      }
     },
     "common": {
       "search_by": "{{keys}} ဖြင့် ရှာဖွေပါ",

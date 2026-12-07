@@ -9,14 +9,12 @@ x-logging: &default-logging
 
 services:
   web:
-    container_name: ${WEB_CONTAINER_NAME:-prod-rexone-web}
     build:
       context: .
       dockerfile: Dockerfile
       args:
         VITE_REACT_APP_NAME: ${VITE_REACT_APP_NAME:-rexone.com}
         VITE_REACT_APP_GOOGLE_CLIENT_ID: ${VITE_REACT_APP_GOOGLE_CLIENT_ID:-}
-        VITE_REACT_APP_GOOGLE_CLIENT_SECRET: ${VITE_REACT_APP_GOOGLE_CLIENT_SECRET:-}
         VITE_REACT_APP_SERVER_BASE_URL: ${VITE_REACT_APP_SERVER_BASE_URL:-https://api.rexone.com}
         VITE_REACT_APP_CLIENT_BASE_URL: ${VITE_REACT_APP_CLIENT_BASE_URL:-https://rexone.com}
         VITE_REACT_APP_SERVER_WS_BASE_URL: ${VITE_REACT_APP_SERVER_WS_BASE_URL:-wss://api.rexone.com}
@@ -24,8 +22,8 @@ services:
         VITE_MEDIA_MAX_VIDEO_SIZE_MB: ${VITE_MEDIA_MAX_VIDEO_SIZE_MB:-300}
         VITE_MEDIA_MAX_FILE_COUNT: ${VITE_MEDIA_MAX_FILE_COUNT:-30}
     restart: unless-stopped
-    ports:
-      - "${WEB_PORT_MAP:-80:80}"
+    expose:
+      - "80"
     healthcheck:
       test:
         [

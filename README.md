@@ -19,7 +19,7 @@ Built under the same creed as RexOne Core: **Start from One. Not from Zero. Clea
 [![Sponsor rex-9](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/rex-9)
 [![Product Hunt](https://img.shields.io/badge/Product_Hunt-Live-DA552F?logo=producthunt&logoColor=white)](https://www.producthunt.com/products/rexone)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-rexone.rex9.me-FF2238?logo=firefox&logoColor=white)](https://rexone.rex9.me)
-[![CI](https://github.com/rex-9/rexone-web/actions/workflows/test.yml/badge.svg)](https://github.com/rex-9/rexone-web/actions/workflows/test.yml)
+[![CI/CD](https://github.com/rex-9/rexone-web/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/rex-9/rexone-web/actions/workflows/ci-cd.yml)
 
 **Typed · Modular · Localized · Observable · API-driven · Fully Tested**
 
