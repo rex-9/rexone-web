@@ -14,6 +14,7 @@ The web application is packaged into a high-performance, minimal static containe
 - Static React Web assets are served directly from `/usr/share/nginx/html`.
 - SPA deep links fallback cleanly to `/index.html` via `try_files $uri $uri/ /index.html;`.
 - Static assets (`.js`, `.css`, fonts, images) are compressed with `gzip` and cached for 1 year with immutable cache headers.
+- Container exposes internal port `80` only (`expose: ["80"]`, no host port binding) and routes through Coolify's Traefik proxy for zero-downtime rolling deploys.
 - Total memory footprint: **~15MB RAM** (versus 300MB+ for Node.js development server).
 
 ---
@@ -28,7 +29,6 @@ The web application is packaged into a high-performance, minimal static containe
 
 | Variable                            | Production Value (e.g. RexOne) | UAT Value                   | Demo Value                   | Dev Value                   |
 | :---------------------------------- | :----------------------------- | :-------------------------- | :--------------------------- | :-------------------------- |
-| `WEB_CONTAINER_NAME`                | `prod-rexone-web`              | `uat-rexone-web`            | `demo-rexone-web`            | `dev-rexone-web`            |
 | `DOCKER_NETWORK`                    | `prod-rexone-net`              | `uat-rexone-net`            | `demo-rexone-net`            | `dev-rexone-net`            |
 | `VITE_REACT_APP_NAME`               | `rexone.me`                    | `uat.rexone.me`             | `rexone.rex9.me`             | `dev.rexone.me`             |
 | `VITE_REACT_APP_SERVER_BASE_URL`    | `https://api.rexone.me`        | `https://uat.api.rexone.me` | `https://api.rexone.rex9.me` | `https://dev.api.rexone.me` |
@@ -41,6 +41,7 @@ The web application is packaged into a high-performance, minimal static containe
    - UAT: `https://uat.rexone.me` (or `https://uat.<product>.<tld>`)
    - Dev: `https://dev.rexone.me` (or `https://dev.<product>.<tld>`)
    - Demo: `https://rexone.rex9.me`
+7. **CI-Gated Auto CI/CD (Recommended):** Disable **Auto Deploy** in Coolify and configure GitHub repository secrets `COOLIFY_DEPLOY_WEBHOOK_URL` and `COOLIFY_API_TOKEN` so `.github/workflows/ci-cd.yml` triggers Coolify only after `Web CI/CD` tests pass on `main`.
 
 ---
 

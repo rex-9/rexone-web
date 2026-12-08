@@ -218,7 +218,7 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
           {/* Subtitle & Value Proposition */}
           <p className="text-sm sm:text-base text-base-content/90 max-w-2xl mx-auto leading-relaxed font-primary">
             The battle-hardened architectural foundation and engineering standard for
-            humans and AI coding agents. Neither an extreme monolith nor an overrated microservice—forging
+            humans and AI coding agents. Neither an extreme monolith nor an overrated microservice - forging
             clean, disciplined ground where clarity meets code, and <br /> simplicity meets soul. 🛡️✨
           </p>
           <p className="text-sm sm:text-base font-display text-glow-white [text-shadow:0_0_6px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.8),0_0_30px_rgba(var(--color-primary-rgb),0.4)] italic tracking-wider py-1">
@@ -474,7 +474,7 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
             </h2>
             <p className="text-body-m text-base-content/70 max-w-2xl mx-auto">
               Fuel the evolution of disciplined open-source engineering.
-              Sponsoring sustains the development of RexOne—keeping foundations
+              Sponsoring sustains the development of RexOne - keeping foundations
               pristine, battle-tested, and freely accessible to developers
               worldwide.
             </p>

@@ -73,7 +73,7 @@ export const colors = {
     glowOuterRgb: "92, 9, 22",
   },
 
-  // Rex9 Theme-Aware Glassmorphism Tokens (Synced 1:1 with Mobile AppGlassColors — Law U16)
+  // Rex9 Theme-Aware Glassmorphism Tokens (Synced 1:1 with Mobile AppGlassColors - Law U16)
   glass: {
     day: {
       nav: "rgba(255, 255, 255, 0.90)",

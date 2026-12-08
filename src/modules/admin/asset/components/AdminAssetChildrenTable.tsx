@@ -124,7 +124,7 @@ export const AdminAssetChildrenTable: React.FC<
         asset.created_at ? (
           <DateTime value={asset.created_at} format={DateTimeFormats.ADMIN} />
         ) : (
-          "—"
+          "-"
         ),
     },
   ];

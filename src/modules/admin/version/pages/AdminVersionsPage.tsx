@@ -222,7 +222,7 @@ export const AdminVersionsPage: React.FC<IAdminVersionsPageProps> = ({
               label={t(AppLocales.Admin.Versions.Table.Force)}
             />
           ) : (
-            <span className="text-caption text-base-content opacity-50">—</span>
+            <span className="text-caption text-base-content opacity-50">-</span>
           ),
       },
       {

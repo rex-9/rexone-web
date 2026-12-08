@@ -77,7 +77,7 @@ const PILLARS: IFeaturePillar[] = [
     badge: "0 Redis Costs",
     capabilities: [
       "Hybrid concurrency: 50 concurrent Fibers + 2 isolated OS Threads",
-      "Zero Redis dependency—backed directly by PostgreSQL 18",
+      "Zero Redis dependency - backed directly by PostgreSQL 18",
       "Quarantined media worker isolates CPU-bound libvips & FFmpeg",
       "Dynamic workload elasticity across payments, ai, and notifications",
       "Transactional recurring cron cleanup (config/recurring.yml)",
@@ -1086,7 +1086,7 @@ export const FeatureShowcase: React.FC<{ id?: string }> = ({
                             </span>
                           ) : (
                             <span className="text-base-content/30 font-bold">
-                              —
+                              -
                             </span>
                           )}
                         </td>
@@ -1099,7 +1099,7 @@ export const FeatureShowcase: React.FC<{ id?: string }> = ({
                             </span>
                           ) : (
                             <span className="text-base-content/30 font-bold">
-                              —
+                              -
                             </span>
                           )}
                         </td>
@@ -1112,7 +1112,7 @@ export const FeatureShowcase: React.FC<{ id?: string }> = ({
                             </span>
                           ) : (
                             <span className="text-base-content/30 font-bold">
-                              —
+                              -
                             </span>
                           )}
                         </td>

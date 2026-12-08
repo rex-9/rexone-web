@@ -324,7 +324,7 @@ export const AdminAiProfilesPage: React.FC = () => {
             (modelMeta.input_cost_per_million == null &&
               modelMeta.output_cost_per_million == null)
           ) {
-            return <span className="font-mono text-xs text-base-content/50">—</span>;
+            return <span className="font-mono text-xs text-base-content/50">-</span>;
           }
           return (
             <div className="flex flex-col gap-0.5 font-mono text-xs text-base-content/80">
@@ -363,14 +363,14 @@ export const AdminAiProfilesPage: React.FC = () => {
               Out:{" "}
               {profile.max_output_tokens != null
                 ? profile.max_output_tokens.toLocaleString()
-                : "—"}
+                : "-"}
             </span>
             <span className="mx-1">/</span>
             <span>
               Ctx:{" "}
               {profile.context_max_tokens != null
                 ? profile.context_max_tokens.toLocaleString()
-                : "—"}
+                : "-"}
             </span>
           </div>
         ),

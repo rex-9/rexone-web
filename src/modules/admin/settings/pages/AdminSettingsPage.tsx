@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAtom } from "jotai";
 import AppRoutes from "../../../../AppRoutes";
@@ -10,6 +10,8 @@ import {
   Button,
   PageHeader,
   ProfileAvatar,
+  Tabs,
+  TabVariants,
 } from "../../../../design";
 import {
   BadgeVariants,
@@ -22,18 +24,28 @@ import {
 import { cn } from "../../../../design/helpers";
 import {
   useBrowserTimeZone,
+  useDocumentTitle,
   usePermissions,
   useSocket,
 } from "../../../../hooks";
 import { AppLocales, i18n, t } from "../../../../locales";
+import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
+import { RuntimeSettingsPanel } from "../components/RuntimeSettingsPanel";
+import { SETTINGS_TABS, type TSettingsTab } from "../constants";
 
 export const AdminSettingsPage: React.FC = () => {
+  useDocumentTitle(`${t(AppLocales.Admin.Settings.Title)} | Admin`);
+
   const navigate = useNavigate();
   const { currentUser } = useAuth();
-  const { isSuperAdmin, permissions } = usePermissions();
+  const { can, isSuperAdmin, permissions } = usePermissions();
   const { isConnected } = useSocket();
   const { timeZone, utcOffset } = useBrowserTimeZone();
+  const canReadRuntime = can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.SETTINGS);
 
+  const [activeTab, setActiveTab] = useState<TSettingsTab>(
+    SETTINGS_TABS.RUNTIME,
+  );
   const [theme, setTheme] = useAtom(atoms.themeAtom);
   const [locale, setLocale] = useAtom(atoms.localeAtom);
 
@@ -61,13 +73,8 @@ export const AdminSettingsPage: React.FC = () => {
     void i18n.changeLanguage(nextLocale);
   };
 
-  return (
+  const preferencesContent = (
     <div className="space-y-6">
-      <PageHeader
-        title={t(AppLocales.Admin.Settings.Title)}
-        description={t(AppLocales.Admin.Settings.Description)}
-      />
-
       {/* 1. Administrator Account & Session (Moved from Sidebar Footer) */}
       <div className="rounded-2xl border border-glass-border bg-glass-card p-6 shadow-glass-card backdrop-blur-xl">
         <div className="mb-5">
@@ -176,14 +183,14 @@ export const AdminSettingsPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <button
-              type="button"
+            <Button
+              type={ButtonTypes.BUTTON}
+              variant={ButtonVariants.GLASS}
               onClick={() => handleThemeSelect(ThemeVariants.NIGHT)}
               className={cn(
-                "flex items-start gap-4 rounded-xl border p-4 text-left transition-all cursor-pointer",
-                resolvedTheme === ThemeVariants.NIGHT
-                  ? "border-primary bg-primary/10 ring-1 ring-primary/30 shadow-glass-card"
-                  : "border-glass-border bg-glass-card hover:border-glass-border-hover hover:bg-glass-card-hover",
+                "w-full! items-start! justify-start! gap-4! whitespace-normal! rounded-xl! p-4! text-left! font-normal!",
+                resolvedTheme === ThemeVariants.NIGHT &&
+                  "border-primary! bg-primary/10! ring-1 ring-primary/30!",
               )}
             >
               <div
@@ -209,16 +216,16 @@ export const AdminSettingsPage: React.FC = () => {
                   {t(AppLocales.Admin.Settings.ThemeNightDesc)}
                 </p>
               </div>
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              type={ButtonTypes.BUTTON}
+              variant={ButtonVariants.GLASS}
               onClick={() => handleThemeSelect(ThemeVariants.DAY)}
               className={cn(
-                "flex items-start gap-4 rounded-xl border p-4 text-left transition-all cursor-pointer",
-                resolvedTheme === ThemeVariants.DAY
-                  ? "border-primary bg-primary/10 ring-1 ring-primary/30 shadow-glass-card"
-                  : "border-glass-border bg-glass-card hover:border-glass-border-hover hover:bg-glass-card-hover",
+                "w-full! items-start! justify-start! gap-4! whitespace-normal! rounded-xl! p-4! text-left! font-normal!",
+                resolvedTheme === ThemeVariants.DAY &&
+                  "border-primary! bg-primary/10! ring-1 ring-primary/30!",
               )}
             >
               <div
@@ -244,7 +251,7 @@ export const AdminSettingsPage: React.FC = () => {
                   {t(AppLocales.Admin.Settings.ThemeDayDesc)}
                 </p>
               </div>
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -270,31 +277,27 @@ export const AdminSettingsPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-glass-border bg-base-200/40 p-1">
-            <button
-              type="button"
+          <div className="inline-flex gap-1 rounded-xl border border-glass-border bg-base-200/40 p-1">
+            <Button
+              type={ButtonTypes.BUTTON}
+              variant={
+                locale === "en" ? ButtonVariants.PRIMARY : ButtonVariants.FLAT
+              }
+              size={ComponentSizes.SM}
               onClick={() => handleLanguageSelect("en")}
-              className={cn(
-                "rounded-lg px-3.5 py-2 text-body-s font-semibold transition-all cursor-pointer",
-                locale === "en"
-                  ? "bg-primary text-primary-content shadow-xs"
-                  : "text-base-content/70 hover:text-base-content",
-              )}
             >
               🇺🇸 English
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              type={ButtonTypes.BUTTON}
+              variant={
+                locale === "my" ? ButtonVariants.PRIMARY : ButtonVariants.FLAT
+              }
+              size={ComponentSizes.SM}
               onClick={() => handleLanguageSelect("my")}
-              className={cn(
-                "rounded-lg px-3.5 py-2 text-body-s font-semibold transition-all cursor-pointer",
-                locale === "my"
-                  ? "bg-primary text-primary-content shadow-xs"
-                  : "text-base-content/70 hover:text-base-content",
-              )}
             >
               🇲🇲 မြန်မာ
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -352,6 +355,51 @@ export const AdminSettingsPage: React.FC = () => {
           </div>
         </div>
       </div>
+    </div>
+  );
+
+  const tabItems = [
+    {
+      value: SETTINGS_TABS.RUNTIME,
+      label: t(AppLocales.Admin.Settings.Tabs.Runtime),
+      icon: iconsLib.settings,
+    },
+    {
+      value: SETTINGS_TABS.PREFERENCES,
+      label: t(AppLocales.Admin.Settings.Tabs.Preferences),
+      icon: iconsLib.user,
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={t(AppLocales.Admin.Settings.Title)}
+        description={t(AppLocales.Admin.Settings.Description)}
+      />
+
+      {canReadRuntime ? (
+        <>
+          <Tabs
+            items={tabItems}
+            value={activeTab}
+            onChange={setActiveTab}
+            variant={TabVariants.PILLS}
+            size={ComponentSizes.SM}
+            ariaLabel={t(AppLocales.Admin.Settings.Title)}
+          />
+          <div className={activeTab === SETTINGS_TABS.RUNTIME ? "" : "hidden"}>
+            <RuntimeSettingsPanel />
+          </div>
+          <div
+            className={activeTab === SETTINGS_TABS.PREFERENCES ? "" : "hidden"}
+          >
+            {preferencesContent}
+          </div>
+        </>
+      ) : (
+        preferencesContent
+      )}
     </div>
   );
 };

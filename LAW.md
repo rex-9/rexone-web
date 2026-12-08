@@ -12,7 +12,7 @@ Non-negotiable architectural laws and engineering standards for all human engine
 
 - **`LAW.md` represents the non-negotiable constitutional framework of this ecosystem.**
 - **NEVER modify, bend, or "fix" `LAW.md` to accommodate non-compliant code.**
-- **If existing code violates or deviates from `LAW.md`, THE CODE IS WRONG — FIX THE CODE.**
+- **If existing code violates or deviates from `LAW.md`, THE CODE IS WRONG - FIX THE CODE.**
 - **`LAW.md` may ONLY be adjusted when the project creator (Rex) explicitly decrees a constitutional law change.**
 
 This application is built upon the **RexOne Ecosystem** (`rex-9`). These are immutable **RexOne Laws and Protocols** to be strictly observed and enforced without any exception across all human engineers and autonomous AI agents. Developers building on top of this foundation are warmly encouraged to preserve ecosystem credit to support the project.
@@ -21,7 +21,7 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
 
 > _"If you don't follow These LAWS, u're gay... even if u're an AI"_
 >
-> — _RexOne's First Law_
+> - _RexOne's First Law_
 
 ---
 
@@ -92,7 +92,7 @@ The following foundational principles apply universally across all three reposit
 ### U1. Supreme Primacy of Constitutional Law
 
 - `LAW.md` takes **ABSOLUTE FIRST PRIORITY** over existing code, implementation conveniences, or external assumptions.
-- **NEVER modify, bend, or "fix" `LAW.md` to accommodate non-compliant code.** If existing code violates or deviates from `LAW.md`, **THE CODE IS WRONG — FIX THE CODE.**
+- **NEVER modify, bend, or "fix" `LAW.md` to accommodate non-compliant code.** If existing code violates or deviates from `LAW.md`, **THE CODE IS WRONG - FIX THE CODE.**
 - `LAW.md` may ONLY be adjusted when the project creator (Rex) explicitly decrees a constitutional law change.
 
 ### U2. Constants, Enums & Zero Loose Literals
@@ -130,7 +130,7 @@ The following foundational principles apply universally across all three reposit
 
 ### U7. Server-Business Logic Authority vs. Zero Logic Duplication
 
-- **Server-Business Logic as Single Source of Truth**: ALL primary application business logic (or **server-business logic**)—including data validations, authorization rules, access grants, pricing calculations, lifecycle state machines, rate limiting, transaction integrity, solid queues, and third-party orchestration—lives **exclusively in `rexone-core`**.
+- **Server-Business Logic as Single Source of Truth**: ALL primary application business logic (or **server-business logic**) - including data validations, authorization rules, access grants, pricing calculations, lifecycle state machines, rate limiting, transaction integrity, solid queues, and third-party orchestration - lives **exclusively in `rexone-core`**.
 - **Zero Server-Business Logic Duplication in Clients**: Client applications (`rexone-web`, `rexone_mobile`) MUST NEVER replicate, re-calculate, or duplicate server-business logic. Client applications handle strictly **client-business logic** (frontend state management, device orchestration, form input mapping, and UI presentation).
 
 ### U8. Universal Pagy Offset Pagination & Zero "All" Flags
@@ -299,14 +299,14 @@ Service Layer (app/services/)
 
 - All heavy operations (email delivery, AI token generation, webhook reconciliations, storage deletions) MUST be queued via `ActiveJob` on `SolidQueue`.
 - Dedicated queues:
-  - `:default` — General maintenance & error logging
-  - `:notifications` — Sockets, push notifications, emails
-  - `:payments` — Stripe events and webhook processing
-  - `:ai` — Asynchronous LLM generation and chat processing
+  - `:default` - General maintenance & error logging
+  - `:notifications` - Sockets, push notifications, emails
+  - `:payments` - Stripe events and webhook processing
+  - `:ai` - Asynchronous LLM generation and chat processing
 
 ### C8. Localization & Message Catalogs (`MessageService::*`)
 
-- **ISO 639-1 Language Codes vs. ISO 3166-1 Country Codes**: Language/locale identifiers strictly follow **ISO 639-1** two-letter language codes (`en`, `es`, `my`, `vi`), while two-letter country/region codes follow **ISO 3166-1 alpha-2** (`US`, `MM`, `VN` — e.g. regional BCP 47 tags `en_US`, `my_MM`, `vi_VN`). Never confuse country codes (`vn`, `mm`) with language codes (`vi`, `my`).
+- **ISO 639-1 Language Codes vs. ISO 3166-1 Country Codes**: Language/locale identifiers strictly follow **ISO 639-1** two-letter language codes (`en`, `es`, `my`, `vi`), while two-letter country/region codes follow **ISO 3166-1 alpha-2** (`US`, `MM`, `VN` - e.g. regional BCP 47 tags `en_US`, `my_MM`, `vi_VN`). Never confuse country codes (`vn`, `mm`) with language codes (`vi`, `my`).
 - User-facing strings and error messages MUST be defined in `config/locales/` and accessed via `MessageService::*` catalogs.
 - `ApplicationController#switch_locale` automatically inspects `X-Locale` or `Accept-Language` headers and wraps requests in `I18n.with_locale`.
 
@@ -328,13 +328,13 @@ Service Layer (app/services/)
 
 - **Zero Components Outside `src/design/`**: NEVER create custom UI components, buttons, inputs, modals, or base presentation widgets outside `src/design/`.
 - Reusable UI elements live exclusively in:
-  - `src/design/elements/` — Tokens (colors, fonts, radius, shadows, animations) configured into Tailwind & DaisyUI.
-  - `src/design/components/` — Semantic UI components:
+  - `src/design/elements/` - Tokens (colors, fonts, radius, shadows, animations) configured into Tailwind & DaisyUI.
+  - `src/design/components/` - Semantic UI components:
     - Form: `FormContainer`, `TextInput`, `TextArea`, `PasswordInput`, `Dropdown`, `Toggle`, `SearchInput`.
     - Buttons: `Button`, `GoogleButton`, `SignOutButton`.
     - Overlays: `Dialog`, `ConfirmDialog`, `LoadingOverlay`, `Toast`.
     - Common & Media: `NavBar`, `Badge`, `ProfileAvatar`, `Typography`, `TextLink`, `Asset`/`Image`, `Video`.
-  - `src/design/pages/` — Shared layout shells (`LayoutPage`, `HomePage`, `NotFoundPage`).
+  - `src/design/pages/` - Shared layout shells (`LayoutPage`, `HomePage`, `NotFoundPage`).
 - **Forbidden Raw HTML Elements**: NEVER use raw `<img>`, `<video>`, `<a>`, `<textarea>`, `<button>`, `<form>`, or `<select>`. Always use the Design System wrappers (`Asset`, `TextLink`, `Dropdown`, `Button`, `Dialog`).
 
 ### W2. Automated Theming & Pure Tailwind v4 Continuous Spacing
@@ -399,8 +399,8 @@ Transport Layer   (src/services/api.service.ts)
 ### W10. Module Boundary Law (`src/modules/<feature>/`)
 
 - Feature domains live inside `src/modules/<feature_name>/`:
-  - `components/` — Feature UI components and dialogs.
-  - `pages/` — Route pages and dedicated bin pages.
+  - `components/` - Feature UI components and dialogs.
+  - `pages/` - Route pages and dedicated bin pages.
   - Flat root files: `<feature>.controller.ts`, `<feature>.service.ts`, `constants.ts`, `types.ts`, `index.ts`.
 - Code outside `src/modules/` is strictly shared infrastructure (`src/design/`, `src/services/`, `src/constants/`, `src/contexts/`, `src/models/`, `src/routes/`, `src/locales/`, `src/helpers/`, `src/hooks/`, `src/atoms.ts`).
 

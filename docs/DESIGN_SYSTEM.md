@@ -2,7 +2,7 @@
 
 > **A sovereign, high-contrast design system built for speed, precision, and longevity.**  
 > Built with **Tailwind CSS v4** + **DaisyUI v5** on **React 19**.  
-> Aesthetic Creed: High contrast, unapologetic, and stylish—Red & Black in daylight, Red & White in night, glowing neon on glass.
+> Aesthetic Creed: High contrast, unapologetic, and stylish - Red & Black in daylight, Red & White in night, glowing neon on glass.
 
 ---
 

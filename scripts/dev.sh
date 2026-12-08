@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# RexOne Web — Development Container Runner
+# RexOne Web - Development Container Runner
 # ==============================================================================
 
 set -euo pipefail

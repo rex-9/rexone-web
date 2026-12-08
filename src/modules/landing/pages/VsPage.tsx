@@ -618,7 +618,7 @@ export const VsPage: React.FC = () => {
               <strong className="text-primary-light font-bold">RexOne</strong>{" "}
               is the premier 100% free, Apache 2.0 open-source alternative to
               paid boilerplates like ShipFast ($169–$299) and Makerkit
-              ($199–$649). RexOne is not merely competing with boilerplates — it
+              ($199–$649). RexOne is not merely competing with boilerplates - it
               is competing with entire platform teams. Comparing RexOne to
               single-framework templates is like comparing a loaded aircraft
               carrier to a speedboat: while they charge hundreds of dollars for
@@ -627,7 +627,7 @@ export const VsPage: React.FC = () => {
               <strong className="text-white">
                 Rails 8 API, React 19 Web, and Flutter 3 Mobile
               </strong>{" "}
-              — governed by immutable constitutional laws for AI coding agents
+              - governed by immutable constitutional laws for AI coding agents
               under Discipline-Driven Development. Compare features, pricing,
               and architecture trade-offs below.
             </p>

@@ -92,6 +92,7 @@ export const AdminCouponsPage: React.FC = () => {
 
   const { can, isLoading: permissionsLoading } = usePermissions();
   const canDelete = can(ADMIN_ACTIONS.DELETE, ADMIN_RESOURCES.PAYMENT_COUPONS);
+  const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.PAYMENT_COUPONS);
   const { sortBy, sortOrder, handleSort } = useSort({
     defaultSortBy: ADMIN_COUPON_SORT_KEYS.CREATED_AT,
     defaultSortOrder: SORT_ORDERS.DESC,
@@ -440,7 +441,7 @@ export const AdminCouponsPage: React.FC = () => {
           <DateTime
             value={coupon.created_at}
             format={DateTimeFormats.DATE}
-            fallback="—"
+            fallback="-"
           />
         ),
       },
@@ -484,20 +485,41 @@ export const AdminCouponsPage: React.FC = () => {
                     </Button>
                   </>
                 )
-              : canDelete && (
-                  <Button
-                    variant={ButtonVariants.FLAT}
-                    size={ComponentSizes.SM}
-                    onClick={() =>
-                      setLifecycleTarget({
-                        coupon,
-                        action: ADMIN_ACTIONS.DISCARD,
-                      })
-                    }
-                    title={t(AppLocales.Admin.Common.Actions.Discard)}
-                  >
-                    <iconsLib.trash className="w-4 h-4 text-error" />
-                  </Button>
+              : (
+                  <>
+                    {canUpdate && (
+                      <Button
+                        variant={ButtonVariants.FLAT}
+                        size={ComponentSizes.SM}
+                        onClick={() =>
+                          navigate(
+                            AppRoutes.withId(
+                              AppRoutes.client.protected.admin.COUPON_EDIT,
+                              coupon.id,
+                            ),
+                          )
+                        }
+                        title={t(AppLocales.Admin.Common.Actions.Edit)}
+                      >
+                        <iconsLib.pencilSquare className="w-4 h-4 text-base-content/70 hover:text-primary" />
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button
+                        variant={ButtonVariants.FLAT}
+                        size={ComponentSizes.SM}
+                        onClick={() =>
+                          setLifecycleTarget({
+                            coupon,
+                            action: ADMIN_ACTIONS.DISCARD,
+                          })
+                        }
+                        title={t(AppLocales.Admin.Common.Actions.Discard)}
+                      >
+                        <iconsLib.trash className="w-4 h-4 text-error" />
+                      </Button>
+                    )}
+                  </>
                 )}
           </div>
         ),

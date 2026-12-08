@@ -57,7 +57,7 @@ export const PrivacyPolicyPage: React.FC = () => {
         <p className="text-base-content/80 text-sm sm:text-base leading-relaxed">
           We adhere to the foundational engineering doctrine:{" "}
           <em>"Start from One. Not from Zero."</em> Privacy and cryptographic
-          safety are not afterthoughts bolted on before release—they are built
+          safety are not afterthoughts bolted on before release - they are built
           directly into our domain models, API authorization tiers, and storage
           abstractions.
         </p>

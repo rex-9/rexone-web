@@ -73,6 +73,7 @@ export const ADMIN_RESOURCES = {
   PAYMENT_PURCHASES: "payment_purchases",
   PAYMENT_COUPONS: "payment_coupons",
   PAYMENT_USER_COUPONS: "payment_user_coupons",
+  SETTINGS: "settings",
 } as const;
 
 export type TAdminResourceName =

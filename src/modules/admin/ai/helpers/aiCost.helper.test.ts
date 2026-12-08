@@ -30,7 +30,7 @@ describe("formatAiRatePerMillion", () => {
   it("formats sub-dollar rates with 3 decimals and >= $1 rates with 2 decimals", () => {
     expect(formatAiRatePerMillion(0.14)).toBe("$0.140 / 1M");
     expect(formatAiRatePerMillion(2.5)).toBe("$2.50 / 1M");
-    expect(formatAiRatePerMillion(null)).toBe("—");
+    expect(formatAiRatePerMillion(null)).toBe("-");
   });
 });
 

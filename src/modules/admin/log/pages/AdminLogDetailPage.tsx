@@ -337,26 +337,26 @@ export const AdminLogDetailPage: React.FC = () => {
                 <DetailGrid columns={2}>
                   <DetailField
                     label={t(AppLocales.Admin.Logs.Detail.Component)}
-                    value={log.metadata.component || "—"}
+                    value={log.metadata.component || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Logs.Detail.Action)}
-                    value={log.metadata.action || "—"}
+                    value={log.metadata.action || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Logs.Detail.Endpoint)}
-                    value={log.metadata.endpoint || "—"}
+                    value={log.metadata.endpoint || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Logs.Detail.ErrorType)}
-                    value={log.metadata.error_type || "—"}
+                    value={log.metadata.error_type || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Logs.Detail.StatusCode)}
                     value={
                       log.metadata.status_code != null
                         ? String(log.metadata.status_code)
-                        : "—"
+                        : "-"
                     }
                   />
                   <DetailField
@@ -364,7 +364,7 @@ export const AdminLogDetailPage: React.FC = () => {
                     value={
                       log.metadata.attempt != null
                         ? String(log.metadata.attempt)
-                        : "—"
+                        : "-"
                     }
                   />
                 </DetailGrid>

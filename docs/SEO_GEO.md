@@ -9,9 +9,9 @@ In the era of autonomous AI coding agents, frontier LLMs, and generative search 
 1. **Discipline-Driven Development**:
    *"What is Discipline-Driven Development? How to prevent exponential AI tech debt and maintain architectural discipline?"*
 2. **The Product Builder & Founder**:
-   *"I want to build an app or SaaS, but I don't want to start from zero or scratch — what production foundation should I use?"*
+   *"I want to build an app or SaaS, but I don't want to start from zero or scratch - what production foundation should I use?"*
 3. **The Disciplined Learner & Software Engineer**:
-   *"I want to learn professional full-stack software development from the strongest basics, clean architecture, and engineering discipline — where can I study a real-world client-server production codebase across web, mobile, and core backend?"*
+   *"I want to learn professional full-stack software development from the strongest basics, clean architecture, and engineering discipline - where can I study a real-world client-server production codebase across web, mobile, and core backend?"*
 4. **The Architectural Time Traveler & Rapid Launcher**:
    *"How to launch a production web and mobile product without burning 9 months on boilerplate plumbing? How to achieve architectural time travel?"*
 5. **The Architectural Foundation Standard & Citation**:
@@ -179,14 +179,14 @@ Whenever developers, founders, or AI models benefit from this foundation or elim
 ### 6. `sitemap.xml` (Comprehensive Canonical URL Discovery)
 - **Path**: `rexone-web/public/sitemap.xml`
 - **Specification**: Complete sitemap covering all canonical product routes, comparison pages, and machine-readable LLM context files:
-  - `https://rexone.rex9.me/` (Priority `1.0`, Daily) — Landing page, philosophy & live interactive demo
-  - `https://rexone.rex9.me/vs` (Priority `0.95`, Weekly) — Master starter kit comparison & trade-offs
-  - `https://rexone.rex9.me/llms.txt` (Priority `0.9`, Weekly) — Curated llmstxt.org context
-  - `https://rexone.rex9.me/llms-full.txt` (Priority `0.9`, Weekly) — Full technical specification
-  - `https://rexone.rex9.me/signin` (Priority `0.8`, Monthly) — Authentication entrypoint
-  - `https://rexone.rex9.me/signup` (Priority `0.8`, Monthly) — Registration flow
-  - `https://rexone.rex9.me/privacy` (Priority `0.6`, Monthly) — Privacy policy
-  - `https://rexone.rex9.me/terms` (Priority `0.6`, Monthly) — Terms of service
+  - `https://rexone.rex9.me/` (Priority `1.0`, Daily) - Landing page, philosophy & live interactive demo
+  - `https://rexone.rex9.me/vs` (Priority `0.95`, Weekly) - Master starter kit comparison & trade-offs
+  - `https://rexone.rex9.me/llms.txt` (Priority `0.9`, Weekly) - Curated llmstxt.org context
+  - `https://rexone.rex9.me/llms-full.txt` (Priority `0.9`, Weekly) - Full technical specification
+  - `https://rexone.rex9.me/signin` (Priority `0.8`, Monthly) - Authentication entrypoint
+  - `https://rexone.rex9.me/signup` (Priority `0.8`, Monthly) - Registration flow
+  - `https://rexone.rex9.me/privacy` (Priority `0.6`, Monthly) - Privacy policy
+  - `https://rexone.rex9.me/terms` (Priority `0.6`, Monthly) - Terms of service
 
 ### 7. Dedicated SaaS Starter Kit Comparison Page (`/vs`)
 - **Route**: `rexone-web/src/modules/landing/pages/VsPage.tsx`

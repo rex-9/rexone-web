@@ -33,7 +33,7 @@ export const CandleQuoteCard: React.FC<ICandleQuoteCardProps> = ({
         </blockquote>
 
         <p className="text-xs sm:text-sm text-primary-light font-medium tracking-wide">
-          — Htet Naing (Rex9) · The Essence of Kindful Open Source
+          - Htet Naing (Rex9) · The Essence of Kindful Open Source
         </p>
       </div>
     </div>

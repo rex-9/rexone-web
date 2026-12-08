@@ -149,7 +149,7 @@ export const AdminSubscriptionsPage: React.FC = () => {
         header: t(AppLocales.Admin.Subscriptions.Table.Subscription),
         render: (record) => (
           <div>
-            <div className="font-semibold">{record.product_name || "—"}</div>
+            <div className="font-semibold">{record.product_name || "-"}</div>
             <div className="font-mono text-xs opacity-60 flex items-center gap-1.5">
               <Badge
                 variant={BadgeVariants.DEFAULT}
@@ -169,7 +169,7 @@ export const AdminSubscriptionsPage: React.FC = () => {
         render: (record) => (
           <div>
             <div className="font-medium">
-              {record.user_name || record.username || "—"}
+              {record.user_name || record.username || "-"}
             </div>
             <div className="text-xs opacity-60">{record.user_email}</div>
           </div>
@@ -209,7 +209,7 @@ export const AdminSubscriptionsPage: React.FC = () => {
         render: (record) =>
           record.cancel_at_period_end
             ? t(AppLocales.Admin.Subscriptions.Scheduled)
-            : "—",
+            : "-",
       },
     ];
 

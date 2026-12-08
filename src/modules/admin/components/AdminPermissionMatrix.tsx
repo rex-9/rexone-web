@@ -154,7 +154,7 @@ export const AdminPermissionMatrix: React.FC<IAdminPermissionMatrixProps> = ({
                         key={action}
                         className="px-4 py-3 text-center text-base-content/40 select-none font-bold"
                       >
-                        —
+                        -
                       </td>
                     );
                   }

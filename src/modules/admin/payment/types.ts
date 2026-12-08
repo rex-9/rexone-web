@@ -69,6 +69,7 @@ export interface ICreateCouponPayload {
   max_usage?: number;
   max_usage_per_user?: number;
   expires_at?: string;
+  active?: boolean;
   target_role_ids?: string[];
   target_user_ids?: string[];
   target_user_emails?: string[];

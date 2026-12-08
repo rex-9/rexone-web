@@ -54,6 +54,7 @@ export const AdminCouponDetailPage: React.FC = () => {
   const { can } = usePermissions();
 
   const canReadRoles = can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.IAM_ROLES);
+  const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.PAYMENT_COUPONS);
 
   const [coupon, setCoupon] = useState<ICoupon | null>(null);
   const [error, setError] = useState("");
@@ -212,16 +213,38 @@ export const AdminCouponDetailPage: React.FC = () => {
               </div>
             )
           ) : (
-            can(ADMIN_ACTIONS.DELETE, ADMIN_RESOURCES.PAYMENT_COUPONS) && (
-              <Button
-                variant={ButtonVariants.SECONDARY}
-                className="text-error border-error/30 hover:bg-error/10"
-                size={ComponentSizes.MD}
-                onClick={() => setLifecycleTarget(ADMIN_ACTIONS.DISCARD)}
-              >
-                <iconsLib.trash className="w-4 h-4 mr-1.5" />
-                {t(AppLocales.Admin.Common.Actions.Discard)}
-              </Button>
+            (canUpdate ||
+              can(ADMIN_ACTIONS.DELETE, ADMIN_RESOURCES.PAYMENT_COUPONS)) && (
+              <div className="flex items-center gap-3">
+                {canUpdate && coupon && (
+                  <Button
+                    variant={ButtonVariants.SECONDARY}
+                    size={ComponentSizes.MD}
+                    onClick={() =>
+                      navigate(
+                        AppRoutes.withId(
+                          AppRoutes.client.protected.admin.COUPON_EDIT,
+                          coupon.id,
+                        ),
+                      )
+                    }
+                  >
+                    <iconsLib.pencilSquare className="w-4 h-4 mr-1.5" />
+                    {t(AppLocales.Admin.Common.Actions.Edit)}
+                  </Button>
+                )}
+                {can(ADMIN_ACTIONS.DELETE, ADMIN_RESOURCES.PAYMENT_COUPONS) && (
+                  <Button
+                    variant={ButtonVariants.SECONDARY}
+                    className="text-error border-error/30 hover:bg-error/10"
+                    size={ComponentSizes.MD}
+                    onClick={() => setLifecycleTarget(ADMIN_ACTIONS.DISCARD)}
+                  >
+                    <iconsLib.trash className="w-4 h-4 mr-1.5" />
+                    {t(AppLocales.Admin.Common.Actions.Discard)}
+                  </Button>
+                )}
+              </div>
             )
           )
         }
@@ -413,7 +436,7 @@ export const AdminCouponDetailPage: React.FC = () => {
                         status={coupon.metadata[COUPON_METADATA_KEYS.STATUS]}
                       />
                     ) : (
-                      "—"
+                      "-"
                     )
                   }
                 />
@@ -426,7 +449,7 @@ export const AdminCouponDetailPage: React.FC = () => {
                         format={DateTimeFormats.ADMIN}
                       />
                     ) : (
-                      "—"
+                      "-"
                     )
                   }
                 />

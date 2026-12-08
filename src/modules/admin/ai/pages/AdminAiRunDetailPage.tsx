@@ -362,7 +362,7 @@ export const AdminAiRunDetailPage: React.FC = () => {
                 <DetailGrid columns={2}>
                   <DetailField
                     label={t(AppLocales.Admin.Ai.RunDetail.Endpoint)}
-                    value={run.metadata.endpoint || "—"}
+                    value={run.metadata.endpoint || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Ai.RunDetail.RoomId)}
@@ -370,17 +370,17 @@ export const AdminAiRunDetailPage: React.FC = () => {
                       run.metadata.room_id ? (
                         <span className="font-mono text-xs">{run.metadata.room_id}</span>
                       ) : (
-                        "—"
+                        "-"
                       )
                     }
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Ai.RunDetail.Language)}
-                    value={run.metadata.language || "—"}
+                    value={run.metadata.language || "-"}
                   />
                   <DetailField
                     label={t(AppLocales.Admin.Ai.RunDetail.AnalysisType)}
-                    value={run.metadata.analysis_type || "—"}
+                    value={run.metadata.analysis_type || "-"}
                   />
                   {run.metadata.cached_tokens != null && (
                     <DetailField

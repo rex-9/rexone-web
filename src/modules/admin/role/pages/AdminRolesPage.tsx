@@ -107,7 +107,7 @@ export const AdminRolesPage: React.FC<IAdminRolesPageProps> = ({
           <div>
             <div className="font-semibold text-base-content">{role.name}</div>
             <div className="text-caption text-base-content opacity-60 text-xs">
-              {role.description || "—"}
+              {role.description || "-"}
             </div>
           </div>
         ),

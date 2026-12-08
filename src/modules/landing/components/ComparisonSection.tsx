@@ -155,7 +155,7 @@ export const ComparisonSection: React.FC = () => {
           Commercial starter kits often offer single-platform setups for{" "}
           <span className="text-white font-bold">$169 to $799</span> that can feel limiting when you need a real
           background queue, enterprise IAM, or a 60fps mobile app.{" "}
-          <strong className="text-primary-light">RexOne gives you a battle-hardened, Tri-Platform architectural foundation for $0</strong>—because
+          <strong className="text-primary-light">RexOne gives you a battle-hardened, Tri-Platform architectural foundation for $0</strong>-because
           Discipline-Driven Development is about enduring engineering and open craftsmanship.
         </p>
       </div>

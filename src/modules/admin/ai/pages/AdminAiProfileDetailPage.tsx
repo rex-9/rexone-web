@@ -348,7 +348,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                     value={
                       profile.temperature != null
                         ? String(profile.temperature)
-                        : "—"
+                        : "-"
                     }
                   />
                   <DetailField
@@ -358,7 +358,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                     value={
                       profile.max_output_tokens != null
                         ? profile.max_output_tokens.toLocaleString()
-                        : "—"
+                        : "-"
                     }
                   />
                   <DetailField
@@ -368,7 +368,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                     value={
                       profile.context_max_tokens != null
                         ? profile.context_max_tokens.toLocaleString()
-                        : "—"
+                        : "-"
                     }
                   />
                   <DetailField
@@ -378,7 +378,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                     value={
                       profile.history_max_messages != null
                         ? String(profile.history_max_messages)
-                        : "—"
+                        : "-"
                     }
                   />
                   <DetailField
@@ -386,7 +386,7 @@ export const AdminAiProfileDetailPage: React.FC = () => {
                     value={
                       profile.timeout_seconds != null
                         ? `${profile.timeout_seconds}s`
-                        : "—"
+                        : "-"
                     }
                   />
                 </DetailGrid>

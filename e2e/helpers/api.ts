@@ -1,7 +1,7 @@
 // e2e/helpers/api.ts
 //
 // Direct backend API calls for test setup/teardown using standard application routes.
-// No custom test endpoints needed — uses real /signup, /signin, and DELETE /signup routes.
+// No custom test endpoints needed - uses real /signup, /signin, and DELETE /signup routes.
 //
 
 import type { TestUser } from "../data/users";
