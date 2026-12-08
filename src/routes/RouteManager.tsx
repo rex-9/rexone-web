@@ -73,6 +73,7 @@ import {
   AdminSubscriptionDetailPage,
   AdminCouponsPage,
   AdminCouponCreatePage,
+  AdminCouponEditPage,
   AdminCouponDetailPage,
   AdminUserCouponsPage,
   AdminRoleCreatePage,
@@ -703,6 +704,19 @@ const router = createBrowserRouter(
             <Route
               path={AppRoutes.client.protected.admin.COUPON_CREATE}
               element={<AdminCouponCreatePage />}
+            />
+          </Route>
+          <Route
+            element={
+              <AdminRootRoute
+                action={ADMIN_ACTIONS.UPDATE}
+                resource={ADMIN_RESOURCES.PAYMENT_COUPONS}
+              />
+            }
+          >
+            <Route
+              path={AppRoutes.client.protected.admin.COUPON_EDIT}
+              element={<AdminCouponEditPage />}
             />
           </Route>
           <Route
