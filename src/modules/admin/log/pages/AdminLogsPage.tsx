@@ -17,11 +17,13 @@ import {
   Badge,
   BadgeSizes,
   BadgeVariants,
+  Button,
   Dropdown,
   DropdownSizes,
   getSeverityBadgeVariant,
   StatusBadge,
 } from "../../../../design";
+import { ButtonSizes, ButtonVariants } from "../../../../design/constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
 import type { IAdminLog } from "../types";
 import {
@@ -49,6 +51,7 @@ import {
 } from "../constants";
 import { t, AppLocales } from "../../../../locales";
 import { Admin } from "../..";
+import { copyTextToClipboard, formatLogForAi } from "../utils/formatLogForAi";
 
 interface IAdminLogsPageProps {
   view?: TAdminViewMode;
@@ -86,6 +89,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
 
   const [discardTarget, setDiscardTarget] = useState<IAdminLog | null>(null);
   const [destroyTarget, setDestroyTarget] = useState<IAdminLog | null>(null);
+  const [copiedLogId, setCopiedLogId] = useState<string | null>(null);
 
   const updateFilters = useCallback(
     (updates: {
@@ -173,20 +177,39 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
     }
   }, [loadLogs, permissionsLoading]);
 
-  const handleUndiscard = useCallback(async (log: IAdminLog) => {
-    setLoading(true);
-    const result = await Admin.LogController.undiscardLog(log.id);
-    setLoading(false);
+  const handleCopyLog = useCallback(
+    async (log: IAdminLog) => {
+      const ok = await copyTextToClipboard(formatLogForAi(log));
+      if (ok) {
+        setCopiedLogId(log.id);
+        toast.success(t(AppLocales.Admin.Logs.Toasts.CopySuccess));
+        setTimeout(() => {
+          setCopiedLogId((current) => (current === log.id ? null : current));
+        }, 2000);
+      } else {
+        toast.error(t(AppLocales.Admin.Logs.Toasts.CopyFailed));
+      }
+    },
+    [toast],
+  );
 
-    if (result.success) {
-      toast.success(t(AppLocales.Admin.Logs.Toasts.RestoreSuccess));
-      void loadLogs();
-    } else {
-      toast.error(
-        result.error || t(AppLocales.Admin.Logs.Errors.RestoreFailed),
-      );
-    }
-  }, [loadLogs, setLoading, toast]);
+  const handleUndiscard = useCallback(
+    async (log: IAdminLog) => {
+      setLoading(true);
+      const result = await Admin.LogController.undiscardLog(log.id);
+      setLoading(false);
+
+      if (result.success) {
+        toast.success(t(AppLocales.Admin.Logs.Toasts.RestoreSuccess));
+        void loadLogs();
+      } else {
+        toast.error(
+          result.error || t(AppLocales.Admin.Logs.Errors.RestoreFailed),
+        );
+      }
+    },
+    [loadLogs, setLoading, toast],
+  );
 
   const handleDiscard = async () => {
     if (!discardTarget) return;
@@ -225,72 +248,95 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
   };
 
   const columns: IAdminTableColumn<IAdminLog>[] = [
-      {
-        key: ADMIN_LOG_TABLE_KEYS.SEVERITY,
-        header: t(AppLocales.Admin.Logs.Table.Severity),
-        render: (log) => (
-          <StatusBadge
-            status={log.severity}
-            variant={getSeverityBadgeVariant(log.severity)}
-          />
-        ),
-      },
-      {
-        key: ADMIN_LOG_TABLE_KEYS.MESSAGE,
-        header: t(AppLocales.Admin.Logs.Table.Message),
-        render: (log) => (
-          <div className="max-w-md">
-            <div className="line-clamp-2 font-mono text-body-m font-medium text-base-content">
-              {log.message}
-            </div>
-            <div className="text-caption text-base-content opacity-60 font-mono text-xs pt-0.5">
-              {log.url || "N/A"}
-            </div>
+    {
+      key: ADMIN_LOG_TABLE_KEYS.SEVERITY,
+      header: t(AppLocales.Admin.Logs.Table.Severity),
+      render: (log) => (
+        <StatusBadge
+          status={log.severity}
+          variant={getSeverityBadgeVariant(log.severity)}
+        />
+      ),
+    },
+    {
+      key: ADMIN_LOG_TABLE_KEYS.MESSAGE,
+      header: t(AppLocales.Admin.Logs.Table.Message),
+      render: (log) => (
+        <div className="max-w-md">
+          <div className="line-clamp-2 font-mono text-body-m font-medium text-base-content">
+            {log.message}
           </div>
-        ),
-      },
-      {
-        key: ADMIN_LOG_TABLE_KEYS.PLATFORM,
-        header: t(AppLocales.Admin.Logs.Table.Platform),
-        render: (log) => (
-          <div>
-            <div className="font-semibold text-base-content">
-              {log.platform?.toUpperCase() || "WEB"}
-            </div>
-            <div className="text-caption text-base-content opacity-60 text-xs font-mono">
-              {log.environment || "production"} •{" "}
-              {log.browser || log.device || ""}
-            </div>
+          <div className="text-base-content opacity-60 font-mono text-xs pt-0.5">
+            {log.url || "N/A"}
           </div>
-        ),
-      },
-      {
-        key: ADMIN_LOG_TABLE_KEYS.COUNT,
-        header: t(AppLocales.Admin.Logs.Table.Occurrences),
-        sortKey: ADMIN_LOG_SORT_KEYS.COUNT,
-        render: (log) => (
-          <Badge size={BadgeSizes.XS} variant={BadgeVariants.SECONDARY}>
-            {log.occurrence_count}×
-          </Badge>
-        ),
-      },
-      {
-        key: ADMIN_LOG_TABLE_KEYS.LAST_OCCURRED,
-        header: t(AppLocales.Admin.Logs.Table.Timestamp),
-        sortKey: ADMIN_LOG_SORT_KEYS.CREATED_AT,
-        className: "text-center",
-        render: (log) => (
-          <DateTime
-            value={log.last_occurred_at || log.created_at}
-            format={DateTimeFormats.ADMIN}
-          />
-        ),
-      },
-      {
-        key: ADMIN_LOG_TABLE_KEYS.ACTIONS,
-        header: "",
-        className: "text-right",
-        render: (log) => (
+        </div>
+      ),
+    },
+    {
+      key: ADMIN_LOG_TABLE_KEYS.PLATFORM,
+      header: t(AppLocales.Admin.Logs.Table.Platform),
+      render: (log) => (
+        <div>
+          <div className="font-semibold text-base-content">
+            {log.platform?.toUpperCase() || "WEB"}
+          </div>
+          <div className="text-base-content opacity-60 text-xs font-mono">
+            {log.environment || "production"} •{" "}
+            {log.browser || log.device || ""}
+          </div>
+        </div>
+      ),
+    },
+    {
+      key: ADMIN_LOG_TABLE_KEYS.COUNT,
+      header: t(AppLocales.Admin.Logs.Table.Occurrences),
+      sortKey: ADMIN_LOG_SORT_KEYS.COUNT,
+      render: (log) => (
+        <Badge size={BadgeSizes.XS} variant={BadgeVariants.SECONDARY}>
+          {log.occurrence_count}×
+        </Badge>
+      ),
+    },
+    {
+      key: ADMIN_LOG_TABLE_KEYS.LAST_OCCURRED,
+      header: t(AppLocales.Admin.Logs.Table.Timestamp),
+      sortKey: ADMIN_LOG_SORT_KEYS.CREATED_AT,
+      className: "text-center",
+      render: (log) => (
+        <DateTime
+          value={log.last_occurred_at || log.created_at}
+          format={DateTimeFormats.ADMIN}
+        />
+      ),
+    },
+    {
+      key: ADMIN_LOG_TABLE_KEYS.ACTIONS,
+      header: "",
+      className: "text-right",
+      render: (log) => (
+        <div
+          className="flex items-center justify-end gap-1.5"
+          onClick={(e) => e.stopPropagation()}
+          data-row-click-ignore="true"
+        >
+          <Button
+            size={ButtonSizes.SM}
+            variant={ButtonVariants.GLASS}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-base-300 bg-base-100 p-0 text-base-content/70 shadow-none transition-all duration-150 hover:border-primary hover:bg-base-200 hover:text-base-content active:bg-base-300"
+            aria-label={t(AppLocales.Admin.Logs.Detail.CopyForAi)}
+            title={t(AppLocales.Admin.Logs.Detail.CopyForAi)}
+            data-row-click-ignore="true"
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleCopyLog(log);
+            }}
+          >
+            {copiedLogId === log.id ? (
+              <iconsLib.checkr className="h-4 w-4 shrink-0 text-success" />
+            ) : (
+              <iconsLib.copy className="h-4 w-4 shrink-0" />
+            )}
+          </Button>
           <AdminTableActions
             resource={ADMIN_RESOURCES.CLIENT_LOGS}
             actions={
@@ -313,9 +359,10 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
                   ]
             }
           />
-        ),
-      },
-    ];
+        </div>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">

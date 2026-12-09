@@ -29,6 +29,7 @@ import AdminLogController from "../log.controller";
 import { AlertDialog, AdminState } from "../../components";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
 import { t, AppLocales } from "../../../../locales";
+import { copyTextToClipboard, formatLogForAi } from "../utils/formatLogForAi";
 
 export const AdminLogDetailPage: React.FC = () => {
   useDocumentTitle(
@@ -44,6 +45,7 @@ export const AdminLogDetailPage: React.FC = () => {
   const [log, setLog] = useState<IAdminLog | null>(null);
   const [error, setError] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
+  const [copied, setCopied] = useState(false);
 
   const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.CLIENT_LOGS);
 
@@ -95,6 +97,19 @@ export const AdminLogDetailPage: React.FC = () => {
     }
   };
 
+  const handleCopyForAi = async () => {
+    if (!log) return;
+
+    const ok = await copyTextToClipboard(formatLogForAi(log));
+    if (ok) {
+      setCopied(true);
+      toast.success(t(AppLocales.Admin.Logs.Toasts.CopySuccess));
+      setTimeout(() => setCopied(false), 2000);
+    } else {
+      toast.error(t(AppLocales.Admin.Logs.Toasts.CopyFailed));
+    }
+  };
+
   const isResolved = Boolean(log?.resolved_at);
 
   return (
@@ -136,18 +151,35 @@ export const AdminLogDetailPage: React.FC = () => {
             : undefined
         }
         action={
-          canUpdate && log ? (
-            <Button
-              variant={
-                isResolved ? ButtonVariants.SECONDARY : ButtonVariants.PRIMARY
-              }
-              onClick={handleToggleResolve}
-              isLoading={isLoading}
-            >
-              {isResolved
-                ? t(AppLocales.Admin.Logs.Drawer.MarkUnresolved)
-                : t(AppLocales.Admin.Logs.Drawer.MarkResolved)}
-            </Button>
+          log ? (
+            <div className="flex items-center gap-2">
+              <Button
+                variant={ButtonVariants.SECONDARY}
+                onClick={() => void handleCopyForAi()}
+              >
+                {copied ? (
+                  <iconsLib.checkr className="h-4 w-4 shrink-0 text-success" />
+                ) : (
+                  <iconsLib.copy className="h-4 w-4 shrink-0" />
+                )}
+                <span>{t(AppLocales.Admin.Logs.Detail.CopyForAi)}</span>
+              </Button>
+              {canUpdate && (
+                <Button
+                  variant={
+                    isResolved
+                      ? ButtonVariants.SECONDARY
+                      : ButtonVariants.PRIMARY
+                  }
+                  onClick={handleToggleResolve}
+                  isLoading={isLoading}
+                >
+                  {isResolved
+                    ? t(AppLocales.Admin.Logs.Drawer.MarkUnresolved)
+                    : t(AppLocales.Admin.Logs.Drawer.MarkResolved)}
+                </Button>
+              )}
+            </div>
           ) : null
         }
       />

@@ -1162,6 +1162,7 @@ export const AppLocales = {
         NotAvailable: "admin.logs.detail.not_available",
         LoadFailed: "admin.logs.detail.load_failed",
         UpdateFailed: "admin.logs.detail.update_failed",
+        CopyForAi: "admin.logs.detail.copy_for_ai",
         Component: "admin.logs.detail.component",
         Action: "admin.logs.detail.action",
         Endpoint: "admin.logs.detail.endpoint",
@@ -1219,6 +1220,8 @@ export const AppLocales = {
         DiscardSuccess: "admin.logs.toasts.discard_success",
         RestoreSuccess: "admin.logs.toasts.restore_success",
         DestroySuccess: "admin.logs.toasts.destroy_success",
+        CopySuccess: "admin.logs.toasts.copy_success",
+        CopyFailed: "admin.logs.toasts.copy_failed",
       },
       Errors: {
         LoadListFailed: "admin.logs.errors.load_list_failed",

@@ -1376,6 +1376,7 @@
         "not_available": "မရှိပါ",
         "load_failed": "လော့ဂ်အသေးစိတ် မရပါ",
         "update_failed": "လော့ဂ်အခြေအနေ ပြောင်း၍ မရပါ",
+        "copy_for_ai": "AI အတွက် ကူးယူမည်",
         "component": "အစိတ်အပိုင်း (Component)",
         "action": "လုပ်ဆောင်ချက် (Action)",
         "endpoint": "လမ်းကြောင်း (Endpoint)",
@@ -1432,7 +1433,9 @@
         "unresolve_success": "မဖြေရှင်းရ သတ်မှတ်ပြီးပါပြီ",
         "discard_success": "လော့ဂ် ပယ်ဖျက်ပြီးပါပြီ",
         "restore_success": "လော့ဂ် ပြန်ယူပြီးပါပြီ",
-        "destroy_success": "လော့ဂ် အပြီးဖျက်ပြီးပါပြီ"
+        "destroy_success": "လော့ဂ် အပြီးဖျက်ပြီးပါပြီ",
+        "copy_success": "AI အတွက် အမှားအစီရင်ခံစာ ကူးယူပြီးပါပြီ",
+        "copy_failed": "အမှားအစီရင်ခံစာ ကူးယူခြင်း မအောင်မြင်ပါ"
       },
       "errors": {
         "load_list_failed": "လော့ဂ်များ မရပါ",

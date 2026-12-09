@@ -1376,6 +1376,7 @@
         "not_available": "N/A",
         "load_failed": "Failed to load log details",
         "update_failed": "Failed to update log status",
+        "copy_for_ai": "Copy for AI",
         "component": "Component",
         "action": "Action",
         "endpoint": "Endpoint",
@@ -1432,7 +1433,9 @@
         "unresolve_success": "Log marked as unresolved",
         "discard_success": "Log discarded successfully",
         "restore_success": "Log restored successfully",
-        "destroy_success": "Log permanently purged"
+        "destroy_success": "Log permanently purged",
+        "copy_success": "Error report copied for AI",
+        "copy_failed": "Failed to copy error report"
       },
       "errors": {
         "load_list_failed": "Failed to load telemetry logs",
