@@ -8,7 +8,7 @@ import { AtomService } from "../services";
 import { StorageKeys } from "../constants";
 
 export const ProtectedRoute: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, currentUser } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {
@@ -22,12 +22,13 @@ export const ProtectedRoute: React.FC = () => {
     );
   }
 
-  const isAdminPath = location.pathname.startsWith(
-    AppRoutes.client.protected.admin.HOME,
-  );
+  const adminHome = AppRoutes.client.protected.admin.HOME;
+  const isAdminPath =
+    location.pathname === adminHome ||
+    location.pathname.startsWith(`${adminHome}/`);
 
   return (
-    <PageLayout isAdmin={isAdminPath}>
+    <PageLayout isAdmin={isAdminPath && Boolean(currentUser?.iam?.is_admin)}>
       <Outlet />
     </PageLayout>
   );
