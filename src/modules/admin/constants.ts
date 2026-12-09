@@ -206,6 +206,12 @@ export const ADMIN_NAV_SECTIONS: IAdminNavSection[] = [
         icon: iconsLib.sparkles,
       },
       {
+        labelKey: AppLocales.Admin.Nav.Items.AiPrices,
+        to: AppRoutes.client.protected.admin.AI_PRICES,
+        resource: ADMIN_RESOURCES.AI_PRICES,
+        icon: iconsLib.banknotes,
+      },
+      {
         labelKey: AppLocales.Admin.Nav.Items.AiRuns,
         to: AppRoutes.client.protected.admin.AI_RUNS,
         resource: ADMIN_RESOURCES.AI_RUNS,

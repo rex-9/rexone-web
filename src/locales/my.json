@@ -375,6 +375,7 @@
         "chat_rooms": "စကားပြောခန်းများ",
         "chat_messages": "မက်ဆေ့ခ်ျများ",
         "ai_profiles": "AI ပရိုဖိုင်များ",
+        "ai_prices": "AI ဈေးနှုန်းများ",
         "ai_runs": "AI လုပ်ဆောင်ချက်များ",
         "users": "အသုံးပြုသူများ",
         "roles": "ရာထူးများ",
@@ -1166,6 +1167,47 @@
       "create_profile": "ပရိုဖိုင် အသစ်ဖန်တီးမည်",
       "sync_prices": "မော်ဒယ် ဈေးနှုန်းများ ရယူမည်",
       "syncing_prices": "ဈေးနှုန်းများ ရယူနေသည်...",
+      "prices_title": "AI ဈေးနှုန်းများ",
+      "prices_recycle_title": "ဖျက်သိမ်းထားသော AI ဈေးနှုန်းများ",
+      "prices_description": "ကုန်ကျစရိတ် တွက်ချက်မှုနှင့် ဈေးနှုန်းစာရင်း ထပ်တူပြုမှုအတွက် AI မော်ဒယ် တိုကင် ဈေးနှုန်းများကို စီမံပါ။",
+      "prices_empty": "AI မော်ဒယ် ဈေးနှုန်းများ မတွေ့ပါ",
+      "create_price": "ဈေးနှုန်း ထည့်မည်",
+      "sync_price_catalog": "ဈေးနှုန်းစာရင်း ထပ်တူပြုမည်",
+      "price_create_title": "AI မော်ဒယ် ဈေးနှုန်း ထည့်မည်",
+      "price_create_description": "AI ဝန်ဆောင်မှုနှင့် မော်ဒယ်အတွက် တိုကင် ဈေးနှုန်း သတ်မှတ်ပါ။",
+      "price_edit_title": "AI မော်ဒယ် ဈေးနှုန်း ပြင်ဆင်မည်",
+      "price_edit_description": "AI ဝန်ဆောင်မှုနှင့် မော်ဒယ်အတွက် တိုကင် ဈေးနှုန်းများကို ပြင်ဆင်ပါ။",
+      "prices_tabs": {
+        "active": "အသုံးပြုနေသော ဈေးနှုန်းများ",
+        "recycle_bin": "အမှိုက်ပုံး"
+      },
+      "prices_table": {
+        "provider": "ဝန်ဆောင်မှု",
+        "model": "မော်ဒယ်",
+        "input_rate": "အဝင် ($ / 1M)",
+        "cached_rate": "မှတ်ဉာဏ် ($ / 1M)",
+        "output_rate": "အထွက် ($ / 1M)",
+        "currency": "ငွေကြေး",
+        "updated": "ပြင်ဆင်ချိန်"
+      },
+      "price_detail": {
+        "description": "AI မော်ဒယ် တိုကင် ဈေးနှုန်း အသေးစိတ်ကို ကြည့်ရှုစီမံပါ။",
+        "overview": "ဈေးနှုန်း အနှစ်ချုပ်",
+        "rates": "တိုကင် နှုန်းထားများ (တိုကင် ၁ သန်းလျှင်)"
+      },
+      "price_form": {
+        "provider_label": "ဝန်ဆောင်မှု",
+        "provider_placeholder": "ဥပမာ gemini",
+        "model_label": "မော်ဒယ် အမည်",
+        "model_placeholder": "ဥပမာ gemini-3.5-flash",
+        "currency_label": "ငွေကြေး",
+        "currency_placeholder": "USD",
+        "input_cost_label": "အဝင် နှုန်းထား ($ / 1M tokens)",
+        "cached_cost_label": "မှတ်ဉာဏ် နှုန်းထား ($ / 1M tokens)",
+        "output_cost_label": "အထွက် နှုန်းထား ($ / 1M tokens)",
+        "create_price_submit": "AI ဈေးနှုန်း ဖန်တီးမည်",
+        "update_price_submit": "ပြောင်းလဲမှုများ သိမ်းမည်"
+      },
       "api_key_configured": "API Key ချိတ်ဆက်ထားသည်",
       "api_key_missing": ".env တွင် API Key မရှိပါ",
       "model_pricing": "မော်ဒယ် ဈေးနှုန်း (တိုကင် ၁ သန်းလျှင်)",
@@ -1199,6 +1241,7 @@
         "all_models": "မော်ဒယ် အားလုံး",
         "all_features": "လုပ်ဆောင်ချက် အားလုံး",
         "search_profiles": "အမည် သို့မဟုတ် ကီး ဖြင့် ရှာဖွေပါ...",
+        "search_prices": "ဝန်ဆောင်မှု သို့မဟုတ် မော်ဒယ်ဖြင့် ရှာဖွေပါ...",
         "search_runs": "မော်ဒယ် သို့မဟုတ် လုပ်ဆောင်ချက်ဖြင့် ရှာဖွေပါ..."
       },
       "custom_model": "စိတ်ကြိုက် မော်ဒယ် သတ်မှတ်ချက်",
@@ -1281,7 +1324,12 @@
         "profile_create_success": "AI ပရိုဖိုင် အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ",
         "profile_update_success": "ပရိုဖိုင် အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ",
         "profile_destroy_success": "AI ပရိုဖိုင် အောင်မြင်စွာ ဖျက်သိမ်းပြီးပါပြီ",
-        "sync_prices_success": "AI မော်ဒယ် ဈေးနှုန်းများ အောင်မြင်စွာ ရယူပြီးပါပြီ"
+        "sync_prices_success": "AI မော်ဒယ် ဈေးနှုန်းများ အောင်မြင်စွာ ရယူပြီးပါပြီ",
+        "price_create_success": "AI ဈေးနှုန်း အောင်မြင်စွာ ဖန်တီးပြီးပါပြီ",
+        "price_update_success": "AI ဈေးနှုန်း အောင်မြင်စွာ ပြင်ဆင်ပြီးပါပြီ",
+        "price_discard_success": "AI ဈေးနှုန်းကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ",
+        "price_restore_success": "AI ဈေးနှုန်းကို ပြန်လည်ရယူပြီးပါပြီ",
+        "price_destroy_success": "AI ဈေးနှုန်းကို အပြီးတိုင် ဖျက်သိမ်းပြီးပါပြီ"
       },
       "errors": {
         "load_profiles": "AI ပရိုဖိုင်များ ရယူ၍ မရပါ",
@@ -1291,6 +1339,13 @@
         "update_profile": "AI ပရိုဖိုင် ပြင်ဆင်၍ မရပါ",
         "destroy_profile": "AI ပရိုဖိုင် ဖျက်သိမ်း၍ မရပါ",
         "sync_prices": "AI မော်ဒယ် ဈေးနှုန်းများ ရယူ၍ မရပါ",
+        "load_prices": "AI ဈေးနှုန်းများ ရယူ၍ မရပါ",
+        "load_price": "AI ဈေးနှုန်း အချက်အလက် ရယူ၍ မရပါ",
+        "create_price": "AI ဈေးနှုန်း ဖန်တီး၍ မရပါ",
+        "update_price": "AI ဈေးနှုန်း ပြင်ဆင်၍ မရပါ",
+        "discard_price": "AI ဈေးနှုန်း ပယ်ဖျက်၍ မရပါ",
+        "restore_price": "AI ဈေးနှုန်း ပြန်လည်ရယူ၍ မရပါ",
+        "destroy_price": "AI ဈေးနှုန်း ဖျက်သိမ်း၍ မရပါ",
         "load_runs": "AI လုပ်ဆောင်ချက် မှတ်တမ်းများ ရယူ၍ မရပါ",
         "load_run": "AI လုပ်ဆောင်ချက် အချက်အလက် ရယူ၍ မရပါ"
       }

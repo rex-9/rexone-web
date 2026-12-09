@@ -138,3 +138,35 @@ export interface IAdminAiRunListParams {
   chat_message_id?: string;
   search?: string;
 }
+
+export interface IAdminAiPrice {
+  id: string;
+  provider: string;
+  model: string;
+  currency: string;
+  input_cost_per_million: number;
+  cached_cost_per_million?: number | null;
+  output_cost_per_million: number;
+  created_at?: string;
+  updated_at?: string;
+  discarded_at?: string | null;
+}
+
+export interface IAdminAiPriceFormValues {
+  provider: string;
+  model: string;
+  currency: string;
+  input_cost_per_million: number;
+  cached_cost_per_million?: number | null;
+  output_cost_per_million: number;
+}
+
+export interface IAdminAiPriceListParams {
+  page?: number;
+  limit?: number;
+  sort_by?: string;
+  sort_order?: TSortOrder;
+  provider?: string;
+  search?: string;
+  discarded?: boolean;
+}

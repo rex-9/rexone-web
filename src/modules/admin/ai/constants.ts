@@ -1,5 +1,15 @@
 // src/modules/admin/ai/constants.ts
 
+export const ADMIN_AI_PRICE_SORT_KEYS = {
+  PROVIDER: "provider",
+  MODEL: "model",
+  CURRENCY: "currency",
+  INPUT_COST_PER_MILLION: "input_cost_per_million",
+  OUTPUT_COST_PER_MILLION: "output_cost_per_million",
+  UPDATED_AT: "updated_at",
+  CREATED_AT: "created_at",
+} as const;
+
 export const ADMIN_AI_FILTER = {
   ACTIVE: "active",
   INACTIVE: "inactive",

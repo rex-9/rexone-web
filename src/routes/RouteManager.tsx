@@ -41,6 +41,7 @@ import { AiPage } from "../modules/ai/pages";
 import {
   ADMIN_ACTIONS,
   ADMIN_RESOURCES,
+  ADMIN_VIEW_MODES,
   AdminAnalyticsPage,
   AdminAccessesPage,
   AdminAccessCreatePage,
@@ -100,6 +101,10 @@ import {
   AdminAiProfileCreatePage,
   AdminAiProfileDetailPage,
   AdminAiProfileEditPage,
+  AdminAiPricesPage,
+  AdminAiPriceCreatePage,
+  AdminAiPriceDetailPage,
+  AdminAiPriceEditPage,
   AdminAiRunsPage,
   AdminAiRunDetailPage,
   AdminSettingsPage,
@@ -469,6 +474,53 @@ const router = createBrowserRouter(
             <Route
               path={AppRoutes.client.protected.admin.AI_PROFILE_EDIT}
               element={<AdminAiProfileEditPage />}
+            />
+          </Route>
+          <Route
+            element={
+              <AdminRootRoute
+                action={ADMIN_ACTIONS.READ}
+                resource={ADMIN_RESOURCES.AI_PRICES}
+              />
+            }
+          >
+            <Route
+              path={AppRoutes.client.protected.admin.AI_PRICES}
+              element={<AdminAiPricesPage />}
+            />
+            <Route
+              path={AppRoutes.client.protected.admin.AI_PRICES_RECYCLE_BIN}
+              element={<AdminAiPricesPage view={ADMIN_VIEW_MODES.DISCARDED} />}
+            />
+            <Route
+              path={AppRoutes.client.protected.admin.AI_PRICE_DETAIL}
+              element={<AdminAiPriceDetailPage />}
+            />
+          </Route>
+          <Route
+            element={
+              <AdminRootRoute
+                action={ADMIN_ACTIONS.CREATE}
+                resource={ADMIN_RESOURCES.AI_PRICES}
+              />
+            }
+          >
+            <Route
+              path={AppRoutes.client.protected.admin.AI_PRICE_CREATE}
+              element={<AdminAiPriceCreatePage />}
+            />
+          </Route>
+          <Route
+            element={
+              <AdminRootRoute
+                action={ADMIN_ACTIONS.UPDATE}
+                resource={ADMIN_RESOURCES.AI_PRICES}
+              />
+            }
+          >
+            <Route
+              path={AppRoutes.client.protected.admin.AI_PRICE_EDIT}
+              element={<AdminAiPriceEditPage />}
             />
           </Route>
           <Route

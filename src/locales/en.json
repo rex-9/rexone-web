@@ -375,6 +375,7 @@
         "chat_rooms": "Chat Rooms",
         "chat_messages": "Chat Messages",
         "ai_profiles": "AI Profiles",
+        "ai_prices": "AI Prices",
         "ai_runs": "AI Runs",
         "users": "Users",
         "roles": "Roles",
@@ -1166,6 +1167,47 @@
       "create_profile": "Create Profile",
       "sync_prices": "Sync Model Prices",
       "syncing_prices": "Syncing Prices...",
+      "prices_title": "AI Prices",
+      "prices_recycle_title": "Discarded AI Prices",
+      "prices_description": "Manage AI model token pricing rates used for cost calculation and upstream price catalog sync.",
+      "prices_empty": "No AI model prices found",
+      "create_price": "Add Price",
+      "sync_price_catalog": "Sync Price Catalog",
+      "price_create_title": "Add AI Model Price",
+      "price_create_description": "Create or define a token pricing rate for an AI provider and model.",
+      "price_edit_title": "Edit AI Model Price",
+      "price_edit_description": "Update token pricing rates for an AI provider and model.",
+      "prices_tabs": {
+        "active": "Active Prices",
+        "recycle_bin": "Recycle Bin"
+      },
+      "prices_table": {
+        "provider": "Provider",
+        "model": "Model",
+        "input_rate": "Input ($ / 1M)",
+        "cached_rate": "Cached ($ / 1M)",
+        "output_rate": "Output ($ / 1M)",
+        "currency": "Currency",
+        "updated": "Updated"
+      },
+      "price_detail": {
+        "description": "Inspect and manage AI model token pricing.",
+        "overview": "Price Overview",
+        "rates": "Token Rates (per 1M)"
+      },
+      "price_form": {
+        "provider_label": "Provider",
+        "provider_placeholder": "e.g. gemini",
+        "model_label": "Model Identifier",
+        "model_placeholder": "e.g. gemini-3.5-flash",
+        "currency_label": "Currency",
+        "currency_placeholder": "USD",
+        "input_cost_label": "Input Cost ($ / 1M tokens)",
+        "cached_cost_label": "Cached Cost ($ / 1M tokens)",
+        "output_cost_label": "Output Cost ($ / 1M tokens)",
+        "create_price_submit": "Create AI Price",
+        "update_price_submit": "Save Changes"
+      },
       "api_key_configured": "API Key Configured",
       "api_key_missing": "API Key Missing in .env",
       "model_pricing": "Model Pricing (per 1M tokens)",
@@ -1199,6 +1241,7 @@
         "all_models": "All Models",
         "all_features": "All Features",
         "search_profiles": "Search by name or key...",
+        "search_prices": "Search by provider or model...",
         "search_runs": "Search by model or feature..."
       },
       "custom_model": "Custom Model Identifier",
@@ -1281,7 +1324,12 @@
         "profile_create_success": "AI profile created successfully",
         "profile_update_success": "Profile updated successfully",
         "profile_destroy_success": "AI profile destroyed successfully",
-        "sync_prices_success": "AI model pricing synced successfully"
+        "sync_prices_success": "AI model pricing synced successfully",
+        "price_create_success": "AI price created successfully",
+        "price_update_success": "AI price updated successfully",
+        "price_discard_success": "AI price moved to recycle bin",
+        "price_restore_success": "AI price restored successfully",
+        "price_destroy_success": "AI price permanently destroyed"
       },
       "errors": {
         "load_profiles": "Failed to load AI profiles",
@@ -1291,6 +1339,13 @@
         "update_profile": "Failed to update AI profile",
         "destroy_profile": "Failed to destroy AI profile",
         "sync_prices": "Failed to sync AI model prices",
+        "load_prices": "Failed to load AI prices",
+        "load_price": "Failed to load AI price",
+        "create_price": "Failed to create AI price",
+        "update_price": "Failed to update AI price",
+        "discard_price": "Failed to discard AI price",
+        "restore_price": "Failed to restore AI price",
+        "destroy_price": "Failed to destroy AI price",
         "load_runs": "Failed to load AI runs",
         "load_run": "Failed to load AI run"
       }

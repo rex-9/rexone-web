@@ -8,6 +8,9 @@ import {
 import AiService from "./ai.service";
 import {
   IAdminAiConfig,
+  IAdminAiPrice,
+  IAdminAiPriceFormValues,
+  IAdminAiPriceListParams,
   IAdminAiProfile,
   IAdminAiProfileFormValues,
   IAdminAiProfileListParams,
@@ -243,6 +246,199 @@ class AiController {
       error: getApiError(
         response,
         t(AppLocales.Admin.Ai.Errors.LoadRun),
+      ),
+    };
+  }
+
+  async getPrices(params?: IAdminAiPriceListParams): Promise<{
+    success: boolean;
+    prices: IAdminAiPrice[];
+    providers: string[];
+    pagination: IApiPagination | null;
+    error?: string;
+  }> {
+    const response = await AiService.getPrices(params);
+    const { status, data, meta } = response.data || {};
+
+    if (status?.success && data) {
+      const { records, pagination } = parsePagyList<IAdminAiPrice>(response);
+      const rawProviders = (meta as { providers?: unknown } | undefined)
+        ?.providers;
+      const providers = Array.isArray(rawProviders)
+        ? rawProviders.map((item) => String(item))
+        : [];
+      return { success: true, prices: records, providers, pagination };
+    }
+
+    return {
+      success: false,
+      prices: [],
+      providers: [],
+      pagination: null,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.LoadPrices),
+      ),
+    };
+  }
+
+  async getPrice(id: string): Promise<{
+    success: boolean;
+    price?: IAdminAiPrice;
+    error?: string;
+  }> {
+    const response = await AiService.getPrice(id);
+    const { status, data } = response.data || {};
+
+    if (status?.success && data) {
+      return {
+        success: true,
+        price: parseRecord<IAdminAiPrice>(data),
+      };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.LoadPrice),
+      ),
+    };
+  }
+
+  async createPrice(values: IAdminAiPriceFormValues): Promise<{
+    success: boolean;
+    price?: IAdminAiPrice;
+    error?: string;
+  }> {
+    const response = await AiService.createPrice(values);
+    const { status, data } = response.data || {};
+
+    if (status?.success && data) {
+      return {
+        success: true,
+        price: parseRecord<IAdminAiPrice>(data),
+      };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.CreatePrice),
+      ),
+    };
+  }
+
+  async updatePrice(
+    id: string,
+    values: IAdminAiPriceFormValues,
+  ): Promise<{
+    success: boolean;
+    price?: IAdminAiPrice;
+    error?: string;
+  }> {
+    const response = await AiService.updatePrice(id, values);
+    const { status, data } = response.data || {};
+
+    if (status?.success && data) {
+      return {
+        success: true,
+        price: parseRecord<IAdminAiPrice>(data),
+      };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.UpdatePrice),
+      ),
+    };
+  }
+
+  async discardPrice(id: string): Promise<{
+    success: boolean;
+    error?: string;
+  }> {
+    const response = await AiService.discardPrice(id);
+    const { status } = response.data || {};
+
+    if (status?.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.DiscardPrice),
+      ),
+    };
+  }
+
+  async undiscardPrice(id: string): Promise<{
+    success: boolean;
+    error?: string;
+  }> {
+    const response = await AiService.undiscardPrice(id);
+    const { status } = response.data || {};
+
+    if (status?.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.RestorePrice),
+      ),
+    };
+  }
+
+  async destroyPrice(id: string): Promise<{
+    success: boolean;
+    error?: string;
+  }> {
+    const response = await AiService.destroyPrice(id);
+    const { status } = response.data || {};
+
+    if (status?.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.DestroyPrice),
+      ),
+    };
+  }
+
+  async syncPriceCatalog(): Promise<{
+    success: boolean;
+    syncedCount: number;
+    error?: string;
+  }> {
+    const response = await AiService.syncPriceCatalog();
+    const { status, data, meta } = response.data || {};
+
+    if (status?.success) {
+      const count =
+        (data as { synced_count?: number } | undefined)?.synced_count ??
+        (meta as { synced_count?: number } | undefined)?.synced_count ??
+        0;
+      return { success: true, syncedCount: count };
+    }
+
+    return {
+      success: false,
+      syncedCount: 0,
+      error: getApiError(
+        response,
+        t(AppLocales.Admin.Ai.Errors.SyncPrices),
       ),
     };
   }
