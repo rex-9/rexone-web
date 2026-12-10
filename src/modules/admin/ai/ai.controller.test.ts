@@ -35,7 +35,7 @@ describe("AiController", () => {
             name: "Chat",
             enabled: true,
             provider: "gemini",
-            model: "gemini-2.5-flash",
+            model: "gemini-3.6-flash",
           },
         },
       ];
@@ -89,7 +89,7 @@ describe("AiController", () => {
         attributes: {
           id: "profile_1",
           name: "Default Assistant",
-          model: "gemini-2.5-flash",
+          model: "gemini-3.6-flash",
         },
       };
       const mockResponse = {
@@ -195,7 +195,7 @@ describe("AiController", () => {
       const values: IAdminAiProfileFormValues = {
         name: "Updated Assistant",
         enabled: true,
-        model: "gemini-2.5-pro",
+        model: "gemini-3.8-flash",
         temperature: 0.8,
       };
       const mockResponse = {
@@ -207,7 +207,7 @@ describe("AiController", () => {
             attributes: {
               id: "profile_1",
               name: "Updated Assistant",
-              model: "gemini-2.5-pro",
+              model: "gemini-3.8-flash",
             },
           },
         },
@@ -252,7 +252,7 @@ describe("AiController", () => {
           attributes: {
             id: "run_1",
             feature: "chat",
-            model: "gemini-2.5-flash",
+            model: "gemini-3.6-flash",
             status: "completed",
             total_tokens: 150,
             latency_ms: 450,
