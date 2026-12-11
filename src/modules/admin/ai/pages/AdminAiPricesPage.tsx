@@ -171,6 +171,15 @@ export const AdminAiPricesPage: React.FC<AdminAiPricesPageProps> = ({
     }
   };
 
+  const removePriceLocal = useCallback((id: string) => {
+    setPrices((prev) => prev.filter((item) => item.id !== id));
+    setPagination((prev) =>
+      prev
+        ? { ...prev, total_count: Math.max(0, prev.total_count - 1) }
+        : prev,
+    );
+  }, []);
+
   const handleDiscard = async () => {
     if (!discardTarget) return;
     setLoading(true);
@@ -178,9 +187,10 @@ export const AdminAiPricesPage: React.FC<AdminAiPricesPageProps> = ({
     setLoading(false);
 
     if (result.success) {
+      const removedId = discardTarget.id;
       toast.success(t(AppLocales.Admin.Ai.Toasts.PriceDiscardSuccess));
       setDiscardTarget(null);
-      void fetchPrices();
+      removePriceLocal(removedId);
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.DiscardPrice));
     }
@@ -194,12 +204,12 @@ export const AdminAiPricesPage: React.FC<AdminAiPricesPageProps> = ({
 
       if (result.success) {
         toast.success(t(AppLocales.Admin.Ai.Toasts.PriceRestoreSuccess));
-        void fetchPrices();
+        removePriceLocal(price.id);
       } else {
         toast.error(result.error || t(AppLocales.Admin.Ai.Errors.RestorePrice));
       }
     },
-    [fetchPrices, setLoading, toast],
+    [removePriceLocal, setLoading, toast],
   );
 
   const handleDestroy = async () => {
@@ -209,9 +219,10 @@ export const AdminAiPricesPage: React.FC<AdminAiPricesPageProps> = ({
     setLoading(false);
 
     if (result.success) {
+      const removedId = destroyTarget.id;
       toast.success(t(AppLocales.Admin.Ai.Toasts.PriceDestroySuccess));
       setDestroyTarget(null);
-      void fetchPrices();
+      removePriceLocal(removedId);
     } else {
       toast.error(result.error || t(AppLocales.Admin.Ai.Errors.DestroyPrice));
     }

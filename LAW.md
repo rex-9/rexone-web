@@ -404,6 +404,15 @@ Transport Layer   (src/services/api.service.ts)
   - Flat root files: `<feature>.controller.ts`, `<feature>.service.ts`, `constants.ts`, `types.ts`, `index.ts`.
 - Code outside `src/modules/` is strictly shared infrastructure (`src/design/`, `src/services/`, `src/constants/`, `src/contexts/`, `src/models/`, `src/routes/`, `src/locales/`, `src/helpers/`, `src/hooks/`, `src/atoms.ts`).
 
+### W11. In-Place CRUD State Mutation & Zero Full-List Reloads
+
+- **No Full-List Refetch After Mutations**: After a successful Create, Update, Discard, Undiscard, or Destroy API call, NEVER reset the page to a loading state, flash full-page skeletons/overlays, or call the list endpoint again just to reflect the change.
+- **Patch Local State In-Place**:
+  - **Delete / Discard / Undiscard**: Remove the affected item from the local list state (`prev.filter((item) => item.id !== targetId)`) and decrement pagination/total counters in-place so scroll position and sibling rows stay untouched.
+  - **Update**: Replace only the updated item in local state (`prev.map((item) => (item.id === updated.id ? updated : item))`) using the mutation response payload.
+  - **Create**: Insert/prepend the newly returned item directly into local state and increment total counters in-place.
+- Full list fetches are strictly reserved for initial page load, filter/sort/page changes, explicit user refresh, or silent background reconciliation (never flashing skeletons over already-rendered data).
+
 ---
 
 # 📱 Part III: RexOne Mobile Architectural Laws (Mobile / Flutter)
@@ -471,6 +480,15 @@ Transport Layer   (lib/services/api.service.dart)
 - Feature domains live inside `lib/modules/<feature_name>/` (`data/`, `controllers/`, `services/`, `pages/`, `widgets/`).
 - Shared foundation code lives in `lib/design/`, `lib/services/`, `lib/constants/`, `lib/models/`, `lib/helpers/`, `lib/locales/`, `lib/routes/`.
 
+### M10. In-Place CRUD State Mutation & Zero Full-List Reloads
+
+- **No Full-List Reload After Mutations**: After a successful Create, Update, Rename, Move, or Delete API call, NEVER set `isLoading = true`, flash skeleton loaders, reset scroll to the top, or re-call the list API (`reload()`, `refreshAll()`, `categories.refresh()`).
+- **Patch Reactive State In-Place**:
+  - **Delete**: Remove only the deleted item from active `RxList`s (`removeWhere((item) => item.id == id)`) and decrement local counts (`totalCount`, category `atomsCount`) in-place.
+  - **Update / Rename / Move**: Replace only the affected item in active `RxList`s (or move it between cached lists when its parent category changes) using the API response payload.
+  - **Create**: Insert the newly returned item directly into the reactive list and increment counts in-place.
+- Background WebSocket reconciliations MUST refresh silently (`reload(silent: true)`) without blanking populated lists into loading skeletons.
+
 ---
 
 # 🛡️ Quick-Reference Compliance Matrix & Enforcement Protocol
@@ -491,3 +509,4 @@ Transport Layer   (lib/services/api.service.dart)
 | **Documentation Sync**    | `docs/SCHEMA.md`, `README.md`, `ECOSYSTEM.md`       | `README.md`, `ECOSYSTEM.md` (pointer)                      | `README.md`, `ECOSYSTEM.md` (pointer)                         |
 | **Parameter Contracts**   | Strict entity passing, zero loose kwargs or shims   | Strongly typed interfaces, zero loose props or any         | Typed GetX models, zero loose dynamic params                  |
 | **Code Readability**      | Plain English, compact names, zero alien syntax     | Self-documenting, idiomatic React/TS, plain English        | Self-documenting, idiomatic Dart/GetX, plain English          |
+| **CRUD State Updates**    | Return mutated entity in JSON:API response          | Patch local list state in-place (Law W11)                  | Patch reactive `RxList` state in-place (Law M10)              |
