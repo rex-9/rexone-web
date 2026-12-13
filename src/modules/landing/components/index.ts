@@ -11,6 +11,7 @@ export { SponsorCard } from "./SponsorCard";
 export { CandleQuoteCard } from "./CandleQuoteCard";
 export { DoctrineCard } from "./DoctrineCard";
 export { FeatureShowcase } from "./FeatureShowcase";
+export { ArchitectureSection } from "./ArchitectureSection";
 export { LegalLayout } from "./LegalLayout";
 export { ProductHuntBadge } from "./ProductHuntBadge";
 export { LaunchScalerBadge } from "./LaunchScalerBadge";

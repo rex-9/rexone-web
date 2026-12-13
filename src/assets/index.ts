@@ -92,6 +92,7 @@ import {
   WifiIcon,
   SignalSlashIcon,
   Cog6ToothIcon,
+  ArrowsPointingOutIcon,
 } from "@heroicons/react/24/outline";
 
 // Videos
@@ -236,4 +237,5 @@ export const iconsLib = {
   wifi: WifiIcon,
   wifiOff: SignalSlashIcon,
   settings: Cog6ToothIcon,
+  expand: ArrowsPointingOutIcon,
 } as const;

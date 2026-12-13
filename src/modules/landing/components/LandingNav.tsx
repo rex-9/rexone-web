@@ -36,6 +36,7 @@ export const LandingNav: React.FC<ILandingNavProps> = ({
     { label: "Greetings", href: "#Greetings" },
     { label: "Skills", href: "#Skills" },
     { label: "Features", href: "#Features" },
+    { label: "Architecture", href: "#Architecture" },
     { label: "Comparison", href: "#Comparison" },
     { label: "Projects", href: "#Projects" },
     { label: "Testimonials", href: "#Testimonials" },
@@ -91,7 +92,7 @@ export const LandingNav: React.FC<ILandingNavProps> = ({
           </TextLink>
 
           {/* Middle: Navigation Links */}
-          <div className="flex items-center space-x-5 lg:space-x-6.5 font-primary text-sm sm:text-[15px] font-medium tracking-normal text-base-content">
+          <div className="flex items-center space-x-3.5 lg:space-x-5 font-primary text-xs lg:text-sm font-medium tracking-normal text-base-content">
             {navItems.map((item) => {
               const isActive = currentSection === item.href;
               return (

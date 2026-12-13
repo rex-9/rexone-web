@@ -132,3 +132,13 @@ label.opacity-50,
   border-color: var(--color-primary) !important;
 }
 
+/* Native top-layer modal scroll containment (prevents background page scroll chaining) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+

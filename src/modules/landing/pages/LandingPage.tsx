@@ -14,6 +14,7 @@ import {
   CandleQuoteCard,
   DoctrineCard,
   FeatureShowcase,
+  ArchitectureSection,
   ProductHuntBadge,
   LaunchScalerBadge,
   ComparisonSection,
@@ -88,6 +89,7 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
         "Greetings",
         "Skills",
         "Features",
+        "Architecture",
         "Projects",
         "Testimonials",
         "FAQ",
@@ -269,6 +271,9 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
 
         {/* 5. Features Section (8 Core Architectural Pillars + Master Feature Matrix) */}
         <FeatureShowcase id="Features" />
+
+        {/* 5b. Interactive Archify Architecture Map */}
+        <ArchitectureSection id="Architecture" />
 
         {/* 6. Projects Section */}
         <section id="Projects" className="py-12 scroll-mt-20">

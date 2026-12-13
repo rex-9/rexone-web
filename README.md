@@ -223,7 +223,7 @@ Authentication delegates identity rules and token authority to RexOne Core while
 
 Client and server paths are defined in [`src/AppRoutes.ts`](src/AppRoutes.ts), giving components and services one source of truth.
 
-Public flows include the landing page, Comparison & Starter Kit Guide ([`/vs`](https://rexone.rex9.me/vs)), Privacy Policy ([`/privacy`](https://rexone.rex9.me/privacy)), Terms & Conditions ([`/terms`](https://rexone.rex9.me/terms)), sign-in, sign-up, email confirmation, forgotten passcodes, and passcode reset. Protected flows include home, profile, payment, AI, and sign-out. Access checks and current-user requests use the versioned Core API.
+Public flows include the landing page (featuring an interactive 2D RexOne-themed Archify architecture map at [`/architecture.html`](public/architecture.html) and a lazy-loaded 3D WebGL particle atlas at [`/architecture-3d.html`](public/architecture-3d.html)), Comparison & Starter Kit Guide ([`/vs`](https://rexone.rex9.me/vs)), Privacy Policy ([`/privacy`](https://rexone.rex9.me/privacy)), Terms & Conditions ([`/terms`](https://rexone.rex9.me/terms)), sign-in, sign-up, email confirmation, forgotten passcodes, and passcode reset. Protected flows include home, profile, payment, AI, and sign-out. Access checks and current-user requests use the versioned Core API.
 
 Authentication is presented as a URL-addressable dialog flow. This allows redirects from email links and session expiry to land on the correct step while keeping passcodes in memory rather than browser history.
 

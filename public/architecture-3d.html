@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RexOne 3D System Architecture Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #160b11;
+      --surface: #1f1018;
+      --surface-glass: rgba(31, 16, 24, 0.82);
+      --card: rgba(38, 19, 30, 0.9);
+      --border: rgba(255, 34, 56, 0.24);
+      --border-soft: rgba(255, 255, 255, 0.12);
+      --text: #f8f1f4;
+      --text-muted: #c4a9b4;
+      --primary: #ff2238;
+      --primary-light: #ff5263;
+      --secondary: #ff4d2e;
+      --pill-bg: rgba(22, 11, 17, 0.84);
+      --pill-hover: rgba(46, 20, 34, 0.96);
+      --layer-text: rgba(248, 241, 244, 0.62);
+      --shadow: 0 18px 46px rgba(0, 0, 0, 0.56);
+    }
+
+    html[data-theme="light"] {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --card: rgba(255, 255, 255, 0.94);
+      --border: rgba(204, 17, 37, 0.22);
+      --border-soft: rgba(17, 17, 17, 0.12);
+      --text: #111111;
+      --text-muted: #52525b;
+      --primary: #e11d48;
+      --primary-light: #ff2238;
+      --secondary: #ea580c;
+      --pill-bg: rgba(255, 255, 255, 0.92);
+      --pill-hover: rgba(255, 241, 243, 0.98);
+      --layer-text: rgba(17, 17, 17, 0.56);
+      --shadow: 0 14px 36px rgba(17, 17, 17, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .atlas-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 34, 56, 0.08), transparent 72%),
+        var(--bg);
+    }
+
+    html[data-theme="light"] .atlas-shell {
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 48%, rgba(255, 34, 56, 0.05), transparent 72%),
+        var(--bg);
+    }
+
+    .stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .stage canvas.is-dragging {
+      cursor: grabbing;
+    }
+
+    .labels-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .node-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-soft);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      cursor: pointer;
+      transition:
+        border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        box-shadow 180ms ease;
+      will-change: transform, opacity;
+    }
+
+    .node-pill:hover,
+    .node-pill:focus-visible {
+      border-color: var(--primary);
+      background: var(--pill-hover);
+      outline: none;
+    }
+
+    .node-pill.is-core {
+      border-color: rgba(255, 34, 56, 0.45);
+    }
+
+    .node-pill.is-active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(255, 34, 56, 0.55);
+      z-index: 5;
+    }
+
+    .node-pill.is-neighbor {
+      border-color: rgba(255, 82, 99, 0.65);
+      box-shadow: 0 0 14px rgba(255, 34, 56, 0.25);
+    }
+
+    .node-pill.is-dimmed {
+      opacity: 0.26;
+    }
+
+    .node-pill[hidden] {
+      display: none;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .node-pill.is-active .pill-dot {
+      background: #ffffff !important;
+    }
+
+    .layer-tag {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--layer-text);
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .layer-tag[hidden] {
+      display: none;
+    }
+
+    /* Top Control Bar */
+    .hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-brand,
+    .hud-controls {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      max-width: 100%;
+    }
+
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+      animation: rexPulse 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .live-dot.is-still {
+      animation: none;
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    @keyframes rexPulse {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(1.25);
+        opacity: 0.68;
+      }
+    }
+
+    .brand-meta {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-left: 6px;
+      border-left: 1px solid var(--border-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      min-width: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 120ms ease;
+    }
+
+    .hud-btn:hover,
+    .hud-btn:focus-visible {
+      border-color: var(--primary);
+      background: rgba(255, 34, 56, 0.14);
+      outline: none;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hud-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: rgba(255, 34, 56, 0.2);
+      color: var(--primary-light);
+    }
+
+    html[data-theme="light"] .hud-btn[aria-pressed="true"] {
+      color: #be123c;
+      background: rgba(225, 29, 72, 0.12);
+    }
+
+    .hud-btn.is-icon {
+      padding: 0;
+      width: 32px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 14px;
+    }
+
+    /* Bottom Legend + Hint */
+    .hud-bottom {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      pointer-events: none;
+      max-width: calc(100% - 24px);
+    }
+
+    .hud-legend {
+      pointer-events: auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .hud-hint {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-soft);
+      background: var(--surface-glass);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Component Passport Drawer */
+    .passport {
+      position: absolute;
+      top: 64px;
+      right: 12px;
+      z-index: 12;
+      width: min(336px, calc(100vw - 24px));
+      max-height: calc(100vh - 84px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .passport[hidden] {
+      display: none;
+    }
+
+    .passport-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .passport-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary-light);
+      margin-bottom: 4px;
+    }
+
+    html[data-theme="light"] .passport-role {
+      color: var(--primary);
+    }
+
+    .passport-title {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .passport-sub {
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .passport-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .passport-close:hover,
+    .passport-close:focus-visible {
+      border-color: var(--primary);
+      background: rgba(255, 34, 56, 0.16);
+      outline: none;
+    }
+
+    .passport-body {
+      padding: 12px 14px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .passport-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .passport-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 34, 56, 0.1);
+      color: var(--text);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+    }
+
+    .passport-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .flow-group-title {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flow-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .flow-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    html[data-theme="light"] .flow-link {
+      background: rgba(17, 17, 17, 0.03);
+    }
+
+    .flow-link:hover,
+    .flow-link:focus-visible {
+      border-color: var(--primary);
+      background: rgba(255, 34, 56, 0.12);
+      outline: none;
+    }
+
+    .flow-edge-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* WebGL Unavailable Fallback */
+    .fallback-box {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      gap: 12px;
+      background: var(--bg);
+    }
+
+    .fallback-box h1 {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .fallback-box p {
+      max-width: 420px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .fallback-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    @media (max-width: 720px) {
+      .hud-top {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 6px;
+      }
+
+      .hud-brand,
+      .hud-controls {
+        padding: 5px 8px;
+        gap: 5px;
+      }
+
+      .brand-meta {
+        display: none;
+      }
+
+      .hud-btn {
+        min-height: 36px;
+        min-width: 36px;
+        padding: 0 9px;
+        font-size: 11.5px;
+      }
+
+      .hud-btn.is-icon {
+        width: 36px;
+      }
+
+      .hud-bottom {
+        left: 8px;
+        bottom: 8px;
+        max-width: calc(100% - 16px);
+      }
+
+      .hud-legend {
+        display: none;
+      }
+
+      .hud-hint {
+        font-size: 10.5px;
+      }
+
+      .layer-tag {
+        display: none !important;
+      }
+
+      .passport {
+        top: auto;
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        width: auto;
+        max-height: 44%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot {
+        animation: none;
+      }
+
+      .node-pill,
+      .hud-btn,
+      .passport {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="atlas-shell">
+    <div id="stage" class="stage"></div>
+    <div id="labels" class="labels-layer"></div>
+
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span class="brand-title">
+          <span id="live-dot" class="live-dot" aria-hidden="true"></span>
+          <span>RexOne 3D Atlas</span>
+        </span>
+        <span class="brand-meta">11 nodes · 12 flows</span>
+      </div>
+
+      <div class="hud-controls" role="toolbar" aria-label="3D architecture controls">
+        <button id="btn-live" type="button" class="hud-btn" aria-pressed="true" title="Toggle live signal flow">
+          Live
+        </button>
+        <button id="btn-orbit" type="button" class="hud-btn" aria-pressed="true" title="Toggle gentle auto-orbit">
+          Orbit
+        </button>
+        <button id="btn-zoom-in" type="button" class="hud-btn is-icon" aria-label="Zoom in" title="Zoom in">
+          +
+        </button>
+        <button id="btn-zoom-out" type="button" class="hud-btn is-icon" aria-label="Zoom out" title="Zoom out">
+          -
+        </button>
+        <button id="btn-reset" type="button" class="hud-btn" title="Reset camera and selection">
+          Reset
+        </button>
+        <button id="btn-theme" type="button" class="hud-btn" aria-pressed="false" title="Toggle Light or Dark theme">
+          Day
+        </button>
+      </div>
+    </header>
+
+    <div class="hud-bottom">
+      <div class="hud-legend" aria-label="Architecture role legend">
+        <span class="legend-item"><i class="legend-swatch" style="background:#ff5263"></i>Client / Worker</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#fbbf24"></i>Edge Security</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#ff2238"></i>Rails 8 Core</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#34d399"></i>PostgreSQL 18</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#38bdf8"></i>Garage S3</span>
+        <span class="legend-item"><i class="legend-swatch" style="background:#d4b0bc"></i>External Gateway</span>
+      </div>
+      <p id="hint-text" class="hud-hint">Drag to orbit · Click any cluster or label to inspect · Double-click to reset</p>
+    </div>
+
+    <aside id="passport" class="passport" aria-live="polite" hidden>
+      <div class="passport-head">
+        <div>
+          <div id="passport-role" class="passport-role"></div>
+          <h2 id="passport-title" class="passport-title"></h2>
+          <p id="passport-sub" class="passport-sub"></p>
+        </div>
+        <button id="passport-close" type="button" class="passport-close" aria-label="Close component passport">
+          &times;
+        </button>
+      </div>
+      <div class="passport-body">
+        <div class="passport-tag-row">
+          <span id="passport-tag" class="passport-chip"></span>
+          <span id="passport-layer" class="passport-chip"></span>
+        </div>
+        <p id="passport-desc" class="passport-desc"></p>
+        <div id="passport-in-wrap" hidden>
+          <div id="passport-in-title" class="flow-group-title"></div>
+          <div id="passport-in-list" class="flow-list"></div>
+        </div>
+        <div id="passport-out-wrap" hidden>
+          <div id="passport-out-title" class="flow-group-title"></div>
+          <div id="passport-out-list" class="flow-list"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/vendor/three.min.js"></script>
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const isLanding = params.get("landing") === "1";
+      let currentTheme = params.get("theme") === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = currentTheme;
+
+      const stageEl = document.getElementById("stage");
+      const labelsEl = document.getElementById("labels");
+      const hintEl = document.getElementById("hint-text");
+      if (isLanding) {
+        hintEl.textContent = "Drag to orbit · Use + / - to zoom · Click any node to trace connections";
+      }
+
+      const LAYERS = [
+        { index: 0, label: "05 EXTERNAL GATEWAYS", y: -4.5 },
+        { index: 1, label: "04 WORKERS & S3", y: -2.25 },
+        { index: 2, label: "03 ISOLATED CORE", y: 0.0 },
+        { index: 3, label: "02 EDGE & TLS", y: 2.25 },
+        { index: 4, label: "01 CLIENT SURFACE", y: 4.5 },
+      ];
+
+      const COMPONENTS = [
+        {
+          id: "web_client",
+          type: "frontend",
+          typeLabel: "Frontend Surface",
+          label: "RexOne Web",
+          sublabel: "React 19 / Vite 8 / Tailwind v4",
+          tag: "SPA + AudioWorklet",
+          layer: 4,
+          pos: [-3.7, 4.5, 1.7],
+          radius: 1.05,
+          count: 190,
+          explanation: "React 19 single-page app styled with Tailwind CSS v4 and DaisyUI 5. Features URL-driven dialog state machines, Vidstack subtitle streaming with 60s buffers, AudioWorklet 16kHz PCM live speech capture, and full admin consoles.",
+        },
+        {
+          id: "mobile_client",
+          type: "frontend",
+          typeLabel: "Mobile Surface",
+          label: "RexOne Mobile",
+          sublabel: "Flutter 3 / GetX / Drift SQLite",
+          tag: "Offline-First iOS + Android",
+          layer: 4,
+          pos: [3.7, 4.5, -1.6],
+          radius: 1.05,
+          count: 190,
+          explanation: "Native 60fps Flutter 3 app for iOS and Android using Clean Architecture. Mirrors profiles, products, chats, and encrypted offline media in local Drift SQLite, with Face ID/biometrics, native media players, and background push.",
+        },
+        {
+          id: "edge_proxy",
+          type: "security",
+          typeLabel: "Zero-Trust Edge",
+          label: "Edge & TLS Proxy",
+          sublabel: "Cloudflare + Traefik :443",
+          tag: "TLS + Origin Guard",
+          layer: 3,
+          pos: [0.0, 2.25, 0.7],
+          radius: 1.05,
+          count: 190,
+          explanation: "Cloudflare edge DDoS defense paired with Traefik TLS termination. Enforces strict origin IP isolation, DNS rebinding protection, and zero-downtime rolling container handoffs.",
+        },
+        {
+          id: "rails_api",
+          type: "backend",
+          typeLabel: "Core Engine",
+          label: "RexOne Core API",
+          sublabel: "Rails 8 Puma + Action Cable",
+          tag: "JWT + 3-Tier RBAC",
+          emphasis: true,
+          isolated: true,
+          layer: 2,
+          pos: [-2.5, 0.0, 0.5],
+          radius: 1.45,
+          count: 340,
+          explanation: "Modular Ruby on Rails 8 API engine serving REST JSON:API endpoints and Action Cable WebSockets (NotificationChannel, SpeechLiveChannel). Enforces Devise JWT with device-scoped sessions, Rack::Attack rate ladders, and 3-tier RBAC IAM.",
+        },
+        {
+          id: "postgres_db",
+          type: "database",
+          typeLabel: "Primary Store & Queue",
+          label: "PostgreSQL 18",
+          sublabel: "UUID v4 + Solid Queue + Cache",
+          tag: "Single Source of Truth",
+          isolated: true,
+          layer: 2,
+          pos: [3.0, 0.0, -0.9],
+          radius: 1.2,
+          count: 230,
+          explanation: "Relational database using UUID v4 primary keys, Discard soft deletes, and actor auditing across all business tables. Also powers Solid Queue job tables, Solid Cache, Rails Pulse APM, and Rails Error Dashboard.",
+        },
+        {
+          id: "waka_worker",
+          type: "messagebus",
+          typeLabel: "Fiber Worker",
+          label: "Waka Fiber Worker",
+          sublabel: "Solid Queue / 50 Fibers",
+          tag: "Async I/O Reactor",
+          isolated: true,
+          layer: 1,
+          pos: [-4.2, -2.25, -1.2],
+          radius: 1.05,
+          count: 190,
+          explanation: "Dedicated Solid Queue worker container running cooperative Ruby fibers for high-concurrency I/O jobs: multi-chunk AI completions, idempotent payment webhook reconciliation, and tri-channel notification delivery.",
+        },
+        {
+          id: "media_worker",
+          type: "worker",
+          typeLabel: "Media Pipeline",
+          label: "Media Worker",
+          sublabel: "FFmpeg + libvips Container",
+          tag: "CPU-Capped Pipeline",
+          isolated: true,
+          layer: 1,
+          pos: [0.3, -2.25, 2.3],
+          radius: 1.0,
+          count: 180,
+          explanation: "Isolated Solid Queue media container capped with CPU and memory limits so heavy 1080p H.264/AAC transcoding, thumbnail generation, and libvips image compression never starve API traffic or database connections.",
+        },
+        {
+          id: "garage_s3",
+          type: "cloud",
+          typeLabel: "Object Storage",
+          label: "Garage S3 Storage",
+          sublabel: "Self-Hosted Object Store :3100",
+          tag: "storage_key Contract",
+          isolated: true,
+          layer: 1,
+          pos: [4.2, -2.25, 1.3],
+          radius: 1.1,
+          count: 200,
+          explanation: "Self-hosted S3-compatible object storage with environment folder partitioning (dev, uat, prod) and presigned streaming URLs. Uses provider-agnostic storage_key identifiers with zero egress lock-in.",
+        },
+        {
+          id: "payment_gateways",
+          type: "external",
+          typeLabel: "External Gateway",
+          label: "Commerce Gateways",
+          sublabel: "Stripe / Play / StoreKit 2",
+          tag: "Omnichannel Billing",
+          layer: 0,
+          pos: [-4.3, -4.5, 1.5],
+          radius: 0.95,
+          count: 170,
+          explanation: "Unified product catalog mapped to Stripe Checkout on Web, Google Play Billing on Android, and Apple StoreKit 2 JWS on iOS. Webhooks persist before processing to guarantee idempotent access grants.",
+        },
+        {
+          id: "ai_providers",
+          type: "external",
+          typeLabel: "External Gateway",
+          label: "AI & Speech Providers",
+          sublabel: "Gemini / DeepSeek / TTS / STT",
+          tag: "Swappable Models",
+          layer: 0,
+          pos: [0.0, -4.5, -2.1],
+          radius: 0.95,
+          count: 170,
+          explanation: "Provider-neutral AI control plane supporting DeepSeek, Google Gemini, and OpenAI-compatible endpoints for multi-chunk streaming chat, TTS synthesis, STT transcription, and real-time voice.",
+        },
+        {
+          id: "delivery_providers",
+          type: "external",
+          typeLabel: "External Gateway",
+          label: "Alert Gateways",
+          sublabel: "OneSignal Push + Brevo Mail",
+          tag: "Push & Email",
+          layer: 0,
+          pos: [4.3, -4.5, -1.1],
+          radius: 0.95,
+          count: 170,
+          explanation: "External notification channels delivering mobile and web push alerts via OneSignal and cyber-glass transactional receipts and confirmation emails via Brevo.",
+        },
+      ];
+
+      const CONNECTIONS = [
+        { from: "web_client", to: "edge_proxy", label: "HTTPS / WSS", variant: "emphasis" },
+        { from: "mobile_client", to: "edge_proxy", label: "HTTPS / WSS", variant: "emphasis" },
+        { from: "edge_proxy", to: "rails_api", label: "verified proxy", variant: "security" },
+        { from: "rails_api", to: "postgres_db", label: "SQL / Solid Queue", variant: "emphasis" },
+        { from: "rails_api", to: "garage_s3", label: "presign / upload", variant: "default" },
+        { from: "rails_api", to: "payment_gateways", label: "checkout / verify", variant: "security" },
+        { from: "postgres_db", to: "waka_worker", label: "claim async jobs", variant: "dashed" },
+        { from: "postgres_db", to: "media_worker", label: "claim media jobs", variant: "dashed" },
+        { from: "media_worker", to: "garage_s3", label: "transcode S3", variant: "default" },
+        { from: "waka_worker", to: "ai_providers", label: "chat / TTS / STT", variant: "emphasis" },
+        { from: "waka_worker", to: "delivery_providers", label: "push / email", variant: "dashed" },
+        { from: "waka_worker", to: "payment_gateways", label: "reconcile webhooks", variant: "security" },
+      ];
+
+      const ROLE_COLORS = {
+        dark: {
+          frontend: "#ff5263",
+          security: "#fbbf24",
+          backend: "#ff2238",
+          database: "#34d399",
+          messagebus: "#ff4d2e",
+          worker: "#ff6b7a",
+          cloud: "#38bdf8",
+          external: "#d4b0bc",
+          ambient: "#5c2b3b",
+          box: 0xffffff,
+          isoBox: 0xff2238,
+          arcBase: 0xff8a96,
+          arcSelected: 0xffe4e8,
+          clear: 0x160b11,
+        },
+        light: {
+          frontend: "#e11d48",
+          security: "#b45309",
+          backend: "#be123c",
+          database: "#047857",
+          messagebus: "#c2410c",
+          worker: "#dc2626",
+          cloud: "#0369a1",
+          external: "#475569",
+          ambient: "#94a3b8",
+          box: 0x111111,
+          isoBox: 0xe11d48,
+          arcBase: 0x9f1239,
+          arcSelected: 0xe11d48,
+          clear: 0xfafaf8,
+        },
+      };
+
+      const compIndexById = new Map(COMPONENTS.map((c, idx) => [c.id, idx]));
+
+      function checkWebGL() {
+        try {
+          const canvas = document.createElement("canvas");
+          return !!(window.THREE && (canvas.getContext("webgl") || canvas.getContext("experimental-webgl")));
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      if (!checkWebGL()) {
+        stageEl.innerHTML =
+          '<div class="fallback-box">' +
+          "<h1>3D Atlas Unavailable</h1>" +
+          "<p>WebGL hardware acceleration is unavailable in this browser session. You can explore every RexOne component and route in the interactive 2D Architecture Map.</p>" +
+          '<a class="fallback-link" href="/architecture.html?theme=' +
+          currentTheme +
+          '">Open 2D Architecture Map</a>' +
+          "</div>";
+        return;
+      }
+
+      const THREE = window.THREE;
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Deterministic PRNG for repeatable galaxy clusters
+      function mulberry32(seed) {
+        let s = seed | 0;
+        return function () {
+          s = (s + 0x6d2b79f5) | 0;
+          let t = Math.imul(s ^ (s >>> 15), 1 | s);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const rng = mulberry32(20261213);
+
+      // Build particle attributes once
+      const posArr = [];
+      const colArr = [];
+      const sizeArr = [];
+      const alphaArr = [];
+      const delayArr = [];
+      const nodeIdxArr = [];
+      const markArr = [];
+
+      const paletteColor = (type) => new THREE.Color(ROLE_COLORS[currentTheme][type]);
+
+      COMPONENTS.forEach((comp, idx) => {
+        const [cx, cy, cz] = comp.pos;
+        const c = paletteColor(comp.type);
+        const layerDelay = (comp.layer / 4) * 0.35;
+
+        // Dense bright core kernel
+        const coreCount = comp.emphasis ? 34 : 20;
+        for (let k = 0; k < coreCount; k += 1) {
+          const u = rng() * Math.PI * 2;
+          const v = Math.acos(2 * rng() - 1);
+          const rr = Math.pow(rng(), 0.7) * (comp.radius * 0.28);
+          posArr.push(
+            cx + rr * Math.sin(v) * Math.cos(u),
+            cy + rr * Math.cos(v) * 0.85,
+            cz + rr * Math.sin(v) * Math.sin(u)
+          );
+          colArr.push(c.r, c.g, c.b);
+          sizeArr.push(comp.emphasis ? 4.4 : 3.6);
+          alphaArr.push(0.95);
+          delayArr.push(layerDelay);
+          nodeIdxArr.push(idx);
+          markArr.push(1.0);
+        }
+
+        // Outer halo + equatorial ring
+        for (let k = 0; k < comp.count; k += 1) {
+          const isRing = k % 4 === 0;
+          const angle = rng() * Math.PI * 2;
+          let dx, dy, dz;
+          if (isRing) {
+            const rr = comp.radius * (0.62 + rng() * 0.32);
+            dx = Math.cos(angle) * rr;
+            dz = Math.sin(angle) * rr;
+            dy = (rng() - 0.5) * 0.22;
+          } else {
+            const v = Math.acos(2 * rng() - 1);
+            const rr = comp.radius * (0.28 + Math.pow(rng(), 0.65) * 0.85);
+            dx = rr * Math.sin(v) * Math.cos(angle);
+            dy = rr * Math.cos(v) * 0.68;
+            dz = rr * Math.sin(v) * Math.sin(angle);
+          }
+          posArr.push(cx + dx, cy + dy, cz + dz);
+          colArr.push(c.r, c.g, c.b);
+          sizeArr.push(isRing ? 2.4 + rng() * 1.4 : 1.7 + rng() * 1.8);
+          alphaArr.push(isRing ? 0.66 : 0.44 + rng() * 0.3);
+          delayArr.push(layerDelay + rng() * 0.16);
+          nodeIdxArr.push(idx);
+          markArr.push(1.0);
+        }
+      });
+
+      // Ambient architectural starfield inside specimen volume
+      const ambColor = paletteColor("ambient");
+      for (let k = 0; k < 220; k += 1) {
+        posArr.push(
+          (rng() - 0.5) * 12.8,
+          (rng() - 0.5) * 11.4,
+          (rng() - 0.5) * 8.8
+        );
+        colArr.push(ambColor.r, ambColor.g, ambColor.b);
+        sizeArr.push(1.3 + rng() * 1.2);
+        alphaArr.push(0.24 + rng() * 0.16);
+        delayArr.push(rng() * 0.35);
+        nodeIdxArr.push(-1);
+        markArr.push(1.0);
+      }
+
+      // Ground disc ring under specimen
+      for (let k = 0; k < 260; k += 1) {
+        const a = (k / 260) * Math.PI * 2 + (rng() - 0.5) * 0.04;
+        const rr = 5.4 + (rng() - 0.5) * 1.6;
+        posArr.push(Math.cos(a) * rr, -6.15 + (rng() - 0.5) * 0.08, Math.sin(a) * rr);
+        colArr.push(ambColor.r, ambColor.g, ambColor.b);
+        sizeArr.push(1.6);
+        alphaArr.push(0.28);
+        delayArr.push(0.05);
+        nodeIdxArr.push(-1);
+        markArr.push(1.0);
+      }
+
+      const particleGeom = new THREE.BufferGeometry();
+      particleGeom.setAttribute("position", new THREE.Float32BufferAttribute(posArr, 3));
+      const colorAttr = new THREE.Float32BufferAttribute(colArr, 3);
+      particleGeom.setAttribute("color", colorAttr);
+      particleGeom.setAttribute("aSize", new THREE.Float32BufferAttribute(sizeArr, 1));
+      particleGeom.setAttribute("aAlpha", new THREE.Float32BufferAttribute(alphaArr, 1));
+      particleGeom.setAttribute("aDelay", new THREE.Float32BufferAttribute(delayArr, 1));
+      const markAttr = new THREE.Float32BufferAttribute(markArr, 1);
+      particleGeom.setAttribute("aMark", markAttr);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(ROLE_COLORS[currentTheme].clear, 1);
+      renderer.domElement.setAttribute("role", "img");
+      renderer.domElement.setAttribute(
+        "aria-label",
+        "Interactive 3D RexOne system architecture atlas with 11 components and 12 directed signal flows"
+      );
+      stageEl.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
+
+      const particleUniforms = {
+        uGrow: { value: prefersReducedMotion ? 1.0 : 0.0 },
+        uScale: { value: 18.0 },
+        uDim: { value: 0.0 },
+        uThemeMul: { value: currentTheme === "dark" ? 1.0 : 1.32 },
+      };
+
+      const particleMat = new THREE.ShaderMaterial({
+        uniforms: particleUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: currentTheme === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending,
+        vertexColors: true,
+        vertexShader: [
+          "attribute float aSize;",
+          "attribute float aAlpha;",
+          "attribute float aDelay;",
+          "attribute float aMark;",
+          "uniform float uGrow;",
+          "uniform float uScale;",
+          "uniform float uDim;",
+          "varying vec3 vColor;",
+          "varying float vAlpha;",
+          "void main() {",
+          "  float g = clamp((uGrow - aDelay) / 0.35, 0.0, 1.0);",
+          "  vec4 mv = modelViewMatrix * vec4(position, 1.0);",
+          "  gl_Position = projectionMatrix * mv;",
+          "  gl_PointSize = aSize * uScale * g / max(-mv.z, 1.0);",
+          "  vColor = color;",
+          "  vAlpha = aAlpha * g * mix(1.0, mix(0.11, 1.25, aMark), uDim);",
+          "}",
+        ].join("\n"),
+        fragmentShader: [
+          "uniform float uThemeMul;",
+          "varying vec3 vColor;",
+          "varying float vAlpha;",
+          "void main() {",
+          "  float d = length(gl_PointCoord - 0.5);",
+          "  float radial = smoothstep(0.5, 0.06, d);",
+          "  float core = smoothstep(0.28, 0.0, d);",
+          "  vec3 col = vColor * (0.86 + 0.55 * core);",
+          "  gl_FragColor = vec4(col, clamp(radial * vAlpha * uThemeMul, 0.0, 1.0));",
+          "}",
+        ].join("\n"),
+      });
+
+      const particles = new THREE.Points(particleGeom, particleMat);
+      scene.add(particles);
+
+      // Build QuadraticBezierCurve3 per connection
+      const edgeCurves = CONNECTIONS.map((conn) => {
+        const fromComp = COMPONENTS[compIndexById.get(conn.from)];
+        const toComp = COMPONENTS[compIndexById.get(conn.to)];
+        const a = new THREE.Vector3(fromComp.pos[0], fromComp.pos[1], fromComp.pos[2]);
+        const b = new THREE.Vector3(toComp.pos[0], toComp.pos[1], toComp.pos[2]);
+        const mid = a.clone().add(b).multiplyScalar(0.5);
+        const radial = new THREE.Vector3(mid.x, 0, mid.z);
+        if (radial.lengthSq() > 0.01) {
+          radial.normalize().multiplyScalar(0.85);
+          mid.add(radial);
+        } else {
+          mid.z += 1.1;
+        }
+        return {
+          ...conn,
+          fromIdx: compIndexById.get(conn.from),
+          toIdx: compIndexById.get(conn.to),
+          curve: new THREE.QuadraticBezierCurve3(a, mid, b),
+        };
+      });
+
+      function buildArcPositions(curves) {
+        const ptsOut = [];
+        curves.forEach((edge) => {
+          const sampled = edge.curve.getPoints(26);
+          for (let i = 0; i < sampled.length - 1; i += 1) {
+            ptsOut.push(
+              sampled[i].x,
+              sampled[i].y,
+              sampled[i].z,
+              sampled[i + 1].x,
+              sampled[i + 1].y,
+              sampled[i + 1].z
+            );
+          }
+        });
+        return new THREE.Float32BufferAttribute(ptsOut, 3);
+      }
+
+      const baseArcGeom = new THREE.BufferGeometry();
+      baseArcGeom.setAttribute("position", buildArcPositions(edgeCurves));
+      const baseArcMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].arcBase,
+        transparent: true,
+        opacity: currentTheme === "dark" ? 0.24 : 0.34,
+        depthWrite: false,
+      });
+      scene.add(new THREE.LineSegments(baseArcGeom, baseArcMat));
+
+      const selectedArcGeom = new THREE.BufferGeometry();
+      const selectedArcMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].arcSelected,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
+      });
+      const selectedArcLines = new THREE.LineSegments(selectedArcGeom, selectedArcMat);
+      scene.add(selectedArcLines);
+
+      // Animated Signal Comets along edges (3 packets per edge = 36 vertices total)
+      const COMETS_PER_EDGE = 3;
+      const totalComets = edgeCurves.length * COMETS_PER_EDGE;
+      const cometPosArr = new Float32Array(totalComets * 3);
+      const cometColArr = new Float32Array(totalComets * 3);
+      const cometAlphaArr = new Float32Array(totalComets).fill(1.0);
+      const cometPhases = [];
+      const cometBaseColor = new THREE.Color("#ff5263");
+
+      for (let ei = 0; ei < edgeCurves.length; ei += 1) {
+        for (let ci = 0; ci < COMETS_PER_EDGE; ci += 1) {
+          const idx = ei * COMETS_PER_EDGE + ci;
+          cometPhases.push({
+            edgeIdx: ei,
+            offset: ci / COMETS_PER_EDGE + (ei % 3) * 0.11,
+            speed: edgeCurves[ei].variant === "emphasis" ? 0.26 : 0.19,
+          });
+          cometColArr[idx * 3] = cometBaseColor.r;
+          cometColArr[idx * 3 + 1] = cometBaseColor.g;
+          cometColArr[idx * 3 + 2] = cometBaseColor.b;
+        }
+      }
+
+      const cometGeom = new THREE.BufferGeometry();
+      const cometPosAttr = new THREE.BufferAttribute(cometPosArr, 3);
+      cometPosAttr.setUsage(THREE.DynamicDrawUsage);
+      cometGeom.setAttribute("position", cometPosAttr);
+      const cometColAttr = new THREE.BufferAttribute(cometColArr, 3);
+      cometGeom.setAttribute("color", cometColAttr);
+      const cometAlphaAttr = new THREE.BufferAttribute(cometAlphaArr, 1);
+      cometGeom.setAttribute("aCometAlpha", cometAlphaAttr);
+
+      const cometUniforms = {
+        uScale: particleUniforms.uScale,
+      };
+      const cometMat = new THREE.ShaderMaterial({
+        uniforms: cometUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: currentTheme === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending,
+        vertexColors: true,
+        vertexShader: [
+          "attribute float aCometAlpha;",
+          "uniform float uScale;",
+          "varying vec3 vColor;",
+          "varying float vAlpha;",
+          "void main() {",
+          "  vec4 mv = modelViewMatrix * vec4(position, 1.0);",
+          "  gl_Position = projectionMatrix * mv;",
+          "  gl_PointSize = 3.5 * uScale / max(-mv.z, 1.0);",
+          "  vColor = color;",
+          "  vAlpha = aCometAlpha;",
+          "}",
+        ].join("\n"),
+        fragmentShader: [
+          "varying vec3 vColor;",
+          "varying float vAlpha;",
+          "void main() {",
+          "  float d = length(gl_PointCoord - 0.5);",
+          "  float a = smoothstep(0.5, 0.04, d);",
+          "  gl_FragColor = vec4(vColor * 1.25, a * vAlpha);",
+          "}",
+        ].join("\n"),
+      });
+      const cometPoints = new THREE.Points(cometGeom, cometMat);
+      scene.add(cometPoints);
+
+      // Specimen Case Wireframe & Isolated Network Boundary
+      const CASE_W = 13.6;
+      const CASE_H = 11.4;
+      const CASE_D = 10.0;
+      const caseGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(CASE_W, CASE_H, CASE_D));
+      const caseMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].box,
+        transparent: true,
+        opacity: currentTheme === "dark" ? 0.22 : 0.18,
+      });
+      const caseBox = new THREE.LineSegments(caseGeom, caseMat);
+      caseBox.position.set(0, -0.05, 0);
+      scene.add(caseBox);
+
+      // Subtle Isolated Docker Network (prod-rexone-net) sub-enclosure around Layers 1 & 2
+      const isoGeom = new THREE.EdgesGeometry(new THREE.BoxGeometry(11.4, 5.2, 7.6));
+      const isoMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].isoBox,
+        transparent: true,
+        opacity: currentTheme === "dark" ? 0.34 : 0.26,
+      });
+      const isoBox = new THREE.LineSegments(isoGeom, isoMat);
+      isoBox.position.set(0.1, -1.3, 0.4);
+      scene.add(isoBox);
+
+      // Central Axis Spine
+      const axisGeom = new THREE.BufferGeometry();
+      axisGeom.setAttribute("position", new THREE.Float32BufferAttribute([0, -6.35, 0, 0, 6.25, 0], 3));
+      const axisMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].box,
+        transparent: true,
+        opacity: 0.1,
+      });
+      scene.add(new THREE.LineSegments(axisGeom, axisMat));
+
+      // Dynamic left-edge horizontal ticks for 5 layers
+      const tickGeom = new THREE.BufferGeometry();
+      const tickMat = new THREE.LineBasicMaterial({
+        color: ROLE_COLORS[currentTheme].box,
+        transparent: true,
+        opacity: 0.45,
+      });
+      scene.add(new THREE.LineSegments(tickGeom, tickMat));
+      const boxCorners = [
+        [-CASE_W / 2, -CASE_D / 2],
+        [CASE_W / 2, -CASE_D / 2],
+        [CASE_W / 2, CASE_D / 2],
+        [-CASE_W / 2, CASE_D / 2],
+      ];
+      let activeTickCorner = -1;
+
+      // Projected Labels (11 Components + 5 Layer Ticks)
+      const pillEls = COMPONENTS.map((comp, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "node-pill" + (comp.emphasis ? " is-core" : "");
+        const dot = document.createElement("span");
+        dot.className = "pill-dot";
+        dot.style.background = ROLE_COLORS[currentTheme][comp.type];
+        const text = document.createElement("span");
+        text.textContent = comp.label;
+        btn.append(dot, text);
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectNode(idx);
+        });
+        labelsEl.appendChild(btn);
+        return btn;
+      });
+
+      const layerTagEls = LAYERS.map((layer) => {
+        const span = document.createElement("span");
+        span.className = "layer-tag";
+        span.textContent = layer.label;
+        labelsEl.appendChild(span);
+        return { el: span, y: layer.y };
+      });
+
+      // Camera spherical state with smooth exponential damping
+      function computeHomeDist(aspect) {
+        if (!aspect || aspect >= 1.15) return 23.8;
+        return Math.min(33.5, Math.max(23.8, 23.8 * (1.15 / Math.max(aspect, 0.58))));
+      }
+      const HOME_CAM = { theta: 0.58, phi: 1.32, dist: 23.8 };
+      const camCurrent = { ...HOME_CAM };
+      const camTarget = { ...HOME_CAM };
+      let hasCustomZoom = false;
+      let stageW = 1;
+      let stageH = 1;
+      let selectedIdx = -1;
+      let isLive = !prefersReducedMotion;
+      let isAutoOrbit = !prefersReducedMotion;
+      let isDragging = false;
+      let isVisible = true;
+      let needsRender = true;
+      let rafId = 0;
+      let lastTs = 0;
+      let simTime = 0;
+      const cometTmp = new THREE.Vector3();
+
+      const projVec = new THREE.Vector3();
+      const toScreen = (vec) => {
+        projVec.copy(vec).project(camera);
+        return [
+          (projVec.x + 1) * 0.5 * stageW,
+          (1 - projVec.y) * 0.5 * stageH,
+          projVec.z,
+        ];
+      };
+
+      function updateCamera(dt) {
+        if (isAutoOrbit && !isDragging && selectedIdx === -1) {
+          camTarget.theta += dt * 0.14;
+        }
+        camTarget.phi = Math.min(1.88, Math.max(0.45, camTarget.phi));
+        camTarget.dist = Math.min(34, Math.max(11.5, camTarget.dist));
+
+        const damp = 1 - Math.exp(-9 * dt);
+        const dTheta = camTarget.theta - camCurrent.theta;
+        const dPhi = camTarget.phi - camCurrent.phi;
+        const dDist = camTarget.dist - camCurrent.dist;
+
+        const moving = Math.abs(dTheta) > 0.0005 || Math.abs(dPhi) > 0.0005 || Math.abs(dDist) > 0.002;
+        camCurrent.theta += dTheta * damp;
+        camCurrent.phi += dPhi * damp;
+        camCurrent.dist += dDist * damp;
+
+        camera.position.set(
+          camCurrent.dist * Math.sin(camCurrent.phi) * Math.cos(camCurrent.theta),
+          camCurrent.dist * Math.cos(camCurrent.phi) - 0.15,
+          camCurrent.dist * Math.sin(camCurrent.phi) * Math.sin(camCurrent.theta)
+        );
+        camera.lookAt(0, -0.15, 0);
+        return moving;
+      }
+
+      const tempVec = new THREE.Vector3();
+      const labelPriority = COMPONENTS.map((_, i) => i);
+
+      function updateProjectedUI() {
+        const taken = [];
+        const connectedSet = new Set();
+        if (selectedIdx !== -1) {
+          connectedSet.add(selectedIdx);
+          edgeCurves.forEach((edge) => {
+            if (edge.fromIdx === selectedIdx) connectedSet.add(edge.toIdx);
+            if (edge.toIdx === selectedIdx) connectedSet.add(edge.fromIdx);
+          });
+        }
+
+        const seq = labelPriority.slice().sort((a, b) => {
+          const sa = a === selectedIdx ? 2 : connectedSet.has(a) ? 1 : 0;
+          const sb = b === selectedIdx ? 2 : connectedSet.has(b) ? 1 : 0;
+          if (sa !== sb) return sb - sa;
+          const ea = COMPONENTS[a].emphasis ? 1 : 0;
+          const eb = COMPONENTS[b].emphasis ? 1 : 0;
+          return eb - ea;
+        });
+
+        const padTop = stageW < 720 ? 96 : 62;
+        const padBottom = stageW < 720 && selectedIdx !== -1 ? stageH * 0.48 + 10 : 36;
+        const rightReserve = stageW >= 720 && selectedIdx !== -1 ? 350 : 12;
+
+        seq.forEach((idx) => {
+          const comp = COMPONENTS[idx];
+          tempVec.set(comp.pos[0], comp.pos[1] + comp.radius * 0.88, comp.pos[2]);
+          const [sx, sy, sz] = toScreen(tempVec);
+          const el = pillEls[idx];
+          const w = el.offsetWidth || 104;
+          const h = 26;
+          const box = [sx - w * 0.5, sy - h, sx + w * 0.5, sy];
+          const hitsOther = taken.some(
+            (b) => !(box[2] + 4 < b[0] || box[0] - 4 > b[2] || box[3] + 4 < b[1] || box[1] - 4 > b[3])
+          );
+
+          const isSelected = idx === selectedIdx;
+          const isNeighbor = selectedIdx !== -1 && connectedSet.has(idx) && !isSelected;
+          const inViewport =
+            sz < 1 &&
+            box[0] >= 8 &&
+            box[2] <= stageW - rightReserve &&
+            box[1] >= padTop &&
+            box[3] <= stageH - padBottom;
+
+          const visible = inViewport && (isSelected || !hitsOther);
+          el.hidden = !visible;
+          if (visible) {
+            taken.push(box);
+            el.style.transform =
+              "translate3d(" + Math.round(sx - w * 0.5) + "px," + Math.round(sy - h) + "px,0)";
+          }
+          el.classList.toggle("is-active", isSelected);
+          el.classList.toggle("is-neighbor", isNeighbor);
+          el.classList.toggle("is-dimmed", selectedIdx !== -1 && !connectedSet.has(idx));
+        });
+
+        // Left-most specimen vertical edge for architectural layer ticks
+        let leftCornerIdx = 0;
+        let minScreenX = Infinity;
+        boxCorners.forEach(([cx, cz], cornerIdx) => {
+          tempVec.set(cx, 0, cz);
+          const [sx] = toScreen(tempVec);
+          if (sx < minScreenX) {
+            minScreenX = sx;
+            leftCornerIdx = cornerIdx;
+          }
+        });
+
+        const [lcx, lcz] = boxCorners[leftCornerIdx];
+        if (leftCornerIdx !== activeTickCorner) {
+          activeTickCorner = leftCornerIdx;
+          const tickVerts = [];
+          const inward = new THREE.Vector3(-lcx, 0, -lcz).normalize().multiplyScalar(0.45);
+          LAYERS.forEach((layer) => {
+            tickVerts.push(lcx, layer.y, lcz, lcx + inward.x, layer.y, lcz + inward.z);
+          });
+          tickGeom.setAttribute("position", new THREE.Float32BufferAttribute(tickVerts, 3));
+        }
+
+        layerTagEls.forEach((item) => {
+          tempVec.set(lcx, item.y, lcz);
+          const [sx, sy, sz] = toScreen(tempVec);
+          const w = item.el.offsetWidth || 120;
+          const visible = stageW >= 640 && sz < 1 && sx > w + 16 && sy > 58 && sy < stageH - 52;
+          item.el.hidden = !visible;
+          if (visible) {
+            item.el.style.transform =
+              "translate3d(" + Math.round(sx - w - 10) + "px," + Math.round(sy - 7) + "px,0)";
+          }
+        });
+      }
+
+      // Passport DOM references
+      const passportEl = document.getElementById("passport");
+      const passportRoleEl = document.getElementById("passport-role");
+      const passportTitleEl = document.getElementById("passport-title");
+      const passportSubEl = document.getElementById("passport-sub");
+      const passportTagEl = document.getElementById("passport-tag");
+      const passportLayerEl = document.getElementById("passport-layer");
+      const passportDescEl = document.getElementById("passport-desc");
+      const passportInWrap = document.getElementById("passport-in-wrap");
+      const passportInTitle = document.getElementById("passport-in-title");
+      const passportInList = document.getElementById("passport-in-list");
+      const passportOutWrap = document.getElementById("passport-out-wrap");
+      const passportOutTitle = document.getElementById("passport-out-title");
+      const passportOutList = document.getElementById("passport-out-list");
+
+      function renderPassport(idx) {
+        if (idx === -1) {
+          passportEl.hidden = true;
+          return;
+        }
+        const comp = COMPONENTS[idx];
+        const layerObj = LAYERS.find((l) => l.index === comp.layer);
+        passportRoleEl.textContent = comp.typeLabel;
+        passportTitleEl.textContent = comp.label;
+        passportSubEl.textContent = comp.sublabel;
+        passportTagEl.textContent = comp.tag;
+        passportLayerEl.textContent = layerObj ? layerObj.label : "";
+        passportDescEl.textContent = comp.explanation;
+
+        const incoming = edgeCurves.filter((e) => e.toIdx === idx);
+        const outgoing = edgeCurves.filter((e) => e.fromIdx === idx);
+
+        passportInList.innerHTML = "";
+        if (incoming.length > 0) {
+          passportInWrap.hidden = false;
+          passportInTitle.textContent = "Incoming Flows (" + incoming.length + ")";
+          incoming.forEach((edge) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "flow-link";
+            const src = COMPONENTS[edge.fromIdx];
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = src.label;
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "flow-edge-label";
+            labelSpan.textContent = edge.label;
+            btn.append(nameSpan, labelSpan);
+            btn.addEventListener("click", () => selectNode(edge.fromIdx));
+            passportInList.appendChild(btn);
+          });
+        } else {
+          passportInWrap.hidden = true;
+        }
+
+        passportOutList.innerHTML = "";
+        if (outgoing.length > 0) {
+          passportOutWrap.hidden = false;
+          passportOutTitle.textContent = "Outgoing Flows (" + outgoing.length + ")";
+          outgoing.forEach((edge) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "flow-link";
+            const dst = COMPONENTS[edge.toIdx];
+            const nameSpan = document.createElement("span");
+            nameSpan.textContent = dst.label;
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "flow-edge-label";
+            labelSpan.textContent = edge.label;
+            btn.append(nameSpan, labelSpan);
+            btn.addEventListener("click", () => selectNode(edge.toIdx));
+            passportOutList.appendChild(btn);
+          });
+        } else {
+          passportOutWrap.hidden = true;
+        }
+
+        passportEl.hidden = false;
+      }
+
+      function selectNode(idx) {
+        selectedIdx = selectedIdx === idx ? -1 : idx;
+
+        const activeEdges = [];
+        const connected = new Set();
+        if (selectedIdx !== -1) {
+          connected.add(selectedIdx);
+          edgeCurves.forEach((edge) => {
+            if (edge.fromIdx === selectedIdx || edge.toIdx === selectedIdx) {
+              activeEdges.push(edge);
+              connected.add(edge.fromIdx);
+              connected.add(edge.toIdx);
+            }
+          });
+        }
+
+        // Update GPU aMark attribute
+        for (let i = 0; i < nodeIdxArr.length; i += 1) {
+          const n = nodeIdxArr[i];
+          if (selectedIdx === -1) {
+            markArr[i] = 1.0;
+          } else if (n === -1) {
+            markArr[i] = 0.25;
+          } else {
+            markArr[i] = connected.has(n) ? 1.0 : 0.0;
+          }
+        }
+        markAttr.copyArray(markArr);
+        markAttr.needsUpdate = true;
+        particleUniforms.uDim.value = selectedIdx === -1 ? 0.0 : 1.0;
+
+        // Highlight connected curved arcs
+        selectedArcGeom.setAttribute("position", buildArcPositions(activeEdges));
+        baseArcMat.opacity = selectedIdx === -1 ? (currentTheme === "dark" ? 0.24 : 0.34) : 0.08;
+
+        // Dim non-connected live flow comets
+        for (let ei = 0; ei < edgeCurves.length; ei += 1) {
+          const edge = edgeCurves[ei];
+          const isMatch = selectedIdx === -1 || edge.fromIdx === selectedIdx || edge.toIdx === selectedIdx;
+          for (let ci = 0; ci < COMETS_PER_EDGE; ci += 1) {
+            cometAlphaArr[ei * COMETS_PER_EDGE + ci] = isMatch ? 1.0 : 0.1;
+          }
+        }
+        cometAlphaAttr.copyArray(cometAlphaArr);
+        cometAlphaAttr.needsUpdate = true;
+
+        renderPassport(selectedIdx);
+        needsRender = true;
+        ensureLoop();
+      }
+
+      document.getElementById("passport-close").addEventListener("click", () => {
+        if (selectedIdx !== -1) selectNode(-1);
+      });
+
+      // Theme switching (live updates CSS variables, WebGL clear color, blending & palette)
+      const btnTheme = document.getElementById("btn-theme");
+      function applyTheme(nextTheme) {
+        currentTheme = nextTheme;
+        document.documentElement.dataset.theme = nextTheme;
+        btnTheme.textContent = nextTheme === "dark" ? "Day" : "Night";
+        btnTheme.setAttribute("aria-pressed", nextTheme === "light" ? "true" : "false");
+
+        renderer.setClearColor(ROLE_COLORS[nextTheme].clear, 1);
+        particleMat.blending = nextTheme === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending;
+        particleUniforms.uThemeMul.value = nextTheme === "dark" ? 1.0 : 1.32;
+        particleMat.needsUpdate = true;
+
+        cometMat.blending = nextTheme === "dark" ? THREE.AdditiveBlending : THREE.NormalBlending;
+        cometMat.needsUpdate = true;
+
+        const nextColors = new Float32Array(colArr.length);
+        const typeColorMap = new Map();
+        Object.keys(ROLE_COLORS[nextTheme]).forEach((key) => {
+          const v = ROLE_COLORS[nextTheme][key];
+          if (typeof v === "string") typeColorMap.set(key, new THREE.Color(v));
+        });
+
+        for (let i = 0; i < nodeIdxArr.length; i += 1) {
+          const n = nodeIdxArr[i];
+          const c = n === -1 ? typeColorMap.get("ambient") : typeColorMap.get(COMPONENTS[n].type);
+          nextColors[i * 3] = c.r;
+          nextColors[i * 3 + 1] = c.g;
+          nextColors[i * 3 + 2] = c.b;
+        }
+        colorAttr.copyArray(nextColors);
+        colorAttr.needsUpdate = true;
+
+        pillEls.forEach((el, idx) => {
+          const dot = el.querySelector(".pill-dot");
+          if (dot) dot.style.background = ROLE_COLORS[nextTheme][COMPONENTS[idx].type];
+        });
+
+        baseArcMat.color.setHex(ROLE_COLORS[nextTheme].arcBase);
+        baseArcMat.opacity = selectedIdx === -1 ? (nextTheme === "dark" ? 0.24 : 0.34) : 0.08;
+        selectedArcMat.color.setHex(ROLE_COLORS[nextTheme].arcSelected);
+        caseMat.color.setHex(ROLE_COLORS[nextTheme].box);
+        caseMat.opacity = nextTheme === "dark" ? 0.22 : 0.18;
+        isoMat.color.setHex(ROLE_COLORS[nextTheme].isoBox);
+        axisMat.color.setHex(ROLE_COLORS[nextTheme].box);
+        tickMat.color.setHex(ROLE_COLORS[nextTheme].box);
+
+        needsRender = true;
+        ensureLoop();
+      }
+      applyTheme(currentTheme);
+
+      btnTheme.addEventListener("click", () => {
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+
+      // Live / Still / Orbit / Zoom / Reset buttons
+      const btnLive = document.getElementById("btn-live");
+      const liveDotEl = document.getElementById("live-dot");
+      const btnOrbit = document.getElementById("btn-orbit");
+
+      function syncControlStates() {
+        btnLive.setAttribute("aria-pressed", isLive ? "true" : "false");
+        btnLive.textContent = isLive ? "Live" : "Still";
+        liveDotEl.classList.toggle("is-still", !isLive);
+        cometPoints.visible = isLive;
+
+        btnOrbit.setAttribute("aria-pressed", isAutoOrbit ? "true" : "false");
+      }
+      syncControlStates();
+
+      btnLive.addEventListener("click", () => {
+        isLive = !isLive;
+        syncControlStates();
+        needsRender = true;
+        ensureLoop();
+      });
+
+      btnOrbit.addEventListener("click", () => {
+        isAutoOrbit = !isAutoOrbit;
+        syncControlStates();
+        needsRender = true;
+        ensureLoop();
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => {
+        hasCustomZoom = true;
+        camTarget.dist = Math.max(11.5, camTarget.dist - 3.0);
+        needsRender = true;
+        ensureLoop();
+      });
+
+      document.getElementById("btn-zoom-out").addEventListener("click", () => {
+        hasCustomZoom = true;
+        camTarget.dist = Math.min(34, camTarget.dist + 3.0);
+        needsRender = true;
+        ensureLoop();
+      });
+
+      function resetView() {
+        hasCustomZoom = false;
+        HOME_CAM.dist = computeHomeDist(stageW / Math.max(stageH, 1));
+        camTarget.theta = HOME_CAM.theta;
+        camTarget.phi = HOME_CAM.phi;
+        camTarget.dist = HOME_CAM.dist;
+        if (selectedIdx !== -1) {
+          selectNode(-1);
+        } else {
+          needsRender = true;
+          ensureLoop();
+        }
+      }
+      document.getElementById("btn-reset").addEventListener("click", resetView);
+
+      // Pointer & Touch Orbit + Node Canvas Picking
+      const pointers = new Map();
+      let prevX = 0;
+      let prevY = 0;
+      let movedPx = 0;
+      let prevPinchDist = 0;
+
+      const canvas = renderer.domElement;
+      canvas.addEventListener("pointerdown", (e) => {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          isDragging = true;
+          movedPx = 0;
+          prevX = e.clientX;
+          prevY = e.clientY;
+          canvas.classList.add("is-dragging");
+        } else if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          prevPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_err) {
+          // Pointer capture unsupported
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 2) {
+          const pts = Array.from(pointers.values());
+          const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (prevPinchDist > 0) {
+            hasCustomZoom = true;
+            camTarget.dist += (prevPinchDist - d) * 0.045;
+          }
+          prevPinchDist = d;
+          needsRender = true;
+          ensureLoop();
+          return;
+        }
+
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        movedPx += Math.hypot(dx, dy);
+
+        camTarget.theta -= dx * 0.0085;
+        camTarget.phi -= dy * 0.0075;
+        needsRender = true;
+        ensureLoop();
+      });
+
+      const endPointer = (e) => {
+        const wasSingleClick = pointers.size === 1 && movedPx < 6 && e.type === "pointerup";
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) prevPinchDist = 0;
+        if (pointers.size === 0) {
+          isDragging = false;
+          canvas.classList.remove("is-dragging");
+        }
+
+        if (wasSingleClick) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.clientX - rect.left;
+          const cy = e.clientY - rect.top;
+          let bestIdx = -1;
+          let bestDist = 36;
+          COMPONENTS.forEach((comp, idx) => {
+            tempVec.set(comp.pos[0], comp.pos[1], comp.pos[2]);
+            const [sx, sy, sz] = toScreen(tempVec);
+            if (sz >= 1) return;
+            const d = Math.hypot(sx - cx, sy - cy);
+            if (d < bestDist) {
+              bestDist = d;
+              bestIdx = idx;
+            }
+          });
+          if (bestIdx !== -1) {
+            selectNode(bestIdx);
+          } else if (selectedIdx !== -1) {
+            selectNode(-1);
+          }
+        }
+      };
+
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+      canvas.addEventListener("dblclick", resetView);
+
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          if (isLanding && !e.ctrlKey && !e.metaKey) {
+            return;
+          }
+          e.preventDefault();
+          hasCustomZoom = true;
+          camTarget.dist += e.deltaY * 0.015;
+          needsRender = true;
+          ensureLoop();
+        },
+        { passive: false }
+      );
+
+      // Resize handling
+      function resizeStage() {
+        const rect = stageEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        stageW = rect.width;
+        stageH = rect.height;
+        const aspect = stageW / stageH;
+        HOME_CAM.dist = computeHomeDist(aspect);
+        if (!hasCustomZoom) {
+          camTarget.dist = HOME_CAM.dist;
+          camCurrent.dist = HOME_CAM.dist;
+        }
+        renderer.setSize(stageW, stageH, false);
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        particleUniforms.uScale.value = (stageH * renderer.getPixelRatio()) / 30.0;
+        needsRender = true;
+        ensureLoop();
+      }
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(resizeStage).observe(stageEl);
+      } else {
+        window.addEventListener("resize", resizeStage);
+      }
+
+      // Visibility & Intersection power guard (also re-syncs cleanly after parent unhide)
+      if (window.IntersectionObserver) {
+        new IntersectionObserver(
+          (entries) => {
+            const visibleNow = entries.some((entry) => entry.isIntersecting);
+            const wasVisible = isVisible;
+            isVisible = visibleNow && !document.hidden;
+            if (isVisible) {
+              if (!wasVisible) {
+                resizeStage();
+                updateCamera(0.016);
+                renderer.render(scene, camera);
+                updateProjectedUI();
+              }
+              ensureLoop();
+            }
+          },
+          { threshold: 0.02 }
+        ).observe(stageEl);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        isVisible = !document.hidden;
+        if (isVisible) ensureLoop();
+      });
+
+      function updateComets(elapsed) {
+        for (let i = 0; i < cometPhases.length; i += 1) {
+          const item = cometPhases[i];
+          const t = (item.offset + elapsed * item.speed) % 1.0;
+          edgeCurves[item.edgeIdx].curve.getPoint(t, cometTmp);
+          cometPosArr[i * 3] = cometTmp.x;
+          cometPosArr[i * 3 + 1] = cometTmp.y;
+          cometPosArr[i * 3 + 2] = cometTmp.z;
+        }
+        cometPosAttr.copyArray(cometPosArr);
+        cometPosAttr.needsUpdate = true;
+      }
+
+      function frame(ts) {
+        rafId = 0;
+        if (!isVisible) {
+          lastTs = 0;
+          return;
+        }
+
+        const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+        lastTs = ts;
+        simTime += dt;
+
+        let growing = false;
+        if (particleUniforms.uGrow.value < 1.0) {
+          particleUniforms.uGrow.value = Math.min(1.0, particleUniforms.uGrow.value + dt * 1.15);
+          growing = true;
+        }
+
+        const camMoving = updateCamera(dt);
+        if (isLive) {
+          updateComets(simTime);
+        }
+
+        renderer.render(scene, camera);
+        updateProjectedUI();
+
+        const shouldContinue = growing || camMoving || isLive || (isAutoOrbit && selectedIdx === -1) || isDragging || needsRender;
+        needsRender = false;
+        if (shouldContinue) {
+          rafId = window.requestAnimationFrame(frame);
+        } else {
+          lastTs = 0;
+        }
+      }
+
+      function ensureLoop() {
+        if (!rafId && isVisible) {
+          rafId = window.requestAnimationFrame(frame);
+        }
+      }
+
+      updateComets(0.25);
+      resizeStage();
+      updateCamera(0.016);
+      renderer.render(scene, camera);
+      updateProjectedUI();
+      ensureLoop();
+    })();
+  </script>
+</body>
+</html>
