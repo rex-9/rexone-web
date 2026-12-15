@@ -34,6 +34,7 @@ import {
 } from "../modules/auth";
 import {
   PaymentCancelPage,
+  PaymentMobileReturnPage,
   PaymentPage,
   PaymentSuccessPage,
 } from "../modules/payment/pages";
@@ -152,6 +153,10 @@ const router = createBrowserRouter(
         <Route
           path="/alternatives/shipfast"
           element={<Navigate to={AppRoutes.client.public.VS} replace />}
+        />
+        <Route
+          path={AppRoutes.client.public.PAYMENT_MOBILE_RETURN}
+          element={<PaymentMobileReturnPage />}
         />
 
         {/* Public Routes */}

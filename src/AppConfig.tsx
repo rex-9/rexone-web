@@ -26,6 +26,9 @@ class AppConfig {
   static readonly IS_DEV = Boolean(import.meta.env.DEV);
   static readonly NODE_ENV = import.meta.env.NODE_ENV;
   static readonly APP_NAME = requireEnv("VITE_REACT_APP_NAME");
+  static readonly APP_DEEP_LINK_SCHEME =
+    optionalEnv("VITE_APP_DEEP_LINK_SCHEME") ||
+    AppConfig.APP_NAME.toLowerCase().replace(/[^a-z0-9]/g, "");
 
   // Public OAuth Credentials
   static readonly GOOGLE_CLIENT_ID = optionalEnv(

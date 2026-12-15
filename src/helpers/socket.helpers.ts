@@ -1,5 +1,11 @@
 import { ToastTypes, type TToastTypes } from "../design";
 import {
+  getActiveAiRoomContext,
+  type IAiRoomContext,
+} from "./aiRoomContext.helper";
+import {
+  ASYNC_OPERATION_STATUSES,
+  ASYNC_OPERATION_TYPES,
   NOTIFICATION_SOCKET_TYPES,
   type TAsyncOperationStatus,
   type TAsyncOperationType,
@@ -20,6 +26,8 @@ export type ISocketMessage = {
   created_at?: string;
   channel?: string;
 };
+
+export type ISocketToastContext = IAiRoomContext;
 
 export const SOCKET_MESSAGE_TYPES = {
   NOTIFICATION: "notification",
@@ -47,7 +55,6 @@ export const NOTIFICATION_TOAST_SUCCESS_TYPES = [
   NOTIFICATION_SOCKET_TYPES.WELCOME,
   NOTIFICATION_SOCKET_TYPES.AI_RESPONSE_READY,
   NOTIFICATION_SOCKET_TYPES.TTS_READY,
-  NOTIFICATION_SOCKET_TYPES.ASSET_COMPRESSED,
   NOTIFICATION_SOCKET_TYPES.ASSET_THUMBNAIL_GENERATED,
 ] as const;
 
@@ -99,7 +106,67 @@ export function isSpeechLiveMessage(data: ISocketMessage): boolean {
   return false;
 }
 
-export function getSocketToast(data: ISocketMessage): {
+export function isAiChatSocketEvent(eventType: string): boolean {
+  return (
+    eventType === NOTIFICATION_SOCKET_TYPES.AI_RESPONSE_READY ||
+    eventType === NOTIFICATION_SOCKET_TYPES.AI_RESPONSE_FAILED
+  );
+}
+
+export function isIntermediateAiChatEvent(data: ISocketMessage): boolean {
+  return (
+    getSpeechEventType(data) === NOTIFICATION_SOCKET_TYPES.AI_RESPONSE_READY &&
+    (data.operation_status === ASYNC_OPERATION_STATUSES.QUEUED ||
+      data.operation_status === ASYNC_OPERATION_STATUSES.PROCESSING)
+  );
+}
+
+export function isViewedInActiveAiRoom(
+  data: ISocketMessage,
+  context: ISocketToastContext = getActiveAiRoomContext(),
+): boolean {
+  if (!context.isViewingAiChat) {
+    return false;
+  }
+
+  if (!isAiChatSocketEvent(getSpeechEventType(data))) {
+    return false;
+  }
+
+  const roomId = typeof data.data?.room_id === "string" ? data.data.room_id : "";
+  const activeRoomId = context.activeRoomId ?? "";
+  return roomId === "" || activeRoomId === "" || roomId === activeRoomId;
+}
+
+export function shouldSuppressSocketToast(
+  data: ISocketMessage,
+  context?: ISocketToastContext,
+): boolean {
+  if (data.data?.silent === true) {
+    return true;
+  }
+
+  if (isIntermediateAiChatEvent(data)) {
+    return true;
+  }
+
+  const eventType = getSpeechEventType(data);
+  if (
+    eventType === NOTIFICATION_SOCKET_TYPES.ASSET_COMPRESSING ||
+    eventType === NOTIFICATION_SOCKET_TYPES.ASSET_COMPRESSED ||
+    (data.operation_type === ASYNC_OPERATION_TYPES.ASSET_COMPRESSION &&
+      data.operation_status !== ASYNC_OPERATION_STATUSES.FAILED)
+  ) {
+    return true;
+  }
+
+  return isViewedInActiveAiRoom(data, context);
+}
+
+export function getSocketToast(
+  data: ISocketMessage,
+  context?: ISocketToastContext,
+): {
   kind: TToastTypes;
   message: string;
 } | null {
@@ -113,6 +180,10 @@ export function getSocketToast(data: ISocketMessage): {
   }
 
   if (data.type !== SOCKET_MESSAGE_TYPES.NOTIFICATION || !message) {
+    return null;
+  }
+
+  if (shouldSuppressSocketToast(data, context)) {
     return null;
   }
 

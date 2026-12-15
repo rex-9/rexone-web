@@ -48,6 +48,15 @@ class SettingsService {
       {},
     );
   }
+
+  async syncSettings(): Promise<
+    IApiResponse<IApiEnvelope<IJsonApiResource<IAdminSetting>[]>>
+  > {
+    return api.post<IJsonApiResource<IAdminSetting>[]>(
+      AppRoutes.server.protected.admin.SETTING_SYNC,
+      {},
+    );
+  }
 }
 
 export default new SettingsService();

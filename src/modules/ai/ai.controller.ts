@@ -10,6 +10,8 @@ import SocketService, { ISocketMessage } from "../../services/socket.service";
 import { IApiPagination } from "../../models";
 import { AppLocales, t } from "../../locales";
 import { AI_MESSAGE_STATUS, AI_SOCKET_EVENTS } from "./constants";
+import { setActiveAiRoomContext } from "../../helpers/aiRoomContext.helper";
+import { ASYNC_OPERATION_STATUSES } from "../notification";
 import { SpeechController } from "../speech";
 
 const AI_SOCKET_EVENT_TYPES: readonly string[] = [
@@ -26,13 +28,31 @@ const AI_PROCESSING_MESSAGE_STATUSES: readonly string[] = [
 
 class AiController {
   private currentRoomId: string | null = null;
+  private active = false;
+
+  private syncRoomContext() {
+    setActiveAiRoomContext({
+      isViewingAiChat: this.active,
+      activeRoomId: this.currentRoomId,
+    });
+  }
 
   setRoomId(id: string) {
     this.currentRoomId = id;
+    this.syncRoomContext();
   }
 
   getCurrentRoomId(): string | null {
     return this.currentRoomId;
+  }
+
+  setActive(active: boolean) {
+    this.active = active;
+    this.syncRoomContext();
+  }
+
+  isActive(): boolean {
+    return this.active;
   }
 
   subscribeToAiMessages(callback: (eventType: string) => void): () => void {
@@ -45,6 +65,14 @@ class AiController {
       if (
         event.type !== "notification" ||
         !AI_SOCKET_EVENT_TYPES.includes(eventType)
+      ) {
+        return;
+      }
+
+      if (
+        eventType === AI_SOCKET_EVENTS.RESPONSE_READY &&
+        (event.operation_status === ASYNC_OPERATION_STATUSES.QUEUED ||
+          event.operation_status === ASYNC_OPERATION_STATUSES.PROCESSING)
       ) {
         return;
       }
@@ -105,6 +133,7 @@ class AiController {
     if (status?.success && data) {
       const parsedRoom = parseRecord<IRoom>(data);
       this.currentRoomId = parsedRoom.id;
+      this.syncRoomContext();
       return {
         success: true,
         room: parsedRoom,
@@ -141,6 +170,7 @@ class AiController {
         AI_PROCESSING_MESSAGE_STATUSES.includes(m.metadata?.status ?? ""),
       );
       this.currentRoomId = rId || null;
+      this.syncRoomContext();
       return {
         success: true,
         messages,
@@ -190,6 +220,7 @@ class AiController {
 
       if (resolvedRoomId) {
         this.currentRoomId = resolvedRoomId;
+        this.syncRoomContext();
       }
 
       return {
@@ -264,6 +295,7 @@ class AiController {
     if (status?.success) {
       if (this.currentRoomId === roomId) {
         this.currentRoomId = null;
+        this.syncRoomContext();
       }
       return { success: true };
     }

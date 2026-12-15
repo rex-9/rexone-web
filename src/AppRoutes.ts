@@ -30,6 +30,7 @@ class AppRoutes {
       PRIVACY_POLICY: "/privacy",
       TERMS_AND_CONDITIONS: "/terms",
       VS: "/vs",
+      PAYMENT_MOBILE_RETURN: "/payment/mobile-return",
       ROOT: "/",
     },
 
@@ -358,6 +359,7 @@ class AppRoutes {
         SETTINGS: AppRoutes.adminApi("/settings"), // GET
         SETTING_DETAIL: AppRoutes.adminApi("/settings/:id"), // GET, PUT
         SETTING_RESET: AppRoutes.adminApi("/settings/:id/reset"), // POST
+        SETTING_SYNC: AppRoutes.adminApi("/settings/sync"), // POST
       },
     },
   };

@@ -101,6 +101,13 @@ export const AiPage: React.FC = () => {
   }, [loadHistory]);
 
   useEffect(() => {
+    AiController.setActive(true);
+    return () => {
+      AiController.setActive(false);
+    };
+  }, []);
+
+  useEffect(() => {
     const unsubscribe = AiController.subscribeToAiMessages((eventType) => {
       void loadHistory();
       if (
@@ -284,7 +291,6 @@ export const AiPage: React.FC = () => {
         ...result.messages,
       ]);
       setIsProcessing(true);
-      info(result.notice || t(AppLocales.Ai.Processing));
     } else {
       setInput(content);
       error(result.error || t(AppLocales.Ai.SendMessageFailed));

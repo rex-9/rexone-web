@@ -9,6 +9,7 @@ vi.mock("./settings.service", () => ({
     getSetting: vi.fn(),
     updateSetting: vi.fn(),
     resetSetting: vi.fn(),
+    syncSettings: vi.fn(),
   },
 }));
 
@@ -180,6 +181,72 @@ describe("SettingsController", () => {
       expect(result.success).toBe(true);
       expect(result.setting?.value).toBe("23");
       expect(result.setting?.customized).toBe(false);
+    });
+  });
+
+  describe("syncSettings", () => {
+    it("syncs registry defaults and returns updated settings with count", async () => {
+      vi.mocked(SettingsService.syncSettings).mockResolvedValue({
+        data: {
+          status: { code: 200, success: true, message: "Synced" },
+          data: [
+            {
+              id: "set_1",
+              type: "setting",
+              attributes: {
+                id: "set_1",
+                key: "ai.default_provider",
+                category: "ai",
+                label: "Default AI Provider",
+                description: "Primary LLM provider used across chat routes.",
+                value_type: "string",
+                value: "gemini",
+                default_value: "gemini",
+                allowed_values: ["deepseek", "gemini"],
+                is_public: false,
+                typed_value: "gemini",
+                customized: false,
+                created_at: "2026-12-07T00:00:00Z",
+                updated_at: "2026-12-07T00:10:00Z",
+              },
+            },
+          ],
+          meta: {
+            synced_count: 1,
+            categories: ["general", "ai"],
+            integrations: [],
+          },
+        },
+      } as never);
+
+      const result = await SettingsController.syncSettings();
+
+      expect(SettingsService.syncSettings).toHaveBeenCalled();
+      expect(result.success).toBe(true);
+      expect(result.syncedCount).toBe(1);
+      expect(result.settings).toHaveLength(1);
+      expect(result.settings[0].value).toBe("gemini");
+    });
+
+    it("returns error when sync fails", async () => {
+      vi.mocked(SettingsService.syncSettings).mockResolvedValue({
+        data: {
+          status: {
+            code: 403,
+            success: false,
+            message: "Forbidden",
+            error: "Permission denied",
+          },
+          data: null,
+        },
+      } as never);
+
+      const result = await SettingsController.syncSettings();
+
+      expect(result.success).toBe(false);
+      expect(result.syncedCount).toBe(0);
+      expect(result.settings).toEqual([]);
+      expect(result.error).toBe("Permission denied");
     });
   });
 });

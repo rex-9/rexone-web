@@ -91,6 +91,8 @@ export const RuntimeSettingsPanel: React.FC = () => {
   const [saveTarget, setSaveTarget] = useState<IAdminSetting | null>(null);
   const [resetTarget, setResetTarget] = useState<IAdminSetting | null>(null);
   const [isResetting, setIsResetting] = useState(false);
+  const [showSyncConfirm, setShowSyncConfirm] = useState(false);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
@@ -119,6 +121,28 @@ export const RuntimeSettingsPanel: React.FC = () => {
   useEffect(() => {
     void loadSettings();
   }, [loadSettings]);
+
+  const hasUnsavedChanges = useMemo(
+    () =>
+      settings.some(
+        (item) => (drafts[item.id] ?? "") !== (item.value ?? ""),
+      ),
+    [settings, drafts],
+  );
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [hasUnsavedChanges]);
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -308,9 +332,41 @@ export const RuntimeSettingsPanel: React.FC = () => {
     setIsResetting(false);
   };
 
+  const handleConfirmSync = async () => {
+    if (!canUpdate || isSyncing) return;
+
+    setIsSyncing(true);
+    const result = await Admin.SettingsController.syncSettings();
+
+    if (result.success) {
+      setSettings(result.settings);
+      setIntegrations(result.integrations);
+      const nextDrafts: Record<string, string> = {};
+      result.settings.forEach((item) => {
+        nextDrafts[item.id] = item.value ?? "";
+      });
+      setDrafts(nextDrafts);
+      setLoadError("");
+      showSuccessToast(
+        t(AppLocales.Admin.Settings.Runtime.SyncLatestToast, {
+          count: result.syncedCount,
+        }),
+      );
+      setShowSyncConfirm(false);
+    } else {
+      showErrorToast(
+        result.error ||
+          t(AppLocales.Admin.Settings.Runtime.SyncLatestErrorToast),
+      );
+    }
+
+    setIsSyncing(false);
+  };
+
   const renderControl = (setting: IAdminSetting) => {
     const draftValue = drafts[setting.id] ?? "";
-    const disabled = !canUpdate || savingId === setting.id || isResetting;
+    const disabled =
+      !canUpdate || savingId === setting.id || isResetting || isSyncing;
 
     if (setting.value_type === SETTING_VALUE_TYPES.BOOLEAN) {
       const checked = draftValue === "true";
@@ -426,27 +482,33 @@ export const RuntimeSettingsPanel: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {searchQuery && (
               <Button
                 type={ButtonTypes.BUTTON}
                 variant={ButtonVariants.FLAT}
                 size={ComponentSizes.SM}
+                disabled={isSyncing}
                 onClick={() => setSearchQuery("")}
               >
                 {t(AppLocales.Admin.Settings.Runtime.Clear)}
               </Button>
             )}
-            <Button
-              type={ButtonTypes.BUTTON}
-              variant={ButtonVariants.FLAT}
-              size={ComponentSizes.SM}
-              className="gap-2 rounded-xl border border-glass-border bg-base-200/40 text-base-content hover:border-glass-border-hover hover:bg-base-200/80"
-              onClick={() => void loadSettings()}
-              isLoading={isLoading}
-            >
-              {t(AppLocales.Admin.Settings.Runtime.Refresh)}
-            </Button>
+            {canUpdate && (
+              <Button
+                type={ButtonTypes.BUTTON}
+                variant={ButtonVariants.GLASS}
+                size={ComponentSizes.SM}
+                className="gap-2 rounded-xl"
+                disabled={
+                  isLoading || isSyncing || isResetting || savingId !== null
+                }
+                isLoading={isSyncing}
+                onClick={() => setShowSyncConfirm(true)}
+              >
+                {t(AppLocales.Admin.Settings.Runtime.SyncLatest)}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -499,7 +561,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
             icon={iconsLib.warning}
             title={t(AppLocales.Admin.Settings.Runtime.LoadErrorTitle)}
             message={loadError}
-            actionLabel={t(AppLocales.Admin.Settings.Runtime.Refresh)}
+            actionLabel={t(AppLocales.Admin.Settings.Runtime.Retry)}
             onAction={() => void loadSettings()}
           />
         </div>
@@ -650,7 +712,9 @@ export const RuntimeSettingsPanel: React.FC = () => {
                                   type={ButtonTypes.BUTTON}
                                   variant={ButtonVariants.FLAT}
                                   size={ComponentSizes.SM}
-                                  disabled={isRowSaving || isResetting}
+                                  disabled={
+                                    isRowSaving || isResetting || isSyncing
+                                  }
                                   onClick={() =>
                                     setDraftValue(setting.id, savedValue)
                                   }
@@ -664,7 +728,11 @@ export const RuntimeSettingsPanel: React.FC = () => {
                                   type={ButtonTypes.BUTTON}
                                   variant={ButtonVariants.GLASS}
                                   size={ComponentSizes.SM}
-                                  disabled={savingId !== null || isResetting}
+                                  disabled={
+                                    savingId !== null ||
+                                    isResetting ||
+                                    isSyncing
+                                  }
                                   onClick={() => setResetTarget(setting)}
                                 >
                                   {t(AppLocales.Admin.Settings.Runtime.Reset)}
@@ -678,7 +746,8 @@ export const RuntimeSettingsPanel: React.FC = () => {
                                 disabled={
                                   !isDirty ||
                                   savingId !== null ||
-                                  isResetting
+                                  isResetting ||
+                                  isSyncing
                                 }
                                 isLoading={isRowSaving}
                                 onClick={() => setSaveTarget(setting)}
@@ -737,7 +806,10 @@ export const RuntimeSettingsPanel: React.FC = () => {
             ? t(AppLocales.Admin.Settings.Runtime.ResetMessage, {
                 label: resetTarget.label,
                 key: resetTarget.key,
-                value:
+                from:
+                  resetTarget.value ||
+                  t(AppLocales.Admin.Settings.Runtime.EmptyValue),
+                to:
                   resetTarget.default_value ||
                   t(AppLocales.Admin.Settings.Runtime.EmptyValue),
               })
@@ -747,6 +819,20 @@ export const RuntimeSettingsPanel: React.FC = () => {
         cancelLabel={t(AppLocales.Admin.Settings.Runtime.Discard)}
         isDestructive={false}
         isLoading={isResetting}
+      />
+
+      <ConfirmDialog
+        isOpen={showSyncConfirm}
+        onClose={() => {
+          if (!isSyncing) setShowSyncConfirm(false);
+        }}
+        onConfirm={() => void handleConfirmSync()}
+        title={t(AppLocales.Admin.Settings.Runtime.SyncLatestTitle)}
+        message={t(AppLocales.Admin.Settings.Runtime.SyncLatestMessage)}
+        confirmLabel={t(AppLocales.Admin.Settings.Runtime.SyncLatestConfirm)}
+        cancelLabel={t(AppLocales.Admin.Settings.Runtime.Discard)}
+        isDestructive={false}
+        isLoading={isSyncing}
       />
     </div>
   );

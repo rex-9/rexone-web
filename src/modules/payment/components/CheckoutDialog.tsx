@@ -233,9 +233,13 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
     toastError(result.error || t(AppLocales.Payment.Errors.CreateCheckout));
   };
 
-  const isFreeGrant =
+  const isZeroDueToday =
     product.free ||
-    (validationResult?.valid && validationResult.final_amount === 0);
+    Boolean(validationResult?.valid && validationResult.final_amount === 0);
+  const isDirectFreeGrant =
+    product.free ||
+    (!product.recurring &&
+      Boolean(validationResult?.valid && validationResult.final_amount === 0));
 
   const originalPriceDisplay = product.price;
   const finalPriceDisplay =
@@ -387,10 +391,10 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
             <div className="text-right">
               <span
                 className={`text-2xl font-extrabold ${
-                  isFreeGrant ? "text-success" : "text-primary"
+                  isZeroDueToday ? "text-success" : "text-primary"
                 }`}
               >
-                {isFreeGrant
+                {isZeroDueToday
                   ? `${t(AppLocales.Payment.CheckoutDialog.Free)} (${formatMoney(0, validationResult?.currency || product.currency)})`
                   : finalPriceDisplay}
               </span>
@@ -418,7 +422,7 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
           >
             {isSubmitting
               ? t(AppLocales.Payment.CheckoutDialog.Processing)
-              : isFreeGrant
+              : isDirectFreeGrant
               ? t(AppLocales.Payment.CheckoutDialog.ClaimFree)
               : t(AppLocales.Payment.CheckoutDialog.Proceed)}
           </Button>
