@@ -9,7 +9,7 @@ import {
   IAssetUploadOptions,
   IJsonApiResource,
 } from "../../models";
-import { api } from "../../services";
+import { api, directUploadAsset } from "../../services";
 import type { ICurrentUserUpdateValues } from "./types";
 
 class UserService {
@@ -53,6 +53,16 @@ class UserService {
     file: File,
     options?: IAssetUploadOptions,
   ): Promise<IApiResponse<IApiEnvelope<IJsonApiResource<IAsset>>>> {
+    const direct = await directUploadAsset(file, {
+      type: options?.type,
+      assetable_type: options?.assetable_type,
+      assetable_id: options?.assetable_id,
+      duration_secs: options?.duration_secs,
+    });
+    if (!direct.unsupported && direct.response) {
+      return direct.response;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
     if (options?.type) formData.append("type", options.type);

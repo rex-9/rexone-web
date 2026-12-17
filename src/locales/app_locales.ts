@@ -766,7 +766,6 @@ export const AppLocales = {
         IntervalMonthly: "admin.products.form.interval_monthly",
         IntervalYearly: "admin.products.form.interval_yearly",
         IntervalOneTime: "admin.products.form.interval_one_time",
-        ActiveForPurchase: "admin.products.form.active_for_purchase",
         ThumbnailLabel: "admin.products.form.thumbnail_label",
         ThumbnailHelper: "admin.products.form.thumbnail_helper",
         ChooseThumbnail: "admin.products.form.choose_thumbnail",

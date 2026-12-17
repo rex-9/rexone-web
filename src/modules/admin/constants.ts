@@ -27,9 +27,6 @@ export const ADMIN_ACTIONS = {
 
   EXTEND: "extend",
   REVOKE: "revoke",
-
-  REVIEW: "review",
-  INSPECT: "inspect",
 } as const;
 
 export const ADMIN_ACTION_CATEGORIES = {

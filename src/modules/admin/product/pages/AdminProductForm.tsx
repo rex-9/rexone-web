@@ -13,7 +13,6 @@ import {
   FormContainer,
   Radio,
   TextInput,
-  Toggle,
 } from "../../components";
 import { Button, Image, NumberInput } from "../../../../design";
 import { ButtonVariants, ComponentSizes } from "../../../../design/constants";
@@ -419,14 +418,6 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
               Free products are always one-time and cannot be recurring.
             </p>
           )}
-        </div>
-
-        <div className="flex items-end min-h-10">
-          <Toggle
-            checked={values.active}
-            onCheckedChange={(checked) => updateValue("active", checked)}
-            label={t(AppLocales.Admin.Products.Form.ActiveForPurchase)}
-          />
         </div>
       </div>
 

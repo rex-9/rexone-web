@@ -32,18 +32,6 @@ const ADMIN_TABLE_ACTION_CONFIG: Record<string, IAdminTableActionConfig> = {
     category: ADMIN_ACTION_CATEGORIES.NEUTRAL,
     icon: iconsLib.pencilSquare,
   },
-  [ADMIN_ACTIONS.REVIEW]: {
-    action: ADMIN_ACTIONS.UPDATE,
-    labelKey: AppLocales.Admin.Common.Actions.Review,
-    category: ADMIN_ACTION_CATEGORIES.NEUTRAL,
-    icon: iconsLib.eye,
-  },
-  [ADMIN_ACTIONS.INSPECT]: {
-    action: ADMIN_ACTIONS.READ,
-    labelKey: AppLocales.Admin.Common.Actions.Inspect,
-    category: ADMIN_ACTION_CATEGORIES.NEUTRAL,
-    icon: iconsLib.eye,
-  },
   [ADMIN_ACTIONS.EXTEND]: {
     action: ADMIN_ACTIONS.UPDATE,
     labelKey: AppLocales.Admin.Common.Actions.Extend,

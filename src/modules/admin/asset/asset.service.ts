@@ -5,7 +5,7 @@ import {
   IAsset,
   IJsonApiResource,
 } from "../../../models";
-import { api } from "../../../services";
+import { api, directUploadAsset } from "../../../services";
 import type { IStorageStats } from "./types";
 
 class AssetService {
@@ -45,8 +45,25 @@ class AssetService {
       assetable_id?: string;
       parent_asset_id?: string;
       folder?: string;
+      onProgress?: (progress: number) => void;
+      signal?: AbortSignal;
     },
   ): Promise<IApiResponse<IApiEnvelope<IJsonApiResource<IAsset>>>> {
+    const direct = await directUploadAsset(file, {
+      type: options?.type,
+      title: options?.title,
+      description: options?.description,
+      assetable_type: options?.assetable_type,
+      assetable_id: options?.assetable_id,
+      parent_asset_id: options?.parent_asset_id,
+      admin: true,
+      onProgress: options?.onProgress,
+      signal: options?.signal,
+    });
+    if (!direct.unsupported && direct.response) {
+      return direct.response;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
     if (options?.type) formData.append("type", options.type);

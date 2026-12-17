@@ -212,7 +212,15 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
         key: ADMIN_PRODUCT_TABLE_KEYS.STATUS,
         header: t(AppLocales.Admin.Products.Table.Status),
         render: (product) => (
-          <StatusBadge status={product.active ? "active" : "inactive"} />
+          <StatusBadge
+            status={
+              product.discarded_at
+                ? "discarded"
+                : product.active
+                  ? "active"
+                  : "inactive"
+            }
+          />
         ),
       },
       {
@@ -259,7 +267,6 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
                     },
                     {
                       type: ADMIN_ACTIONS.DISCARD,
-                      disabled: !product.active,
                       onClick: () =>
                         setLifecycleTarget({
                           product,

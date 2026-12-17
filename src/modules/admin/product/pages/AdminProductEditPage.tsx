@@ -38,6 +38,13 @@ export const AdminProductEditPage: React.FC = () => {
       setLoading(false);
 
       if (result.success && result.product) {
+        if (result.product.discarded_at) {
+          navigate(
+            AppRoutes.withId(AppRoutes.client.protected.admin.PRODUCT_DETAIL, id),
+            { replace: true },
+          );
+          return;
+        }
         setProduct(result.product);
       } else {
         setError(result.error || t(AppLocales.Admin.Products.Errors.LoadOne));
@@ -45,7 +52,7 @@ export const AdminProductEditPage: React.FC = () => {
     };
 
     void loadProduct();
-  }, [id, setLoading]);
+  }, [id, navigate, setLoading]);
 
   const handleSubmit = async (values: IAdminProductFormValues) => {
     if (!id) return;

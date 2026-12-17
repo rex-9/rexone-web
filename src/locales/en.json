@@ -990,7 +990,6 @@
         "interval_monthly": "Monthly",
         "interval_yearly": "Yearly",
         "interval_one_time": "One-Time",
-        "active_for_purchase": "Active for Purchase",
         "thumbnail_label": "Product Thumbnail",
         "thumbnail_helper": "Assign an uploaded thumbnail asset to this product.",
         "choose_thumbnail": "Choose Thumbnail",

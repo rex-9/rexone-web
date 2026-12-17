@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { iconsLib } from "../../../../assets";
 import {
+  Button,
   DateTime,
   DateTimeFormats,
   DetailField,
@@ -13,11 +14,14 @@ import {
   StatusBadge,
   Badge,
   BadgeVariants,
+  ButtonVariants,
   ComponentSizes,
 } from "../../../../design";
-import {
-  AdminState,
-} from "../../components";
+import { AdminState, ConfirmDialog } from "../../components";
+import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
+import { useLoading } from "../../../../contexts/LoadingContext";
+import { useToast } from "../../../../contexts/ToastContext";
+import { usePermissions } from "../../../../hooks";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
 import { AppLocales, t } from "../../../../locales";
 import ProductController from "../product.controller";
@@ -32,12 +36,18 @@ const loadProduct = async (id: string) => {
 export const AdminProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { record: product, error } = useAdminDetail<IAdminProduct>(
+  const { isLoading, setLoading } = useLoading();
+  const toast = useToast();
+  const { can } = usePermissions();
+  const { record: product, error, reload } = useAdminDetail<IAdminProduct>(
     id,
     loadProduct,
   );
   const [accesses, setAccesses] = useState<IAdminAccess[]>([]);
   const [loadingAccesses, setLoadingAccesses] = useState(false);
+  const [lifecycleAction, setLifecycleAction] = useState<
+    typeof ADMIN_ACTIONS.DISCARD | typeof ADMIN_ACTIONS.UNDISCARD | null
+  >(null);
 
   useEffect(() => {
     if (!id) return;
@@ -56,7 +66,42 @@ export const AdminProductDetailPage: React.FC = () => {
     };
   }, [id]);
 
-  const listPath = AppRoutes.client.protected.admin.PRODUCTS;
+  const isDiscarded = Boolean(product?.discarded_at);
+  const listPath = isDiscarded
+    ? AppRoutes.client.protected.admin.PRODUCTS_RECYCLE_BIN
+    : AppRoutes.client.protected.admin.PRODUCTS;
+  const listLabel = isDiscarded
+    ? t(AppLocales.Admin.Products.Tabs.RecycleBin)
+    : t(AppLocales.Admin.Products.Title);
+  const statusKey = isDiscarded
+    ? "discarded"
+    : product?.active
+      ? "active"
+      : "inactive";
+  const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.PAYMENT_PRODUCTS);
+  const canDelete = can(ADMIN_ACTIONS.DELETE, ADMIN_RESOURCES.PAYMENT_PRODUCTS);
+
+  const handleLifecycleConfirm = async () => {
+    if (!product || !lifecycleAction || !canDelete) return;
+
+    setLoading(true);
+    const result =
+      lifecycleAction === ADMIN_ACTIONS.DISCARD
+        ? await ProductController.discardProduct(product.id)
+        : await ProductController.undiscardProduct(product.id);
+    setLoading(false);
+
+    if (result.success) {
+      toast.success(
+        result.message || t(AppLocales.Admin.Products.Toasts.UpdateSuccess),
+      );
+      setLifecycleAction(null);
+      reload();
+    } else {
+      toast.error(result.error || t(AppLocales.Admin.Products.Errors.Update));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <DetailHeader
@@ -65,7 +110,7 @@ export const AdminProductDetailPage: React.FC = () => {
             label: t(AppLocales.Admin.Common.Detail.Admin),
             to: AppRoutes.client.protected.admin.HOME,
           },
-          { label: t(AppLocales.Admin.Products.Title), to: listPath },
+          { label: listLabel, to: listPath },
           { label: product?.name || t(AppLocales.Admin.Common.Detail.Details) },
         ]}
         title={product?.name || t(AppLocales.Admin.Products.Detail.Title)}
@@ -73,9 +118,54 @@ export const AdminProductDetailPage: React.FC = () => {
         backTo={listPath}
         icon={iconsLib.cube}
         statusBadge={
-          product ? (
-            <StatusBadge status={product.active ? "active" : "inactive"} />
-          ) : undefined
+          product ? <StatusBadge status={statusKey} /> : undefined
+        }
+        action={
+          product && (
+            isDiscarded
+              ? canDelete && (
+                  <Button
+                    variant={ButtonVariants.SECONDARY}
+                    size={ComponentSizes.MD}
+                    onClick={() => setLifecycleAction(ADMIN_ACTIONS.UNDISCARD)}
+                  >
+                    <iconsLib.arrowPath className="w-4 h-4 mr-1.5 text-success" />
+                    {t(AppLocales.Admin.Common.Actions.Restore)}
+                  </Button>
+                )
+              : (canUpdate || canDelete) && (
+                  <div className="flex items-center gap-3">
+                    {canUpdate && (
+                      <Button
+                        variant={ButtonVariants.SECONDARY}
+                        size={ComponentSizes.MD}
+                        onClick={() =>
+                          navigate(
+                            AppRoutes.withId(
+                              AppRoutes.client.protected.admin.PRODUCT_EDIT,
+                              product.id,
+                            ),
+                          )
+                        }
+                      >
+                        <iconsLib.pencilSquare className="w-4 h-4 mr-1.5" />
+                        {t(AppLocales.Admin.Common.Actions.Edit)}
+                      </Button>
+                    )}
+                    {canDelete && (
+                      <Button
+                        variant={ButtonVariants.SECONDARY}
+                        className="text-error border-error/30 hover:bg-error/10"
+                        size={ComponentSizes.MD}
+                        onClick={() => setLifecycleAction(ADMIN_ACTIONS.DISCARD)}
+                      >
+                        <iconsLib.trash className="w-4 h-4 mr-1.5" />
+                        {t(AppLocales.Admin.Common.Actions.Discard)}
+                      </Button>
+                    )}
+                  </div>
+                )
+          )
         }
         entityId={product?.id}
       />
@@ -133,11 +223,7 @@ export const AdminProductDetailPage: React.FC = () => {
               />
               <DetailField
                 label={t(AppLocales.Admin.Products.Detail.Availability)}
-                value={
-                  <StatusBadge
-                    status={product.active ? "active" : "inactive"}
-                  />
-                }
+                value={<StatusBadge status={statusKey} />}
               />
               <DetailField
                 label={t(AppLocales.Admin.Common.Detail.Created)}
@@ -148,6 +234,17 @@ export const AdminProductDetailPage: React.FC = () => {
                   />
                 }
               />
+              {product.discarded_at && (
+                <DetailField
+                  label={t(AppLocales.Admin.Common.Table.DiscardedAt)}
+                  value={
+                    <DateTime
+                      value={product.discarded_at}
+                      format={DateTimeFormats.ADMIN}
+                    />
+                  }
+                />
+              )}
             </DetailGrid>
           </DetailSection>
 
@@ -241,6 +338,30 @@ export const AdminProductDetailPage: React.FC = () => {
           </DetailSection>
         </div>
       ) : null}
+
+      <ConfirmDialog
+        isOpen={Boolean(lifecycleAction)}
+        title={
+          lifecycleAction === ADMIN_ACTIONS.DISCARD
+            ? t(AppLocales.Admin.Common.Confirm.DiscardTitle)
+            : t(AppLocales.Admin.Common.Confirm.RestoreTitle)
+        }
+        message={
+          lifecycleAction === ADMIN_ACTIONS.DISCARD
+            ? t(AppLocales.Admin.Common.Confirm.DiscardMessage)
+            : t(AppLocales.Admin.Common.Confirm.RestoreMessage)
+        }
+        confirmLabel={
+          lifecycleAction === ADMIN_ACTIONS.DISCARD
+            ? t(AppLocales.Admin.Common.Actions.Discard)
+            : t(AppLocales.Admin.Common.Actions.Restore)
+        }
+        cancelLabel={t(AppLocales.Admin.Common.Actions.Cancel)}
+        isDestructive={lifecycleAction === ADMIN_ACTIONS.DISCARD}
+        isLoading={isLoading}
+        onClose={() => !isLoading && setLifecycleAction(null)}
+        onConfirm={handleLifecycleConfirm}
+      />
     </div>
   );
 };
