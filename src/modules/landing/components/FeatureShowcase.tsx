@@ -119,11 +119,11 @@ const PILLARS: IFeaturePillar[] = [
     id: "clients",
     icon: "devicePhoneMobile",
     title: "Native Tri-Platform",
-    badge: "1,785+ Tests",
+    badge: "2,000+ Tests",
     capabilities: [
       "Rails 8.1 API + React 19 Web + pure Flutter 3 60fps native client",
       "Dual-app store architecture: side-by-side Prod & UAT with automated CI/CD",
-      "Exact contract synchronization verified across 1,785+ automated tests",
+      "Exact contract synchronization verified across 2,000+ automated tests",
       "Full localization parity in English (en), Spanish (es), and Burmese (my)",
       "Offline-first SQLite database (Drift) with AES-GCM encrypted media",
       "Synchronized X-Platform, X-Locale, and Bearer JWT transport headers",
@@ -751,12 +751,12 @@ const MASTER_FEATURES: IMasterFeature[] = [
   {
     id: "quality-tests",
     category: "Quality & Security",
-    name: "1,785+ Automated Test Suite",
+    name: "2,000+ Automated Test Suite",
     core: true,
     web: true,
     mobile: true,
     description:
-      "1,071 RSpec specs + 372 Vitest frontend tests + 342 Flutter tests guaranteeing integrity.",
+      "1,195 RSpec specs + 449 Web tests (Vitest & Playwright) + 377 Flutter tests guaranteeing integrity.",
   },
   {
     id: "security-boot-guard",
@@ -936,7 +936,7 @@ export const FeatureShowcase: React.FC<{ id?: string }> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
                   <div className="font-display text-2xl sm:text-3xl font-bold text-primary drop-shadow-[0_0_8px_var(--color-primary)]">
-                    1,785+
+                    2,000+
                   </div>
                   <div className="text-xs text-base-content/70 mt-0.5 font-medium">
                     Passing Automated Tests

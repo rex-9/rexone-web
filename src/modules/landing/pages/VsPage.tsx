@@ -184,7 +184,7 @@ export const ALL_COMPETITORS: ICompetitorInfo[] = [
       "No AI agent coding laws",
     ],
     whyRexOneWins:
-      "RexOne is an enterprise-grade reference foundation with 1,785+ passing tests, 23-resource RBAC, self-hosted S3, and strict constitutional AI agent rules.",
+      "RexOne is an enterprise-grade reference foundation with 2,000+ passing tests, 23-resource RBAC, self-hosted S3, and strict constitutional AI agent rules.",
   },
 ];
 

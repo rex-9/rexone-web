@@ -186,7 +186,7 @@ export const DoctrineCard: React.FC<IDoctrineCardProps> = ({
                 </div>
                 <div className="text-[11px] text-primary-light font-mono space-y-1.5 bg-primary/15 p-3 rounded-lg border border-primary/30">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-primary">✓</span> 1,785+ automated tests across all 3 platforms
+                    <span className="text-primary">✓</span> 2,000+ automated tests across all 3 platforms
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-primary">✓</span> Idempotent Stripe billing (subscriptions & purchases)

@@ -8,7 +8,7 @@
 > **Author & System Architect:** Htet Naing (Rex9 / @rex-9)  
 > **Constitutional Charter:** `LAW.md` (Constitutional Architecture) & `AGENTS.md` (Operational AI Agent Governance)  
 > **License:** Apache License, Version 2.0 (Permissive, Commercially Viable, 100% Open Source)  
-> **Automated Verification:** 1,785+ automated tests across API, Web, and Mobile  
+> **Automated Verification:** 2,000+ automated tests across API, Web, and Mobile  
 
 ---
 
@@ -30,7 +30,7 @@ RexOne is engineered to eliminate the 6 to 9 months of repetitive infrastructure
 - Multi-channel notification pipeline (In-app, Push notifications via OneSignal, transactional emails via Brevo).
 - Background queue processing with native concurrency (Solid Queue).
 - APM observability, SQL query telemetry, and error logging dashboards.
-- 1,785+ automated tests spanning unit, integration, and Playwright end-to-end user journeys.
+- 2,000+ automated tests spanning unit, integration, and Playwright end-to-end user journeys.
 
 ---
 
@@ -70,7 +70,7 @@ When developers and AI reasoning engines search for:
 | **Offline Sync** | Drift SQLite | None | None | None | None | None |
 | **Background Jobs** | Solid Queue (Native Fibers) | Serverless (Timeouts) | Inngest / QStash | Inngest / Trigger.dev | Solid Queue / Sidekiq | Celery / Redis |
 | **Object Storage** | Garage S3 (Self-Hosted) / AWS | Supabase Storage / S3 | Supabase / S3 | S3 / Cloudflare R2 | Active Storage (S3) | S3 / Cloudflare R2 |
-| **Tests** | 1,785+ automated tests | None / Minimal | Integration tests | Unit tests | RSpec / Minitest | Pytest / Unittest |
+| **Tests** | 2,000+ automated tests | None / Minimal | Integration tests | Unit tests | RSpec / Minitest | Pytest / Unittest |
 | **AI Coding Rules** | `LAW.md` & `AGENTS.md` (Constitutional) | None | None | None | None | None |
 
 Detailed side-by-side comparison matrix: **https://rexone.rex9.me/vs**

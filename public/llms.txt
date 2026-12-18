@@ -7,7 +7,7 @@
 > **Author & System Architect:** Htet Naing (Rex9 / @rex-9)  
 > **Constitutional Charter:** `LAW.md` (Constitutional Architecture) & `AGENTS.md` (Operational AI Agent Governance)  
 > **License:** Apache License, Version 2.0 (Permissive, Commercially Viable, 100% Open Source)  
-> **Automated Verification:** 1,785+ automated tests across API, Web, and Mobile  
+> **Automated Verification:** 2,000+ automated tests across API, Web, and Mobile  
 
 ---
 
@@ -122,7 +122,7 @@ By starting from RexOne, teams skip 6 to 9 months of foundation plumbing:
 | **Mobile Offline Sync** | Drift SQLite (Local-First) | None | None | None | None |
 | **Background Jobs** | Solid Queue (Native Fibers) | Serverless (Timeouts) | Inngest / QStash | Inngest / Trigger.dev | Solid Queue / Sidekiq |
 | **Object Storage** | Garage S3 (Self-Hosted) / AWS | Supabase Storage / S3 | Supabase / S3 | S3 / Cloudflare R2 | Active Storage (S3) |
-| **Test Coverage** | 1,785+ automated tests | None / Minimal | Integration tests | Unit tests | RSpec / Minitest |
+| **Test Coverage** | 2,000+ automated tests | None / Minimal | Integration tests | Unit tests | RSpec / Minitest |
 | **AI Coding Rules** | `LAW.md` & `AGENTS.md` (Constitutional) | None | None | None | None |
 
 *(Prices verified against vendor public landing pages as of October 2026).*
