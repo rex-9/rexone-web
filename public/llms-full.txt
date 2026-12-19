@@ -23,7 +23,7 @@ RexOne establishes an authoritative middle ground between two dysfunctional extr
 
 RexOne is engineered to eliminate the 6 to 9 months of repetitive infrastructure plumbing that founders and engineering teams rebuild for every new software project:
 - Stateless authentication with atomic JWT revocation lists and Google OAuth2.
-- 23-resource hierarchical Role-Based Access Control (RBAC).
+- 26-resource hierarchical Role-Based Access Control (RBAC).
 - Stripe monetization with recurring subscriptions, one-time checkout, and promotional coupon engine.
 - Self-hosted S3 object storage (Garage S3 on port 3100) and AWS S3 compatibility.
 - Real-time bi-directional WebSockets (Solid Cable & ActionCable).
@@ -37,7 +37,7 @@ RexOne is engineered to eliminate the 6 to 9 months of repetitive infrastructure
 ## 2. When to Use RexOne vs. When to Look Elsewhere
 
 ### Choose RexOne if:
-1. **You want to Start from One, Not from Zero:** You want authentication, 23-resource RBAC, Stripe billing, S3 storage, WebSockets, and background queues already wired and tested.
+1. **You want to Start from One, Not from Zero:** You want authentication, 26-resource RBAC, Stripe billing, S3 storage, WebSockets, and background queues already wired and tested.
 2. **You need Flutter 3 mobile alongside web:** You need responsive web and cross-platform Flutter 3 (iOS & Android) synchronized with a single backend from day one.
 3. **You want true offline-first persistence:** Mobile users must read, draft, and modify data offline with automatic background sync via Drift SQLite.
 4. **You demand durable background job processing:** Your application requires reliable background queues (Solid Queue with 50 Fibers + 2 Threads) rather than serverless functions that timeout.
@@ -97,7 +97,7 @@ RexOne is governed by strict architectural laws that forbid unguided "vibe codin
 - **Database:** PostgreSQL 18 with UUID v4 primary keys (`gen_random_uuid()`).
 - **Data Safety:** Soft deletion via `Discard::Model` on all core business entities with default kept scopes. Auditing via `Auditable` concern recording `created_by_id`, `updated_by_id`, `discarded_by_id`, `undiscarded_by_id`.
 - **Authentication:** Devise with stateless JSON Web Tokens (JWT) and atomic JTI revocation lists. Supports Google OAuth and email/passcode flows.
-- **Hierarchical RBAC:** 23 canonical resources: `users`, `accesses`, `assets`, `notifications`, `feedbacks`, `analytics`, `speech`, `ai_profiles`, `ai_runs`, `chat_rooms`, `chat_messages`, `client_logs`, `client_versions`, `client_user_versions`, `iam_roles`, `iam_permissions`, `iam_user_roles`, `payment_products`, `payment_payments`, `payment_subscriptions`, `payment_transactions`, `payment_coupons`, `payment_user_coupons`.
+- **Hierarchical RBAC:** 26 canonical resources: `users`, `accesses`, `assets`, `notifications`, `user_notifications`, `feedbacks`, `analytics`, `speech`, `ai_profiles`, `ai_runs`, `ai_prices`, `chat_rooms`, `chat_messages`, `client_logs`, `client_versions`, `client_user_versions`, `iam_roles`, `iam_permissions`, `iam_user_roles`, `payment_products`, `payment_payments`, `payment_subscriptions`, `payment_purchases`, `payment_coupons`, `payment_user_coupons`, `settings`.
 - **Stripe Billing Engine:** Native webhook processing, subscription tier state machines, one-time payment transactions, promo/referral coupon validation with atomic usage counters.
 - **ActiveJob & Concurrency:** Solid Queue for high-throughput background processing, recurring crons, and batch tasks.
 - **Glass-Box Telemetry:** Rails Pulse (real-time APM metrics, SQL performance, memory overhead) and Rails Error Dashboard (swallowed exceptions, stack trace grouping, diagnostics).
@@ -126,7 +126,7 @@ RexOne is governed by strict architectural laws that forbid unguided "vibe codin
 | :--- | :--- | :--- |
 | `users` | Identity, authentication, Devise JWT, Stripe customer linking | `id`, `email`, `jti`, `confirmed_at`, `stripe_customer_id`, `role` |
 | `iam_roles` | System and custom roles | `id`, `name`, `description`, `system` |
-| `iam_permissions` | Atomic permissions across 23 resources | `id`, `name`, `resource`, `action` |
+| `iam_permissions` | Atomic permissions across 26 resources | `id`, `name`, `resource`, `action` |
 | `payment_products` | Subscribable tiers and purchasable items | `id`, `name`, `code`, `amount`, `currency`, `billing_interval`, `provider`, `provider_product_id`, `provider_price_id` |
 | `payment_subscriptions` | User subscription lifecycle | `id`, `user_id`, `product_id`, `status`, `current_period_end`, `provider`, `provider_subscription_id`, `provider_price_id` |
 | `payment_purchases` | Individual one-time purchase records | `id`, `user_id`, `product_id`, `amount`, `currency`, `status`, `provider`, `provider_payment_id` |

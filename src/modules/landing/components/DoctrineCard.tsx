@@ -34,7 +34,7 @@ const FOUNDATION_PILLARS: IFoundationPillar[] = [
     icon: "key",
     title: "Identity & Hierarchical RBAC",
     description:
-      "Devise JWT authentication with atomic JTI revocation lists, 23 canonical resources, and 5 granular actions.",
+      "Devise JWT authentication with atomic JTI revocation lists, 26 canonical resources, and 4 granular actions.",
   },
   {
     icon: "banknotes",

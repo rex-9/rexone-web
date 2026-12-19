@@ -184,7 +184,7 @@ export const ALL_COMPETITORS: ICompetitorInfo[] = [
       "No AI agent coding laws",
     ],
     whyRexOneWins:
-      "RexOne is an enterprise-grade reference foundation with 2,000+ passing tests, 23-resource RBAC, self-hosted S3, and strict constitutional AI agent rules.",
+      "RexOne is an enterprise-grade reference foundation with 2,000+ passing tests, 26-resource RBAC, self-hosted S3, and strict constitutional AI agent rules.",
   },
 ];
 
@@ -325,7 +325,7 @@ export const COMPARISON_DATA: IComparisonRow[] = [
     feature: "IAM & Role-Based Access Control",
     category: "Security",
     rexone:
-      "Stateless JWT with JTI Atomic Revocation + 23-Resource Hierarchical RBAC (96+ permissions)",
+      "Stateless JWT with JTI Atomic Revocation + 26-Resource Hierarchical RBAC (104 permissions)",
     rexoneHighlight: true,
     shipfast: "NextAuth / Basic email magic links",
     makerkit: "Supabase / Firebase Auth (Teams)",

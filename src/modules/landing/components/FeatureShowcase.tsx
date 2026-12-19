@@ -44,9 +44,9 @@ const PILLARS: IFeaturePillar[] = [
     id: "iam",
     icon: "shieldCheck",
     title: "IAM & Access Control",
-    badge: "96+ Permissions",
+    badge: "104 Permissions",
     capabilities: [
-      "Granular RBAC with 96+ system permissions across 23 resources",
+      "Granular RBAC with 104 system permissions across 26 resources",
       "Declarative user.can?(action, resource) authorization engine",
       "UI conditional render gates (<AccessGate> & AppAccessGate)",
       "Dynamic default role assignment on initial signup",
@@ -225,12 +225,12 @@ const MASTER_FEATURES: IMasterFeature[] = [
   {
     id: "iam-roles-permissions",
     category: "IAM & Access",
-    name: "Hierarchical Roles & 96+ Permissions",
+    name: "Hierarchical Roles & 104 Permissions",
     core: true,
     web: true,
     mobile: true,
     description:
-      "Fine-grained permissions mapped across 23 canonical system resources with custom action grants.",
+      "Fine-grained permissions mapped across 26 canonical system resources with custom action grants.",
   },
   {
     id: "iam-declarative-can",

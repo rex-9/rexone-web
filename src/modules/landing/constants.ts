@@ -129,7 +129,7 @@ export const LANDING_DATA = {
         "Docker",
       ],
       details: [
-        "Core API Engine: identity, 23-resource RBAC, and real-time socket sync",
+        "Core API Engine: identity, 26-resource RBAC, and real-time socket sync",
         "Turnkey Commerce: Stripe subscriptions, one-time checkout, and coupon discounts",
         "Unified Pipeline: transactional email/push delivery and glass-box APM telemetry",
         "Discipline-Driven Architecture: immutable LAW.md AI guardrails with 100% test parity",
