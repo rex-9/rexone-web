@@ -10,7 +10,7 @@ export interface IConfirmDialogProps {
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  message: string;
+  message: React.ReactNode;
   confirmLabel?: string;
   cancelLabel?: string;
   isDestructive?: boolean;
@@ -64,7 +64,7 @@ export const ConfirmDialog: React.FC<IConfirmDialogProps> = ({
         </div>
       }
     >
-      <p className="text-body-m text-base-content/80 py-3">{message}</p>
+      <div className="text-body-m text-base-content/80 py-3">{message}</div>
     </Dialog>
   );
 };

@@ -30,6 +30,11 @@ import {
   SETTING_CATEGORY_ORDER,
   SETTING_VALUE_TYPES,
 } from "../constants";
+import {
+  SETTING_DIFF_FROM_SENTINEL,
+  SETTING_DIFF_TO_SENTINEL,
+  splitSettingChangeTemplate,
+} from "../helpers/settingDiff.helper";
 import type {
   IAdminSetting,
   IAdminSettingIntegrationStatus,
@@ -462,6 +467,52 @@ export const RuntimeSettingsPanel: React.FC = () => {
     </Button>
   );
 
+  const renderSettingChangeMessage = (
+    templateKey: string,
+    label: string,
+    key: string,
+    fromValue: string,
+    toValue: string,
+  ): React.ReactNode => {
+    const template = t(templateKey, {
+      label,
+      key,
+      from: SETTING_DIFF_FROM_SENTINEL,
+      to: SETTING_DIFF_TO_SENTINEL,
+    });
+    const segments = splitSettingChangeTemplate(template, fromValue, toValue);
+
+    return (
+      <span>
+        {segments.map((segment, index) => {
+          if (segment.type === "from") {
+            return (
+              <span
+                key={`from-${index}`}
+                className="font-bold text-error tabular-nums break-all"
+              >
+                {segment.value}
+              </span>
+            );
+          }
+
+          if (segment.type === "to") {
+            return (
+              <span
+                key={`to-${index}`}
+                className="font-bold text-success tabular-nums break-all"
+              >
+                {segment.value}
+              </span>
+            );
+          }
+
+          return <React.Fragment key={`text-${index}`}>{segment.value}</React.Fragment>;
+        })}
+      </span>
+    );
+  };
+
   return (
     <div className="space-y-6">
       {!canUpdate && (
@@ -776,16 +827,15 @@ export const RuntimeSettingsPanel: React.FC = () => {
         title={t(AppLocales.Admin.Settings.Runtime.SaveTitle)}
         message={
           saveTarget
-            ? t(AppLocales.Admin.Settings.Runtime.SaveMessage, {
-                label: saveTarget.label,
-                key: saveTarget.key,
-                from:
-                  saveTarget.value ||
+            ? renderSettingChangeMessage(
+                AppLocales.Admin.Settings.Runtime.SaveMessage,
+                saveTarget.label,
+                saveTarget.key,
+                saveTarget.value ||
                   t(AppLocales.Admin.Settings.Runtime.EmptyValue),
-                to:
-                  drafts[saveTarget.id] ||
+                drafts[saveTarget.id] ||
                   t(AppLocales.Admin.Settings.Runtime.EmptyValue),
-              })
+              )
             : ""
         }
         confirmLabel={t(AppLocales.Admin.Settings.Runtime.SaveConfirm)}
@@ -803,16 +853,15 @@ export const RuntimeSettingsPanel: React.FC = () => {
         title={t(AppLocales.Admin.Settings.Runtime.ResetTitle)}
         message={
           resetTarget
-            ? t(AppLocales.Admin.Settings.Runtime.ResetMessage, {
-                label: resetTarget.label,
-                key: resetTarget.key,
-                from:
-                  resetTarget.value ||
+            ? renderSettingChangeMessage(
+                AppLocales.Admin.Settings.Runtime.ResetMessage,
+                resetTarget.label,
+                resetTarget.key,
+                resetTarget.value ||
                   t(AppLocales.Admin.Settings.Runtime.EmptyValue),
-                to:
-                  resetTarget.default_value ||
+                resetTarget.default_value ||
                   t(AppLocales.Admin.Settings.Runtime.EmptyValue),
-              })
+              )
             : ""
         }
         confirmLabel={t(AppLocales.Admin.Settings.Runtime.ResetConfirm)}

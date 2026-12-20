@@ -506,6 +506,7 @@ export const AdminAiProfilesPage: React.FC = () => {
             value={modelFilter}
             onValueChange={(val) => updateFilters({ model: val, page: 1 })}
             options={modelFilterOptions}
+            searchable
           />
         </div>
         <div className="w-full sm:w-48">

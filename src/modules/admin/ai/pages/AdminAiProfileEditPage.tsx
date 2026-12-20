@@ -348,6 +348,7 @@ export const AdminAiProfileEditPage: React.FC = () => {
                   value={isCustomModel ? AI_CUSTOM_MODEL_OPTION : model}
                   options={modelOptions}
                   onValueChange={handleModelChange}
+                  searchable
                 />
                 {isCustomModel && (
                   <TextInput
