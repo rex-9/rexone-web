@@ -14,7 +14,7 @@ export { FeatureShowcase } from "./FeatureShowcase";
 export { ArchitectureSection } from "./ArchitectureSection";
 export { LegalLayout } from "./LegalLayout";
 export { ProductHuntBadge } from "./ProductHuntBadge";
-export { SaasCityBadge } from "./SaasCityBadge";
+export { NickLaunchesBadge } from "./NickLaunchesBadge";
 export { ComparisonSection } from "./ComparisonSection";
 export { FaqSection, GENERAL_FAQS, COMPARISON_FAQS } from "./FaqSection";
 export type { IFaqItem, IFaqSectionProps } from "./FaqSection";

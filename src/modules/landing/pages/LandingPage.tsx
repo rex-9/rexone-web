@@ -16,7 +16,7 @@ import {
   FeatureShowcase,
   ArchitectureSection,
   ProductHuntBadge,
-  SaasCityBadge,
+  NickLaunchesBadge,
   ComparisonSection,
   FaqSection,
   LandingFooter,
@@ -228,10 +228,10 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
             stillness together. 🏹
           </p>
 
-          {/* Product Hunt & SaaSCity Badges */}
+          {/* Product Hunt & Nick Launches Badges */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <ProductHuntBadge />
-            <SaasCityBadge />
+            <NickLaunchesBadge />
           </div>
         </section>
 
@@ -459,11 +459,11 @@ export const LandingPage: React.FC<ILandingPageProps> = ({ hideEnter }) => {
           <div className="mt-8 flex flex-col items-center justify-center gap-2.5">
             <p className="text-xs sm:text-sm text-base-content/70 tracking-wide font-medium">
               Experienced RexOne? Share your review with the community on
-              Product Hunt &amp; SaaSCity:
+              Product Hunt &amp; Nick Launches:
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <ProductHuntBadge />
-              <SaasCityBadge />
+              <NickLaunchesBadge />
             </div>
           </div>
         </section>
