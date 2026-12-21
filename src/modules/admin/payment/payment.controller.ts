@@ -71,7 +71,15 @@ class PaymentController {
     const response = await PaymentService.getCoupons(params);
     if (response.data?.status?.success) {
       const { records, pagination } = parsePagyList<import("../../payment/types").ICoupon>(response);
-      return { success: true as const, coupons: records, pagination };
+      const rawMeta = response.data?.meta as
+        | { config?: { batch_coupon_limit?: number } }
+        | undefined;
+      return {
+        success: true as const,
+        coupons: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
     return {
       success: false as const,

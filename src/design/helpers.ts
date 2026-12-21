@@ -164,6 +164,7 @@ export const getStatusBadgeVariant = (status?: string | null): BadgeVariant => {
     case BadgeStatuses.PAST_DUE:
       return BadgeVariants.ERROR;
     case BadgeStatuses.NEW:
+    case BadgeStatuses.REVIEWED:
     case BadgeStatuses.INFO:
       return BadgeVariants.INFO;
     case BadgeStatuses.PAUSED:
@@ -195,14 +196,14 @@ export const getSeverityBadgeVariant = (
   severity?: string | null,
 ): BadgeVariant => {
   switch (severity?.toLowerCase()) {
-    case BadgeSeverities.FATAL:
+    case BadgeSeverities.CRITICAL:
     case BadgeSeverities.ERROR:
       return BadgeVariants.ERROR;
-    case BadgeSeverities.WARN:
     case BadgeSeverities.WARNING:
       return BadgeVariants.WARNING;
     case BadgeSeverities.INFO:
       return BadgeVariants.INFO;
+    case BadgeSeverities.DEBUG:
     default:
       return BadgeVariants.SECONDARY;
   }

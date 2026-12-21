@@ -1,8 +1,21 @@
 import { PRODUCT_INTERVAL, PRODUCT_TYPE } from "./constants";
-import { IAdminProductFormValues } from "./types";
+import { IAdminProductConfig, IAdminProductFormValues } from "./types";
 
 export type ProductPriceMode =
   (typeof PRODUCT_TYPE)[keyof typeof PRODUCT_TYPE];
+
+export const resolveStripeMinimumAmount = (
+  currency: string | undefined,
+  config?: IAdminProductConfig | null,
+): number | null => {
+  if (!config) return null;
+  const normalized = (currency || "").trim().toLowerCase();
+  if (!normalized) return config.stripe_default_minimum_amount;
+  return (
+    config.stripe_minimum_amounts[normalized] ??
+    config.stripe_default_minimum_amount
+  );
+};
 
 export const buildProductPayload = (
   values: IAdminProductFormValues,

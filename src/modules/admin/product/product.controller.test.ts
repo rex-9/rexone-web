@@ -37,6 +37,12 @@ describe("ProductController", () => {
           },
         },
       ];
+      const mockConfig = {
+        currencies: ["usd", "mmk", "sgd"],
+        intervals: ["day", "week", "month", "year"],
+        stripe_minimum_amounts: { usd: 50, gbp: 30 },
+        stripe_default_minimum_amount: 50,
+      };
       const mockResponse = {
         data: {
           status: { code: 200, success: true, message: "OK" },
@@ -48,6 +54,7 @@ describe("ProductController", () => {
               total_count: 1,
               total_pages: 1,
             },
+            config: mockConfig,
           },
         },
       };
@@ -66,6 +73,7 @@ describe("ProductController", () => {
       expect(result.pagination).toEqual(
         expect.objectContaining({ total_count: 1 }),
       );
+      expect(result.config).toEqual(mockConfig);
     });
 
     it("passes search parameter to ProductService", async () => {
@@ -101,10 +109,17 @@ describe("ProductController", () => {
   describe("getProduct", () => {
     it("returns parsed product on success", async () => {
       const mockProduct = { id: "p1", name: "Pro Plan" };
+      const mockConfig = {
+        currencies: ["usd"],
+        intervals: ["month"],
+        stripe_minimum_amounts: { usd: 50 },
+        stripe_default_minimum_amount: 50,
+      };
       const mockResponse = {
         data: {
           status: { code: 200, success: true, message: "OK" },
           data: mockProduct,
+          meta: { config: mockConfig },
         },
       };
 
@@ -119,17 +134,25 @@ describe("ProductController", () => {
       expect(result.product).toEqual(
         expect.objectContaining({ id: "p1", name: "Pro Plan" }),
       );
+      expect(result.config).toEqual(mockConfig);
     });
   });
 
   describe("getDiscardedProducts", () => {
     it("returns discarded products list", async () => {
+      const mockConfig = {
+        currencies: ["usd"],
+        intervals: ["month"],
+        stripe_minimum_amounts: { usd: 50 },
+        stripe_default_minimum_amount: 50,
+      };
       const mockResponse = {
         data: {
           status: { code: 200, success: true, message: "OK" },
           data: [{ id: "p2", type: "product", attributes: { id: "p2", name: "Old Plan" } }],
           meta: {
             pagination: { page: 1, limit: 20, total_count: 1, total_pages: 1 },
+            config: mockConfig,
           },
         },
       };
@@ -148,6 +171,7 @@ describe("ProductController", () => {
       expect(result.pagination).toEqual(
         expect.objectContaining({ total_count: 1 }),
       );
+      expect(result.config).toEqual(mockConfig);
     });
   });
 

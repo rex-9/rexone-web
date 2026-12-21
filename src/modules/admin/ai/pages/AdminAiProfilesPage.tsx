@@ -168,14 +168,28 @@ export const AdminAiProfilesPage: React.FC = () => {
     [config],
   );
 
-  const statusFilterOptions = [
+  const statusFilterOptions = (() => {
+    const labelMap = new Map<string, string>([
+      [ADMIN_AI_FILTER.ACTIVE, ADMIN_COMMON_LABELS.ACTIVE],
+      [ADMIN_AI_FILTER.INACTIVE, ADMIN_COMMON_LABELS.INACTIVE],
+    ]);
+    const dynamicStatuses =
+      config?.profile_statuses && config.profile_statuses.length > 0
+        ? config.profile_statuses
+        : [ADMIN_AI_FILTER.ACTIVE, ADMIN_AI_FILTER.INACTIVE];
+    return [
       {
         value: "",
         label: t(AppLocales.Admin.Ai.Filters.AllStatuses),
       },
-      { value: ADMIN_AI_FILTER.ACTIVE, label: ADMIN_COMMON_LABELS.ACTIVE },
-      { value: ADMIN_AI_FILTER.INACTIVE, label: ADMIN_COMMON_LABELS.INACTIVE },
+      ...dynamicStatuses.map((statusKey) => ({
+        value: statusKey,
+        label:
+          labelMap.get(statusKey) ||
+          statusKey.charAt(0).toUpperCase() + statusKey.slice(1),
+      })),
     ];
+  })();
 
   const loadProfiles = useCallback(async () => {
     if (!can(ADMIN_ACTIONS.READ, ADMIN_RESOURCES.AI_PROFILES)) return;

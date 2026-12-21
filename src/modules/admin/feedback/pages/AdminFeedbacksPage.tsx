@@ -22,7 +22,7 @@ import {
 } from "../../../../design";
 import { ButtonTypes, ButtonVariants } from "../../../../design/constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
-import type { IAdminFeedback } from "../types";
+import type { IAdminFeedback, IAdminFeedbackConfig } from "../types";
 import {
   AdminPagination,
   AdminState,
@@ -65,6 +65,8 @@ export const AdminFeedbacksPage: React.FC = () => {
 
   const [feedbacks, setFeedbacks] = useState<IAdminFeedback[]>([]);
   const [pagination, setPagination] = useState<IApiPagination | null>(null);
+  const [feedbackConfig, setFeedbackConfig] =
+    useState<IAdminFeedbackConfig | null>(null);
   const [error, setError] = useState("");
 
   const updateFilters = useCallback(
@@ -120,6 +122,7 @@ export const AdminFeedbacksPage: React.FC = () => {
     if (result.success) {
       setFeedbacks(result.feedbacks);
       setPagination(result.pagination);
+      if (result.config) setFeedbackConfig(result.config);
     } else {
       setError(
         result.error || t(AppLocales.Admin.Feedback.Errors.LoadListFailed),
@@ -260,28 +263,41 @@ export const AdminFeedbacksPage: React.FC = () => {
             size={DropdownSizes.MD}
             value={statusFilter}
             onValueChange={(val) => updateFilters({ status: val, page: 1 })}
-            options={[
-              {
-                value: "",
-                label: t(AppLocales.Admin.Feedback.Filters.AllStatuses),
-              },
-              {
-                value: ADMIN_FEEDBACK_STATUS.NEW,
-                label: t(AppLocales.Admin.Feedback.Filters.Open),
-              },
-              {
-                value: ADMIN_FEEDBACK_STATUS.IN_PROGRESS,
-                label: t(AppLocales.Admin.Feedback.Filters.InReview),
-              },
-              {
-                value: ADMIN_FEEDBACK_STATUS.RESOLVED,
-                label: t(AppLocales.Admin.Feedback.Filters.Resolved),
-              },
-              {
-                value: ADMIN_FEEDBACK_STATUS.CLOSED,
-                label: t(AppLocales.Admin.Feedback.Filters.Closed),
-              },
-            ]}
+            options={(() => {
+              const labels: Record<string, string> = {
+                [ADMIN_FEEDBACK_STATUS.NEW]: t(
+                  AppLocales.Admin.Feedback.Filters.Open,
+                ),
+                [ADMIN_FEEDBACK_STATUS.REVIEWED]: "Reviewed",
+                [ADMIN_FEEDBACK_STATUS.IN_PROGRESS]: t(
+                  AppLocales.Admin.Feedback.Filters.InReview,
+                ),
+                [ADMIN_FEEDBACK_STATUS.RESOLVED]: t(
+                  AppLocales.Admin.Feedback.Filters.Resolved,
+                ),
+                [ADMIN_FEEDBACK_STATUS.CLOSED]: t(
+                  AppLocales.Admin.Feedback.Filters.Closed,
+                ),
+              };
+              const keys =
+                feedbackConfig?.statuses && feedbackConfig.statuses.length > 0
+                  ? feedbackConfig.statuses
+                  : Object.values(ADMIN_FEEDBACK_STATUS);
+              return [
+                {
+                  value: "",
+                  label: t(AppLocales.Admin.Feedback.Filters.AllStatuses),
+                },
+                ...keys.map((key) => ({
+                  value: key,
+                  label:
+                    labels[key] ||
+                    key
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c) => c.toUpperCase()),
+                })),
+              ];
+            })()}
           />
         </div>
 
@@ -290,28 +306,41 @@ export const AdminFeedbacksPage: React.FC = () => {
             size={DropdownSizes.MD}
             value={categoryFilter}
             onValueChange={(val) => updateFilters({ category: val, page: 1 })}
-            options={[
-              {
-                value: "",
-                label: t(AppLocales.Admin.Feedback.Filters.AllCategories),
-              },
-              {
-                value: ADMIN_FEEDBACK_CATEGORY.BUG,
-                label: t(AppLocales.Admin.Feedback.Filters.Bug),
-              },
-              {
-                value: ADMIN_FEEDBACK_CATEGORY.FEATURE_REQUEST,
-                label: t(AppLocales.Admin.Feedback.Filters.FeatureRequest),
-              },
-              {
-                value: ADMIN_FEEDBACK_CATEGORY.IMPROVEMENT,
-                label: t(AppLocales.Admin.Feedback.Filters.Improvement),
-              },
-              {
-                value: ADMIN_FEEDBACK_CATEGORY.GENERAL,
-                label: t(AppLocales.Admin.Feedback.Filters.General),
-              },
-            ]}
+            options={(() => {
+              const labels: Record<string, string> = {
+                [ADMIN_FEEDBACK_CATEGORY.BUG]: t(
+                  AppLocales.Admin.Feedback.Filters.Bug,
+                ),
+                [ADMIN_FEEDBACK_CATEGORY.FEATURE_REQUEST]: t(
+                  AppLocales.Admin.Feedback.Filters.FeatureRequest,
+                ),
+                [ADMIN_FEEDBACK_CATEGORY.IMPROVEMENT]: t(
+                  AppLocales.Admin.Feedback.Filters.Improvement,
+                ),
+                [ADMIN_FEEDBACK_CATEGORY.GENERAL]: t(
+                  AppLocales.Admin.Feedback.Filters.General,
+                ),
+              };
+              const keys =
+                feedbackConfig?.categories &&
+                feedbackConfig.categories.length > 0
+                  ? feedbackConfig.categories
+                  : Object.values(ADMIN_FEEDBACK_CATEGORY);
+              return [
+                {
+                  value: "",
+                  label: t(AppLocales.Admin.Feedback.Filters.AllCategories),
+                },
+                ...keys.map((key) => ({
+                  value: key,
+                  label:
+                    labels[key] ||
+                    key
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c) => c.toUpperCase()),
+                })),
+              ];
+            })()}
           />
         </div>
 
@@ -320,32 +349,42 @@ export const AdminFeedbacksPage: React.FC = () => {
             size={DropdownSizes.MD}
             value={priorityFilter}
             onValueChange={(val) => updateFilters({ priority: val, page: 1 })}
-            options={[
-              {
-                value: "",
-                label: t(AppLocales.Admin.Feedback.Filters.AllPriorities),
-              },
-              {
-                value: ADMIN_FEEDBACK_PRIORITY.CRITICAL,
-                label: t(AppLocales.Admin.Feedback.Filters.Urgent),
-              },
-              {
-                value: ADMIN_FEEDBACK_PRIORITY.URGENT,
-                label: t(AppLocales.Admin.Feedback.Filters.Urgent),
-              },
-              {
-                value: ADMIN_FEEDBACK_PRIORITY.HIGH,
-                label: t(AppLocales.Admin.Feedback.Filters.High),
-              },
-              {
-                value: ADMIN_FEEDBACK_PRIORITY.MEDIUM,
-                label: t(AppLocales.Admin.Feedback.Filters.Normal),
-              },
-              {
-                value: ADMIN_FEEDBACK_PRIORITY.LOW,
-                label: t(AppLocales.Admin.Feedback.Filters.Low),
-              },
-            ]}
+            options={(() => {
+              const labels: Record<string, string> = {
+                [ADMIN_FEEDBACK_PRIORITY.CRITICAL]: "Critical",
+                [ADMIN_FEEDBACK_PRIORITY.URGENT]: t(
+                  AppLocales.Admin.Feedback.Filters.Urgent,
+                ),
+                [ADMIN_FEEDBACK_PRIORITY.HIGH]: t(
+                  AppLocales.Admin.Feedback.Filters.High,
+                ),
+                [ADMIN_FEEDBACK_PRIORITY.MEDIUM]: t(
+                  AppLocales.Admin.Feedback.Filters.Normal,
+                ),
+                [ADMIN_FEEDBACK_PRIORITY.LOW]: t(
+                  AppLocales.Admin.Feedback.Filters.Low,
+                ),
+              };
+              const keys =
+                feedbackConfig?.priorities &&
+                feedbackConfig.priorities.length > 0
+                  ? feedbackConfig.priorities
+                  : Object.values(ADMIN_FEEDBACK_PRIORITY);
+              return [
+                {
+                  value: "",
+                  label: t(AppLocales.Admin.Feedback.Filters.AllPriorities),
+                },
+                ...keys.map((key) => ({
+                  value: key,
+                  label:
+                    labels[key] ||
+                    key
+                      .replace(/_/g, " ")
+                      .replace(/\b\w/g, (c) => c.toUpperCase()),
+                })),
+              ];
+            })()}
           />
         </div>
       </div>

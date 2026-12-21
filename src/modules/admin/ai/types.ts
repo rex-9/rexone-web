@@ -32,6 +32,8 @@ export interface IAdminAiConfig {
     timeout_seconds: number;
   };
   features?: string[];
+  run_statuses?: string[];
+  profile_statuses?: string[];
   profile_key_presets: IAdminAiProfileKeyPreset[];
   providers: IAdminAiProviderItem[];
 }

@@ -7,6 +7,7 @@ import { useToast } from "../../../../contexts/ToastContext";
 import { useDocumentTitle } from "../../../../hooks";
 import {
   IAdminProduct,
+  IAdminProductConfig,
   IAdminProductFormValues,
 } from "../types";
 import {
@@ -26,6 +27,8 @@ export const AdminProductEditPage: React.FC = () => {
   const toast = useToast();
   const { setLoading } = useLoading();
   const [product, setProduct] = useState<IAdminProduct | null>(null);
+  const [productConfig, setProductConfig] =
+    useState<IAdminProductConfig | null>(null);
   const [error, setError] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
 
@@ -46,6 +49,7 @@ export const AdminProductEditPage: React.FC = () => {
           return;
         }
         setProduct(result.product);
+        setProductConfig(result.config ?? null);
       } else {
         setError(result.error || t(AppLocales.Admin.Products.Errors.LoadOne));
       }
@@ -83,6 +87,7 @@ export const AdminProductEditPage: React.FC = () => {
         <AdminProductForm
           mode={ADMIN_ACTIONS.EDIT}
           product={product}
+          config={productConfig}
           onSubmit={handleSubmit}
           onCancel={() => navigate(AppRoutes.client.protected.admin.PRODUCTS)}
         />

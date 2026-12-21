@@ -36,6 +36,12 @@ export interface IAdminLog {
   updated_at: string;
 }
 
+export interface IAdminLogConfig {
+  severities: string[];
+  platforms: string[];
+  environments: string[];
+}
+
 export interface IAdminLogFilters {
   page?: number;
   limit?: number;

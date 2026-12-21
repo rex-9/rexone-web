@@ -56,6 +56,7 @@ import { DateTime, DateTimeFormats } from "../../../../design";
 import { usePermissions } from "../../../../hooks/usePermissions";
 import { AdminAssetStorageStats } from "../components";
 import { Admin } from "../..";
+import type { IAdminAssetConfig } from "../types";
 import { NOTIFICATION_SOCKET_TYPES } from "../../../notification";
 
 interface IAdminAssetsPageProps {
@@ -98,6 +99,7 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
 
   const [assets, setAssets] = useState<IAsset[]>([]);
   const [pagination, setPagination] = useState<IApiPagination | null>(null);
+  const [assetConfig, setAssetConfig] = useState<IAdminAssetConfig | null>(null);
 
   // Active view state
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
@@ -158,6 +160,9 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
         if (result.success) {
           setAssets(result.assets);
           setPagination(result.pagination);
+          if ("config" in result && result.config) {
+            setAssetConfig(result.config);
+          }
         } else if (!silent) {
           toast.error(
             result.error || t(AppLocales.Admin.Assets.Errors.LoadFailed),
@@ -832,10 +837,28 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
           <div className="w-full sm:w-48">
             <Dropdown
               value={typeFilter}
-              options={ASSET_TYPE_OPTIONS.map((o) => ({
-                value: o.value,
-                label: o.label,
-              }))}
+              options={(() => {
+                const labelMap = new Map<string, string>(
+                  ASSET_TYPE_OPTIONS.map((o) => [o.value, o.label]),
+                );
+                const keys =
+                  assetConfig?.types && assetConfig.types.length > 0
+                    ? assetConfig.types
+                    : ASSET_TYPE_OPTIONS.filter((o) => o.value !== "").map(
+                        (o) => o.value,
+                      );
+                return [
+                  { value: "", label: labelMap.get("") || "All Types" },
+                  ...keys.map((key) => ({
+                    value: key,
+                    label:
+                      labelMap.get(key) ||
+                      key
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase()),
+                  })),
+                ];
+              })()}
               onValueChange={(val) =>
                 updateSearchParams({
                   [ADMIN_ASSET_FILTERS.TYPE]: val || null,
@@ -847,10 +870,28 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
           <div className="w-full sm:w-48">
             <Dropdown
               value={formatFilter}
-              options={ASSET_FORMAT_OPTIONS.map((o) => ({
-                value: o.value,
-                label: o.label,
-              }))}
+              options={(() => {
+                const labelMap = new Map<string, string>(
+                  ASSET_FORMAT_OPTIONS.map((o) => [o.value, o.label]),
+                );
+                const keys =
+                  assetConfig?.formats && assetConfig.formats.length > 0
+                    ? assetConfig.formats
+                    : ASSET_FORMAT_OPTIONS.filter((o) => o.value !== "").map(
+                        (o) => o.value,
+                      );
+                return [
+                  { value: "", label: labelMap.get("") || "All Formats" },
+                  ...keys.map((key) => ({
+                    value: key,
+                    label:
+                      labelMap.get(key) ||
+                      key
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase()),
+                  })),
+                ];
+              })()}
               onValueChange={(val) =>
                 updateSearchParams({
                   [ADMIN_ASSET_FILTERS.FORMAT]: val || null,
@@ -881,10 +922,28 @@ export const AdminAssetsPage: React.FC<IAdminAssetsPageProps> = ({
           <div className="w-full sm:w-48">
             <Dropdown
               value={statusFilter}
-              options={ASSET_STATUS_OPTIONS.map((o) => ({
-                value: o.value,
-                label: o.label,
-              }))}
+              options={(() => {
+                const labelMap = new Map<string, string>(
+                  ASSET_STATUS_OPTIONS.map((o) => [o.value, o.label]),
+                );
+                const keys =
+                  assetConfig?.statuses && assetConfig.statuses.length > 0
+                    ? assetConfig.statuses
+                    : ASSET_STATUS_OPTIONS.filter((o) => o.value !== "").map(
+                        (o) => o.value,
+                      );
+                return [
+                  { value: "", label: labelMap.get("") || "All Statuses" },
+                  ...keys.map((key) => ({
+                    value: key,
+                    label:
+                      labelMap.get(key) ||
+                      key
+                        .replace(/_/g, " ")
+                        .replace(/\b\w/g, (c) => c.toUpperCase()),
+                  })),
+                ];
+              })()}
               onValueChange={(val) =>
                 updateSearchParams({
                   [ADMIN_ASSET_FILTERS.STATUS]: val || null,

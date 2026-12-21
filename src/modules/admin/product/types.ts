@@ -48,6 +48,13 @@ export interface IAdminProductFormValues {
   thumbnail_asset_id?: string | null;
 }
 
+export interface IAdminProductConfig {
+  currencies: string[];
+  intervals: string[];
+  stripe_minimum_amounts: Record<string, number>;
+  stripe_default_minimum_amount: number;
+}
+
 export interface IAdminProductListParams {
   page?: number;
   limit?: number;

@@ -39,7 +39,6 @@ export const ADMIN_AI_RUN_SORT_KEYS = {
 } as const;
 
 export const ADMIN_AI_RUN_STATUS = {
-  QUEUED: "queued",
   PROCESSING: "processing",
   COMPLETED: "completed",
   FAILED: "failed",
@@ -61,7 +60,6 @@ export const ADMIN_AI_RUN_STATUS_OPTIONS = [
   { value: ADMIN_AI_RUN_STATUS.COMPLETED, label: "Completed" },
   { value: ADMIN_AI_RUN_STATUS.PROCESSING, label: "Processing" },
   { value: ADMIN_AI_RUN_STATUS.FAILED, label: "Failed" },
-  { value: ADMIN_AI_RUN_STATUS.QUEUED, label: "Queued" },
 ] as const;
 
 export const ADMIN_AI_PROFILE_STATUS_OPTIONS = [

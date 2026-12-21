@@ -71,6 +71,8 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [W8. Centralized API Response Parsing (`ApiService`)](#w8-centralized-api-response-parsing-apiservice)
   - [W9. End-to-End (E2E) Testing Law (Playwright Page Object Models)](#w9-end-to-end-e2e-testing-law-playwright-page-object-models)
   - [W10. Module Boundary Law (`src/modules/<feature>/`)](#w10-module-boundary-law-srcmodulesfeature)
+  - [W11. In-Place CRUD State Mutation & Zero Full-List Reloads](#w11-in-place-crud-state-mutation--zero-full-list-reloads)
+  - [W12. Refresh-Resilient Page & Popup State Continuity](#w12-refresh-resilient-page--popup-state-continuity)
 - [📱 Part III: RexOne Mobile Architectural Laws (Mobile / Flutter)](#-part-iii-rexone-mobile-architectural-laws-mobile--flutter)
   - [M1. Design System \& Layout Doctrine (`lib/design/`)](#m1-design-system--layout-doctrine-libdesign)
   - [M2. Theme-Aware Styling \& Context Extensions (`context.colors.*`)](#m2-theme-aware-styling--context-extensions-contextcolors)
@@ -81,6 +83,8 @@ This application is built upon the **RexOne Ecosystem** (`rex-9`). These are imm
   - [M7. Real-Time ActionCable Resilience \& Offline Recovery](#m7-real-time-actioncable-resilience--offline-recovery)
   - [M8. Testing Law (Unit, Widget \& Integration Tests)](#m8-testing-law-unit-widget--integration-tests)
   - [M9. Module Boundary Law (`lib/modules/<feature>/`)](#m9-module-boundary-law-libmodulesfeature)
+  - [M10. In-Place CRUD State Mutation & Zero Full-List Reloads](#m10-in-place-crud-state-mutation--zero-full-list-reloads)
+  - [M11. Pull-to-Refresh & Reload State Continuity](#m11-pull-to-refresh--reload-state-continuity)
 - [🛡️ Quick-Reference Compliance Matrix \& Enforcement Protocol](#️-quick-reference-compliance-matrix--enforcement-protocol)
 
 ---
@@ -413,6 +417,12 @@ Transport Layer   (src/services/api.service.ts)
   - **Create**: Insert/prepend the newly returned item directly into local state and increment total counters in-place.
 - Full list fetches are strictly reserved for initial page load, filter/sort/page changes, explicit user refresh, or silent background reconciliation (never flashing skeletons over already-rendered data).
 
+### W12. Refresh-Resilient Page & Popup State Continuity
+
+- **Zero State Loss on Refresh**: All non-sensitive page view state (active tab, search query, filter selections, sort column/direction, page number) AND interactive popup/dialog workflow state (open dialog identifier, current step, selected non-sensitive target identifier, non-sensitive draft fields) MUST survive browser refreshes without resetting to empty state or losing progress.
+- **URL Query Parameters & Managed Atoms**: Persist navigational and popup workflow state in URL query parameters via `useSearchParams` (matching the `AuthDialog` `?dialog=...&step=...` pattern) and, for larger non-sensitive drafts when needed, through Jotai atoms via `AtomService.getAtom()` + `StorageKeys` (never raw `localStorage`/`sessionStorage`, per Law W4). Clear transient popup params cleanly when the dialog completes or closes.
+- **Sensitive Data Boundary**: NEVER store passwords, OTPs, tokens, secrets, or payment card details in URL query parameters; strip sensitive query keys defensively on mount.
+
 ---
 
 # 📱 Part III: RexOne Mobile Architectural Laws (Mobile / Flutter)
@@ -489,6 +499,11 @@ Transport Layer   (lib/services/api.service.dart)
   - **Create**: Insert the newly returned item directly into the reactive list and increment counts in-place.
 - Background WebSocket reconciliations MUST refresh silently (`reload(silent: true)`) without blanking populated lists into loading skeletons.
 
+### M11. Pull-to-Refresh & Reload State Continuity
+
+- **Preserve Active Screen Context**: Pull-to-refresh (`RefreshIndicator` / `onRefresh`), app-resume reloads, and background sync refreshes MUST preserve the user's active screen state: selected tab, active search query, active filters, sort order, open sheet/dialog draft inputs, and selection context.
+- **Refresh Data, Not User Controls**: Refresh handlers MUST re-query server data using the currently active controller filters/tabs and update reactive `.obs` collections in-place rather than resetting filter, tab, or draft `.obs` state back to defaults.
+
 ---
 
 # 🛡️ Quick-Reference Compliance Matrix & Enforcement Protocol
@@ -510,3 +525,4 @@ Transport Layer   (lib/services/api.service.dart)
 | **Parameter Contracts**   | Strict entity passing, zero loose kwargs or shims   | Strongly typed interfaces, zero loose props or any         | Typed GetX models, zero loose dynamic params                  |
 | **Code Readability**      | Plain English, compact names, zero alien syntax     | Self-documenting, idiomatic React/TS, plain English        | Self-documenting, idiomatic Dart/GetX, plain English          |
 | **CRUD State Updates**    | Return mutated entity in JSON:API response          | Patch local list state in-place (Law W11)                  | Patch reactive `RxList` state in-place (Law M10)              |
+| **Refresh State Continuity** | Stateless filter/sort/lookup REST contracts | URL query params (`useSearchParams`) + Jotai atoms (Law W12) | Preserve active tabs, filters & drafts on pull-to-refresh (Law M11) |

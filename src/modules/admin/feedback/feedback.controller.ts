@@ -3,6 +3,7 @@ import { parsePagyList, parseRecord, getApiError } from "../../../services/api.s
 import type { IApiPagination } from "../../../models";
 import type {
   IAdminFeedback,
+  IAdminFeedbackConfig,
   IAdminFeedbackFilters,
   IUpdateFeedbackPayload,
 } from "./types";
@@ -13,14 +14,21 @@ class FeedbackController {
     success: boolean;
     feedbacks: IAdminFeedback[];
     pagination: IApiPagination | null;
+    config?: IAdminFeedbackConfig;
     error?: string;
   }> {
     const response = await Admin.FeedbackService.getFeedbacks(params);
-    const { status } = response.data || {};
+    const { status, meta } = response.data || {};
 
     if (status?.success) {
       const { records, pagination } = parsePagyList<IAdminFeedback>(response);
-      return { success: true, feedbacks: records, pagination };
+      const rawMeta = meta as { config?: IAdminFeedbackConfig } | undefined;
+      return {
+        success: true,
+        feedbacks: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {
@@ -34,13 +42,19 @@ class FeedbackController {
   async getFeedback(id: string): Promise<{
     success: boolean;
     feedback?: IAdminFeedback;
+    config?: IAdminFeedbackConfig;
     error?: string;
   }> {
     const response = await Admin.FeedbackService.getFeedback(id);
-    const { status, data: body } = response.data || {};
+    const { status, data: body, meta } = response.data || {};
 
     if (status?.success && body) {
-      return { success: true, feedback: parseRecord<IAdminFeedback>(body) };
+      const rawMeta = meta as { config?: IAdminFeedbackConfig } | undefined;
+      return {
+        success: true,
+        feedback: parseRecord<IAdminFeedback>(body),
+        config: rawMeta?.config,
+      };
     }
 
     return {

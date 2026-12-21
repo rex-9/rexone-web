@@ -4,9 +4,13 @@ import React, { useState } from "react";
 import {
   AdminProductInterval,
   IAdminProduct,
+  IAdminProductConfig,
   IAdminProductFormValues,
 } from "../types";
-import { ProductPriceMode } from "../productForm.utils";
+import {
+  ProductPriceMode,
+  resolveStripeMinimumAmount,
+} from "../productForm.utils";
 import {
   Dropdown,
   FormActionRow,
@@ -19,13 +23,11 @@ import { ButtonVariants, ComponentSizes } from "../../../../design/constants";
 import { iconsLib } from "../../../../assets";
 import { ADMIN_ACTIONS } from "../../constants";
 import { PRODUCT_CURRENCY, PRODUCT_INTERVAL, PRODUCT_TYPE } from "../constants";
-import {
-  PAYMENT_CURRENCY_OPTIONS,
-  getStripeMinimumAmount,
-} from "../../../payment/constants";
+import { PAYMENT_CURRENCY_OPTIONS } from "../../../payment/constants";
 import {
   formatPriceFeedback,
   getCurrencyDecimals,
+  getCurrencySymbol,
   toMajorUnits,
   toSmallestUnits,
 } from "../currency.utils";
@@ -36,6 +38,7 @@ import { ASSET_TYPES } from "../../asset/constants";
 interface IAdminProductFormProps {
   mode: typeof ADMIN_ACTIONS.CREATE | typeof ADMIN_ACTIONS.EDIT;
   product?: IAdminProduct | null;
+  config?: IAdminProductConfig | null;
   onSubmit: (values: IAdminProductFormValues) => void;
   onCancel: () => void;
 }
@@ -69,6 +72,7 @@ const buildInitialValues = (
 export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
   mode,
   product,
+  config,
   onSubmit,
   onCancel,
 }) => {
@@ -101,7 +105,56 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
   const [isAssetPickerOpen, setIsAssetPickerOpen] = useState(false);
 
   const isEditMode = mode === ADMIN_ACTIONS.EDIT;
-  const minLimit = getStripeMinimumAmount(values.currency);
+  const minLimit = resolveStripeMinimumAmount(values.currency, config);
+
+  const currencyLabelByValue = new Map<string, string>(
+    PAYMENT_CURRENCY_OPTIONS.map((opt) => [opt.value, opt.label]),
+  );
+  const currencyOptions =
+    config?.currencies && config.currencies.length > 0
+      ? config.currencies.map((code) => {
+          const normalized = code.toLowerCase();
+          const symbol = getCurrencySymbol(normalized);
+          const upper = normalized.toUpperCase();
+          return {
+            value: normalized,
+            label:
+              currencyLabelByValue.get(normalized) ??
+              (symbol !== upper ? `${upper} (${symbol})` : upper),
+          };
+        })
+      : PAYMENT_CURRENCY_OPTIONS.map((opt) => ({
+          value: opt.value,
+          label: opt.label,
+        }));
+
+  const intervalLabelByValue = new Map<string, string>([
+    [
+      PRODUCT_INTERVAL.ONE_TIME,
+      t(AppLocales.Admin.Products.Form.IntervalOneTime),
+    ],
+    [PRODUCT_INTERVAL.DAY, t(AppLocales.Admin.Products.Form.IntervalDaily)],
+    [PRODUCT_INTERVAL.WEEK, t(AppLocales.Admin.Products.Form.IntervalWeekly)],
+    [PRODUCT_INTERVAL.MONTH, t(AppLocales.Admin.Products.Form.IntervalMonthly)],
+    [PRODUCT_INTERVAL.YEAR, t(AppLocales.Admin.Products.Form.IntervalYearly)],
+  ]);
+  const configuredIntervals =
+    config?.intervals && config.intervals.length > 0
+      ? config.intervals
+      : [
+          PRODUCT_INTERVAL.DAY,
+          PRODUCT_INTERVAL.WEEK,
+          PRODUCT_INTERVAL.MONTH,
+          PRODUCT_INTERVAL.YEAR,
+        ];
+  const intervalOptions = [PRODUCT_INTERVAL.ONE_TIME, ...configuredIntervals].map(
+    (interval) => ({
+      value: interval,
+      label:
+        intervalLabelByValue.get(interval) ??
+        interval.charAt(0).toUpperCase() + interval.slice(1),
+    }),
+  );
 
   const updateValue = (
     field: keyof IAdminProductFormValues,
@@ -117,12 +170,13 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
 
     setPriceMode(nextMode);
     setPriceError("");
+    const floor = minLimit ?? 0;
     const nextSmallest =
       nextMode === PRODUCT_TYPE.FREE
         ? 0
-        : values.unit_amount >= minLimit
+        : values.unit_amount > 0 && values.unit_amount >= floor
           ? values.unit_amount
-          : Math.max(initialValues.unit_amount, minLimit);
+          : Math.max(initialValues.unit_amount, floor);
 
     setMajorAmount(toMajorUnits(nextSmallest, values.currency));
     setValues((current) => ({
@@ -156,7 +210,7 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
       ? 0
       : toSmallestUnits(majorAmount, values.currency);
 
-    if (!isFree && smallestAmount < minLimit) {
+    if (!isFree && minLimit !== null && smallestAmount < minLimit) {
       setPriceError(
         t(AppLocales.Admin.Products.Form.MinPriceError, {
           amount: minLimit,
@@ -311,7 +365,11 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
         <div className="flex flex-col">
           <NumberInput
             label={t(AppLocales.Admin.Products.Form.PriceLabel)}
-            min={isFree ? 0 : toMajorUnits(minLimit, values.currency)}
+            min={
+              isFree || minLimit === null
+                ? 0
+                : toMajorUnits(minLimit, values.currency)
+            }
             step={getCurrencyDecimals(values.currency) === 0 ? 1 : 0.01}
             value={isFree ? 0 : majorAmount}
             required={!isFree}
@@ -319,7 +377,7 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
             allowDecimals={getCurrencyDecimals(values.currency) > 0}
             error={priceError}
             helperText={
-              isFree
+              isFree || minLimit === null
                 ? undefined
                 : t(AppLocales.Admin.Products.Form.MinPriceHelper, {
                     amount: minLimit,
@@ -328,12 +386,19 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
             }
             onChange={(val) => {
               const nextMajor = val ?? 0;
+              const nextSmallest = toSmallestUnits(nextMajor, values.currency);
               setMajorAmount(nextMajor);
-              updateValue(
-                "unit_amount",
-                toSmallestUnits(nextMajor, values.currency),
-              );
-              if (priceError) setPriceError("");
+              updateValue("unit_amount", nextSmallest);
+              if (!isFree && minLimit !== null && nextSmallest < minLimit) {
+                setPriceError(
+                  t(AppLocales.Admin.Products.Form.MinPriceError, {
+                    amount: minLimit,
+                    formatted: `${toMajorUnits(minLimit, values.currency)} ${values.currency.toUpperCase()}`,
+                  }),
+                );
+              } else if (priceError) {
+                setPriceError("");
+              }
             }}
           />
           {!isFree && (
@@ -361,9 +426,9 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
           disabled={isEditMode}
           onValueChange={(val) => {
             updateValue("currency", val);
-            const nextMin = getStripeMinimumAmount(val);
+            const nextMin = resolveStripeMinimumAmount(val, config);
             const currentSmallest = toSmallestUnits(majorAmount, val);
-            if (currentSmallest < nextMin) {
+            if (nextMin !== null && currentSmallest < nextMin) {
               const defaultMajor = toMajorUnits(nextMin, val);
               setMajorAmount(defaultMajor);
               updateValue("unit_amount", nextMin);
@@ -372,10 +437,7 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
             }
             if (priceError) setPriceError("");
           }}
-          options={PAYMENT_CURRENCY_OPTIONS.map((opt) => ({
-            value: opt.value,
-            label: opt.label,
-          }))}
+          options={currencyOptions}
         />
 
         <div>
@@ -390,28 +452,7 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
             onValueChange={(val) =>
               updateValue("interval", val as AdminProductInterval)
             }
-            options={[
-              {
-                value: PRODUCT_INTERVAL.ONE_TIME,
-                label: t(AppLocales.Admin.Products.Form.IntervalOneTime),
-              },
-              {
-                value: PRODUCT_INTERVAL.DAY,
-                label: t(AppLocales.Admin.Products.Form.IntervalDaily),
-              },
-              {
-                value: PRODUCT_INTERVAL.WEEK,
-                label: t(AppLocales.Admin.Products.Form.IntervalWeekly),
-              },
-              {
-                value: PRODUCT_INTERVAL.MONTH,
-                label: t(AppLocales.Admin.Products.Form.IntervalMonthly),
-              },
-              {
-                value: PRODUCT_INTERVAL.YEAR,
-                label: t(AppLocales.Admin.Products.Form.IntervalYearly),
-              },
-            ]}
+            options={intervalOptions}
           />
           {isFree && (
             <p className="mt-1 text-caption text-base-content opacity-60">

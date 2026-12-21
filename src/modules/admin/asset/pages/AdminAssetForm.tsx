@@ -3,6 +3,8 @@ import { iconsLib } from "../../../../assets";
 import { t, AppLocales } from "../../../../locales";
 import { useLoading } from "../../../../contexts/LoadingContext";
 import type { IAsset, IAssetChild } from "../../../../models";
+import { Admin } from "../..";
+import type { IAdminAssetConfig } from "../types";
 import {
   ASSET_TYPE_OPTIONS,
   ASSET_TYPES,
@@ -135,12 +137,42 @@ export const AdminAssetForm: React.FC<IAdminAssetFormProps> = ({
   }, [asset]);
 
   const [alertMessage, setAlertMessage] = useState("");
+  const [assetConfig, setAssetConfig] = useState<IAdminAssetConfig | null>(
+    null,
+  );
   const isChildAsset = Boolean(asset?.parent_asset_id);
 
-  const filteredTypeOptions = useMemo(
-    () => ASSET_TYPE_OPTIONS.filter((opt) => opt.value !== ""),
-    [],
-  );
+  useEffect(() => {
+    let active = true;
+    const loadAssetConfig = async () => {
+      const result = await Admin.AssetController.getAssets({ limit: 1 });
+      if (active && result.success && result.config) {
+        setAssetConfig(result.config);
+      }
+    };
+    void loadAssetConfig();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredTypeOptions = useMemo(() => {
+    const labelMap = new Map<string, string>(
+      ASSET_TYPE_OPTIONS.map((opt) => [opt.value, opt.label]),
+    );
+    const keys =
+      assetConfig?.types && assetConfig.types.length > 0
+        ? assetConfig.types
+        : ASSET_TYPE_OPTIONS.filter((opt) => opt.value !== "").map(
+            (opt) => opt.value,
+          );
+    return keys.map((key) => ({
+      value: key,
+      label:
+        labelMap.get(key) ||
+        key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    }));
+  }, [assetConfig]);
 
   const totalSize = useMemo(
     () => fileItems.reduce((acc, item) => acc + item.file.size, 0),
@@ -167,13 +199,29 @@ export const AdminAssetForm: React.FC<IAdminAssetFormProps> = ({
     const oversizedFiles: string[] = [];
 
     for (const f of newFiles) {
-      const isVideo = f.type.startsWith("video/");
-      const sizeLimit = isVideo
-        ? UPLOAD_SIZE_LIMITS.MAX_VIDEO_BYTES
-        : UPLOAD_SIZE_LIMITS.MAX_NON_VIDEO_BYTES;
+      const ext = f.name.includes(".")
+        ? f.name.split(".").pop()?.toLowerCase() || ""
+        : "";
+      const isVideo =
+        f.type.startsWith("video/") ||
+        Boolean(ext && assetConfig?.extensions.video.includes(ext));
+      const isAudio =
+        f.type.startsWith("audio/") ||
+        Boolean(ext && assetConfig?.extensions.audio.includes(ext));
+      const isImage =
+        f.type.startsWith("image/") ||
+        Boolean(ext && assetConfig?.extensions.image.includes(ext));
       const limitMb = isVideo
-        ? UPLOAD_SIZE_LIMITS.MAX_VIDEO_SIZE_MB
-        : UPLOAD_SIZE_LIMITS.MAX_NON_VIDEO_SIZE_MB;
+        ? (assetConfig?.max_size_mb.video ?? UPLOAD_SIZE_LIMITS.MAX_VIDEO_SIZE_MB)
+        : isAudio
+          ? (assetConfig?.max_size_mb.audio ??
+            UPLOAD_SIZE_LIMITS.MAX_NON_VIDEO_SIZE_MB)
+          : isImage
+            ? (assetConfig?.max_size_mb.image ??
+              UPLOAD_SIZE_LIMITS.MAX_NON_VIDEO_SIZE_MB)
+            : (assetConfig?.max_size_mb.other ??
+              UPLOAD_SIZE_LIMITS.MAX_NON_VIDEO_SIZE_MB);
+      const sizeLimit = limitMb * 1024 * 1024;
 
       if (f.size > sizeLimit) {
         oversizedFiles.push(`${f.name} (>${limitMb}MB)`);

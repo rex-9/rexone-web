@@ -205,7 +205,7 @@ export const AdminLogDetailPage: React.FC = () => {
                 <StatusBadge
                   status={log.severity}
                   variant={
-                    log.severity === ADMIN_LOG_SEVERITY.FATAL ||
+                    log.severity === ADMIN_LOG_SEVERITY.CRITICAL ||
                     log.severity === ADMIN_LOG_SEVERITY.ERROR
                       ? BadgeVariants.ERROR
                       : BadgeVariants.WARNING

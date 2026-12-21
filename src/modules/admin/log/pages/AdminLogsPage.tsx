@@ -25,7 +25,7 @@ import {
 } from "../../../../design";
 import { ButtonSizes, ButtonVariants } from "../../../../design/constants";
 import { DateTime, DateTimeFormats } from "../../../../design";
-import type { IAdminLog } from "../types";
+import type { IAdminLog, IAdminLogConfig } from "../types";
 import {
   AdminPagination,
   AdminState,
@@ -85,6 +85,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
 
   const [logs, setLogs] = useState<IAdminLog[]>([]);
   const [pagination, setPagination] = useState<IApiPagination | null>(null);
+  const [logConfig, setLogConfig] = useState<IAdminLogConfig | null>(null);
   const [error, setError] = useState("");
 
   const [discardTarget, setDiscardTarget] = useState<IAdminLog | null>(null);
@@ -154,6 +155,7 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
     if (result.success) {
       setLogs(result.logs);
       setPagination(result.pagination);
+      if (result.config) setLogConfig(result.config);
     } else {
       setError(result.error || t(AppLocales.Admin.Logs.Errors.LoadListFailed));
     }
@@ -438,22 +440,31 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
           containerClassName="w-auto min-w-40"
           value={severityFilter}
           onValueChange={(val) => updateFilters({ severity: val, page: 1 })}
-          options={[
-            {
-              value: "",
-              label: t(AppLocales.Admin.Logs.Filters.AllSeverities),
-            },
-            { value: "error", label: t(AppLocales.Admin.Logs.Filters.Error) },
-            {
-              value: "warning",
-              label: t(AppLocales.Admin.Logs.Filters.Warning),
-            },
-            { value: "info", label: t(AppLocales.Admin.Logs.Filters.Low) },
-            {
-              value: "critical",
-              label: t(AppLocales.Admin.Logs.Filters.Fatal),
-            },
-          ]}
+          options={(() => {
+            const labels: Record<string, string> = {
+              debug: "Debug",
+              error: t(AppLocales.Admin.Logs.Filters.Error),
+              warning: t(AppLocales.Admin.Logs.Filters.Warning),
+              info: t(AppLocales.Admin.Logs.Filters.Low),
+              critical: t(AppLocales.Admin.Logs.Filters.Fatal),
+            };
+            const keys =
+              logConfig?.severities && logConfig.severities.length > 0
+                ? logConfig.severities
+                : ["debug", "info", "warning", "error", "critical"];
+            return [
+              {
+                value: "",
+                label: t(AppLocales.Admin.Logs.Filters.AllSeverities),
+              },
+              ...keys.map((key) => ({
+                value: key,
+                label:
+                  labels[key] ||
+                  key.charAt(0).toUpperCase() + key.slice(1),
+              })),
+            ];
+          })()}
         />
 
         <Dropdown
@@ -461,15 +472,29 @@ export const AdminLogsPage: React.FC<IAdminLogsPageProps> = ({
           containerClassName="w-auto min-w-40"
           value={platformFilter}
           onValueChange={(val) => updateFilters({ platform: val, page: 1 })}
-          options={[
-            { value: "", label: t(AppLocales.Admin.Logs.Filters.AllPlatforms) },
-            { value: "web", label: t(AppLocales.Admin.Logs.Filters.Web) },
-            { value: "ios", label: t(AppLocales.Admin.Logs.Filters.Ios) },
-            {
-              value: "android",
-              label: t(AppLocales.Admin.Logs.Filters.Android),
-            },
-          ]}
+          options={(() => {
+            const labels: Record<string, string> = {
+              web: t(AppLocales.Admin.Logs.Filters.Web),
+              ios: t(AppLocales.Admin.Logs.Filters.Ios),
+              android: t(AppLocales.Admin.Logs.Filters.Android),
+            };
+            const keys =
+              logConfig?.platforms && logConfig.platforms.length > 0
+                ? logConfig.platforms
+                : ["web", "ios", "android"];
+            return [
+              {
+                value: "",
+                label: t(AppLocales.Admin.Logs.Filters.AllPlatforms),
+              },
+              ...keys.map((key) => ({
+                value: key,
+                label:
+                  labels[key] ||
+                  key.charAt(0).toUpperCase() + key.slice(1),
+              })),
+            ];
+          })()}
         />
       </div>
 

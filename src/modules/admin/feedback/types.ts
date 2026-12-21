@@ -44,6 +44,12 @@ export interface IUpdateFeedbackPayload {
   admin_notes?: string;
 }
 
+export interface IAdminFeedbackConfig {
+  statuses: string[];
+  categories: string[];
+  priorities: string[];
+}
+
 export interface IAdminFeedbackFilters {
   page?: number;
   limit?: number;

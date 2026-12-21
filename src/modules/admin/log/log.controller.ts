@@ -1,21 +1,28 @@
 import AdminLogService from "./log.service";
 import { parsePagyList, parseRecord, getApiError } from "../../../services/api.service";
 import type { IApiPagination } from "../../../models";
-import type { IAdminLog, IAdminLogFilters } from "./types";
+import type { IAdminLog, IAdminLogConfig, IAdminLogFilters } from "./types";
 
 class AdminLogController {
   async getLogs(params?: IAdminLogFilters): Promise<{
     success: boolean;
     logs: IAdminLog[];
     pagination: IApiPagination | null;
+    config?: IAdminLogConfig;
     error?: string;
   }> {
     const response = await AdminLogService.getLogs(params);
-    const { status } = response.data || {};
+    const { status, meta } = response.data || {};
 
     if (status?.success) {
       const { records, pagination } = parsePagyList<IAdminLog>(response);
-      return { success: true, logs: records, pagination };
+      const rawMeta = meta as { config?: IAdminLogConfig } | undefined;
+      return {
+        success: true,
+        logs: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {

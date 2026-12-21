@@ -82,6 +82,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
   const canUpdate = can(ADMIN_ACTIONS.UPDATE, ADMIN_RESOURCES.SETTINGS);
 
   const [settings, setSettings] = useState<IAdminSetting[]>([]);
+  const [serverCategories, setServerCategories] = useState<string[]>([]);
   const [integrations, setIntegrations] = useState<
     IAdminSettingIntegrationStatus[]
   >([]);
@@ -107,6 +108,7 @@ export const RuntimeSettingsPanel: React.FC = () => {
       const result = await Admin.SettingsController.getSettings();
       if (result.success) {
         setSettings(result.settings);
+        setServerCategories(result.categories || []);
         setIntegrations(result.integrations);
         const nextDrafts: Record<string, string> = {};
         result.settings.forEach((item) => {
@@ -164,12 +166,19 @@ export const RuntimeSettingsPanel: React.FC = () => {
 
   const orderedCategories = useMemo(() => {
     const present = new Set(settings.map((item) => item.category));
+    if (serverCategories.length > 0) {
+      const fromServer = serverCategories.filter((cat) => present.has(cat));
+      const extras = Array.from(present).filter(
+        (cat) => !serverCategories.includes(cat),
+      );
+      return [...fromServer, ...extras];
+    }
     const ordered = SETTING_CATEGORY_ORDER.filter((cat) => present.has(cat));
     const extras = Array.from(present).filter(
       (cat) => !(SETTING_CATEGORY_ORDER as readonly string[]).includes(cat),
     );
     return [...ordered, ...extras];
-  }, [settings]);
+  }, [serverCategories, settings]);
 
   const filteredSettings = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();

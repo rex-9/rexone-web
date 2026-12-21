@@ -53,6 +53,7 @@ const STATUS_VARIANT_MAP: Record<string, BadgeVariant> = {
 
   // Info / New / Primary
   new: BadgeVariants.INFO,
+  reviewed: BadgeVariants.INFO,
   open: BadgeVariants.INFO,
   feature: BadgeVariants.INFO,
   info: BadgeVariants.INFO,

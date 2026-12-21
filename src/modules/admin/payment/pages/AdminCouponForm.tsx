@@ -25,6 +25,7 @@ import ClientPaymentController from "../../../payment/payment.controller";
 import type { ICoupon, IProduct } from "../../../payment/types";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
 import RoleController from "../../role/role.controller";
+import AdminPaymentController from "../payment.controller";
 import type { IAdminRole } from "../../role/types";
 import { COUPON_METADATA_KEYS, COUPON_SYNC_STATUS } from "../constants";
 import type {
@@ -67,6 +68,23 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
   const [active, setActive] = useState(() => Boolean(coupon?.active ?? true));
   const [code, setCode] = useState("");
   const [batchCount, setBatchCount] = useState(10);
+  const [batchCouponLimit, setBatchCouponLimit] = useState(100);
+
+  useEffect(() => {
+    if (isEditMode) return;
+    let activeFlag = true;
+    const loadCouponLimit = async () => {
+      const result = await AdminPaymentController.getCoupons({ limit: 1 });
+      const limit = result.config?.batch_coupon_limit;
+      if (activeFlag && typeof limit === "number" && limit > 0) {
+        setBatchCouponLimit(limit);
+      }
+    };
+    void loadCouponLimit();
+    return () => {
+      activeFlag = false;
+    };
+  }, [isEditMode]);
   const [batchPrefix, setBatchPrefix] = useState("PROMO");
   const [couponType, setCouponType] = useState<TCouponType>(
     COUPON_TYPES.PERCENTAGE,
@@ -226,7 +244,10 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
         .trim()
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, "");
-      const clampedBatchCount = Math.min(Math.max(1, batchCount), 100);
+      const clampedBatchCount = Math.min(
+        Math.max(1, batchCount),
+        batchCouponLimit,
+      );
       await onSubmit({
         kind: "batch",
         payload: {
@@ -353,7 +374,7 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
             <NumberInput
               label={t(AppLocales.Admin.Coupons.Form.BatchCountLabel)}
               min={1}
-              max={100}
+              max={batchCouponLimit}
               step={1}
               allowDecimals={false}
               value={batchCount}

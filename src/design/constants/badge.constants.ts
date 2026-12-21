@@ -36,6 +36,7 @@ export const BadgeStatuses = {
   CANCELED: "canceled",
   PAST_DUE: "past_due",
   NEW: "new",
+  REVIEWED: "reviewed",
   INFO: "info",
   PAUSED: "paused",
 } as const;
@@ -55,11 +56,11 @@ export type BadgePriority =
   (typeof BadgePriorities)[keyof typeof BadgePriorities];
 
 export const BadgeSeverities = {
-  FATAL: "fatal",
+  CRITICAL: "critical",
   ERROR: "error",
-  WARN: "warn",
   WARNING: "warning",
   INFO: "info",
+  DEBUG: "debug",
 } as const;
 
 export type BadgeSeverity =

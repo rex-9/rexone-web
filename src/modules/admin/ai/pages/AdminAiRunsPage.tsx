@@ -152,13 +152,26 @@ export const AdminAiRunsPage: React.FC = () => {
     ];
   })();
 
-  const statusFilterOptions = ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => ({
-        value: o.value,
+  const statusFilterOptions = (() => {
+    const labelMap = new Map<string, string>(
+      ADMIN_AI_RUN_STATUS_OPTIONS.map((o) => [o.value, o.label]),
+    );
+    const dynamicStatuses =
+      config?.run_statuses && config.run_statuses.length > 0
+        ? config.run_statuses
+        : ADMIN_AI_RUN_STATUS_OPTIONS.filter((o) => o.value !== "").map(
+            (o) => o.value,
+          );
+    return [
+      { value: "", label: t(AppLocales.Admin.Ai.Filters.AllStatuses) },
+      ...dynamicStatuses.map((statusKey) => ({
+        value: statusKey,
         label:
-          o.value === ""
-            ? t(AppLocales.Admin.Ai.Filters.AllStatuses)
-            : o.label,
-      }));
+          labelMap.get(statusKey) ||
+          statusKey.charAt(0).toUpperCase() + statusKey.slice(1),
+      })),
+    ];
+  })();
 
   const featureFilterOptions = (() => {
     const presetMap = new Map(

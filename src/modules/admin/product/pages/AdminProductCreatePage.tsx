@@ -1,11 +1,11 @@
 // src/modules/admin/products/pages/AdminProductCreatePage.tsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppRoutes from "../../../../AppRoutes";
 import { useLoading } from "../../../../contexts/LoadingContext";
 import { useToast } from "../../../../contexts/ToastContext";
 import { useDocumentTitle } from "../../../../hooks";
-import { IAdminProductFormValues } from "../types";
+import { IAdminProductConfig, IAdminProductFormValues } from "../types";
 import ProductController from "../product.controller";
 import { AdminProductForm } from "./AdminProductForm";
 import { AlertDialog } from "../../components";
@@ -19,6 +19,22 @@ export const AdminProductCreatePage: React.FC = () => {
   const toast = useToast();
   const { setLoading } = useLoading();
   const [alertMessage, setAlertMessage] = useState("");
+  const [productConfig, setProductConfig] =
+    useState<IAdminProductConfig | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadConfig = async () => {
+      const result = await ProductController.getProducts({ limit: 1 });
+      if (active && result.success && result.config) {
+        setProductConfig(result.config);
+      }
+    };
+    void loadConfig();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (values: IAdminProductFormValues) => {
     setLoading(true, { overlay: false });
@@ -45,6 +61,7 @@ export const AdminProductCreatePage: React.FC = () => {
       />
       <AdminProductForm
         mode={ADMIN_ACTIONS.CREATE}
+        config={productConfig}
         onSubmit={handleSubmit}
         onCancel={() => navigate(AppRoutes.client.protected.admin.PRODUCTS)}
       />

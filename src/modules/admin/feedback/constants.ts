@@ -8,6 +8,7 @@ import { ADMIN_RESOURCES, IAdminPageMeta } from "../constants";
 
 export const ADMIN_FEEDBACK_STATUS = {
   NEW: BadgeStatuses.NEW,
+  REVIEWED: BadgeStatuses.REVIEWED,
   IN_PROGRESS: BadgeStatuses.IN_PROGRESS,
   RESOLVED: BadgeStatuses.RESOLVED,
   CLOSED: BadgeStatuses.CLOSED,

@@ -30,6 +30,7 @@ export interface IProduct {
 export interface ISubscription {
   id: string;
   provider: string;
+  provider_label?: string | null;
   provider_subscription_id: string;
   provider_subscription_item_id?: string | null;
   provider_customer_id?: string | null;
@@ -104,6 +105,7 @@ export interface IPurchase {
   id: string;
 
   provider: string;
+  provider_label?: string | null;
   provider_payment_id: string;
   provider_charge_id?: string | null;
   provider_customer_id?: string | null;

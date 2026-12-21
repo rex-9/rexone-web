@@ -1,13 +1,15 @@
 // src/modules/admin/log/constants.ts
 
 import AppRoutes from "../../../AppRoutes";
+import { BadgeSeverities } from "../../../design/constants";
 import { ADMIN_RESOURCES, IAdminPageMeta } from "../constants";
 
 export const ADMIN_LOG_SEVERITY = {
-  INFO: "info",
-  WARN: "warn",
-  ERROR: "error",
-  FATAL: "fatal",
+  DEBUG: BadgeSeverities.DEBUG,
+  INFO: BadgeSeverities.INFO,
+  WARNING: BadgeSeverities.WARNING,
+  ERROR: BadgeSeverities.ERROR,
+  CRITICAL: BadgeSeverities.CRITICAL,
 } as const;
 
 export type TAdminLogSeverity =

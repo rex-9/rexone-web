@@ -1,5 +1,28 @@
 import type { TStoragePartition } from "./constants";
 
+export interface IAdminAssetConfig {
+  types: string[];
+  child_types: string[];
+  image_types: string[];
+  formats: string[];
+  statuses: string[];
+  sources: string[];
+  extensions: {
+    image: string[];
+    audio: string[];
+    video: string[];
+    doc: string[];
+    zip: string[];
+    subtitle: string[];
+  };
+  max_size_mb: {
+    video: number;
+    audio: number;
+    image: number;
+    other: number;
+  };
+}
+
 export interface IStorageStats {
   provider: string;
   bucket?: string;

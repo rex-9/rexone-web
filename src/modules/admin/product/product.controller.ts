@@ -8,6 +8,7 @@ import {
 import ProductService from "./product.service";
 import {
   IAdminProduct,
+  IAdminProductConfig,
   IAdminProductFormValues,
   IAdminProductListParams,
 } from "./types";
@@ -17,14 +18,21 @@ class ProductController {
     success: boolean;
     products: IAdminProduct[];
     pagination: IApiPagination | null;
+    config?: IAdminProductConfig;
     error?: string;
   }> {
     const response = await ProductService.getProducts(params);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
       const { records, pagination } = parsePagyList<IAdminProduct>(response);
-      return { success: true, products: records, pagination };
+      const rawMeta = meta as { config?: IAdminProductConfig } | undefined;
+      return {
+        success: true,
+        products: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {
@@ -41,15 +49,18 @@ class ProductController {
   async getProduct(id: string): Promise<{
     success: boolean;
     product?: IAdminProduct;
+    config?: IAdminProductConfig;
     error?: string;
   }> {
     const response = await ProductService.getProduct(id);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
+      const rawMeta = meta as { config?: IAdminProductConfig } | undefined;
       return {
         success: true,
         product: parseRecord<IAdminProduct>(data as IJsonApiResource<IAdminProduct>),
+        config: rawMeta?.config,
       };
     }
 
@@ -66,14 +77,21 @@ class ProductController {
     success: boolean;
     products: IAdminProduct[];
     pagination: IApiPagination | null;
+    config?: IAdminProductConfig;
     error?: string;
   }> {
     const response = await ProductService.getDiscardedProducts(params);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
       const { records, pagination } = parsePagyList<IAdminProduct>(response);
-      return { success: true, products: records, pagination };
+      const rawMeta = meta as { config?: IAdminProductConfig } | undefined;
+      return {
+        success: true,
+        products: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {

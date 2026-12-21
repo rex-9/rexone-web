@@ -17,7 +17,7 @@ import {
   DropdownSizes,
 } from "../../../../design/constants";
 import { DateTime, DateTimeFormats, DetailHeader } from "../../../../design";
-import type { IAdminFeedback } from "../types";
+import type { IAdminFeedback, IAdminFeedbackConfig } from "../types";
 import {
   AlertDialog,
   AdminState,
@@ -39,6 +39,8 @@ export const AdminFeedbackDetailPage: React.FC = () => {
   const { setLoading } = useLoading();
 
   const [feedback, setFeedback] = useState<IAdminFeedback | null>(null);
+  const [feedbackConfig, setFeedbackConfig] =
+    useState<IAdminFeedbackConfig | null>(null);
   const [status, setStatus] = useState<string>(ADMIN_FEEDBACK_STATUS.NEW);
   const [priority, setPriority] = useState<string>(
     ADMIN_FEEDBACK_PRIORITY.MEDIUM,
@@ -47,47 +49,55 @@ export const AdminFeedbackDetailPage: React.FC = () => {
   const [error, setError] = useState("");
   const [alertMessage, setAlertMessage] = useState("");
 
-  const statusOptions = [
-      {
-        value: ADMIN_FEEDBACK_STATUS.NEW,
-        label: t(AppLocales.Admin.Feedback.Filters.Open),
-      },
-      {
-        value: ADMIN_FEEDBACK_STATUS.IN_PROGRESS,
-        label: t(AppLocales.Admin.Feedback.Filters.InReview),
-      },
-      {
-        value: ADMIN_FEEDBACK_STATUS.RESOLVED,
-        label: t(AppLocales.Admin.Feedback.Filters.Resolved),
-      },
-      {
-        value: ADMIN_FEEDBACK_STATUS.CLOSED,
-        label: t(AppLocales.Admin.Feedback.Filters.Closed),
-      },
-    ];
+  const statusOptions = (() => {
+    const labels: Record<string, string> = {
+      [ADMIN_FEEDBACK_STATUS.NEW]: t(AppLocales.Admin.Feedback.Filters.Open),
+      [ADMIN_FEEDBACK_STATUS.REVIEWED]: "Reviewed",
+      [ADMIN_FEEDBACK_STATUS.IN_PROGRESS]: t(
+        AppLocales.Admin.Feedback.Filters.InReview,
+      ),
+      [ADMIN_FEEDBACK_STATUS.RESOLVED]: t(
+        AppLocales.Admin.Feedback.Filters.Resolved,
+      ),
+      [ADMIN_FEEDBACK_STATUS.CLOSED]: t(
+        AppLocales.Admin.Feedback.Filters.Closed,
+      ),
+    };
+    const keys =
+      feedbackConfig?.statuses && feedbackConfig.statuses.length > 0
+        ? feedbackConfig.statuses
+        : Object.values(ADMIN_FEEDBACK_STATUS);
+    return keys.map((key) => ({
+      value: key,
+      label:
+        labels[key] ||
+        key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    }));
+  })();
 
-  const priorityOptions = [
-      {
-        value: ADMIN_FEEDBACK_PRIORITY.LOW,
-        label: t(AppLocales.Admin.Feedback.Filters.Low),
-      },
-      {
-        value: ADMIN_FEEDBACK_PRIORITY.MEDIUM,
-        label: t(AppLocales.Admin.Feedback.Filters.Normal),
-      },
-      {
-        value: ADMIN_FEEDBACK_PRIORITY.HIGH,
-        label: t(AppLocales.Admin.Feedback.Filters.High),
-      },
-      {
-        value: ADMIN_FEEDBACK_PRIORITY.URGENT,
-        label: t(AppLocales.Admin.Feedback.Filters.Urgent),
-      },
-      {
-        value: ADMIN_FEEDBACK_PRIORITY.CRITICAL,
-        label: t(AppLocales.Admin.Feedback.Filters.Urgent),
-      },
-    ];
+  const priorityOptions = (() => {
+    const labels: Record<string, string> = {
+      [ADMIN_FEEDBACK_PRIORITY.LOW]: t(AppLocales.Admin.Feedback.Filters.Low),
+      [ADMIN_FEEDBACK_PRIORITY.MEDIUM]: t(
+        AppLocales.Admin.Feedback.Filters.Normal,
+      ),
+      [ADMIN_FEEDBACK_PRIORITY.HIGH]: t(AppLocales.Admin.Feedback.Filters.High),
+      [ADMIN_FEEDBACK_PRIORITY.URGENT]: t(
+        AppLocales.Admin.Feedback.Filters.Urgent,
+      ),
+      [ADMIN_FEEDBACK_PRIORITY.CRITICAL]: "Critical",
+    };
+    const keys =
+      feedbackConfig?.priorities && feedbackConfig.priorities.length > 0
+        ? feedbackConfig.priorities
+        : Object.values(ADMIN_FEEDBACK_PRIORITY);
+    return keys.map((key) => ({
+      value: key,
+      label:
+        labels[key] ||
+        key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+    }));
+  })();
 
   useEffect(() => {
     if (!id) return;
@@ -99,6 +109,7 @@ export const AdminFeedbackDetailPage: React.FC = () => {
 
       if (result.success && result.feedback) {
         setFeedback(result.feedback);
+        if (result.config) setFeedbackConfig(result.config);
         setStatus(result.feedback.status || ADMIN_FEEDBACK_STATUS.NEW);
         setPriority(result.feedback.priority || ADMIN_FEEDBACK_PRIORITY.MEDIUM);
         setAdminNotes(result.feedback.admin_notes || "");

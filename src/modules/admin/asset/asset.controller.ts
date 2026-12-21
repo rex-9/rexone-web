@@ -6,21 +6,28 @@ import {
   parseRecord,
 } from "../../../services/api.service";
 import { ASSET_STATUSES } from "./constants";
-import { IStorageStats } from "./types";
+import { IAdminAssetConfig, IStorageStats } from "./types";
 
 class AssetController {
   async getAssets(params?: Record<string, string | number>): Promise<{
     success: boolean;
     assets: IAsset[];
     pagination: IApiPagination | null;
+    config?: IAdminAssetConfig;
     error?: string;
   }> {
     const response = await Admin.AssetService.getAssets(params);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
       const { records, pagination } = parsePagyList<IAsset>(response);
-      return { success: true, assets: records, pagination };
+      const rawMeta = meta as { config?: IAdminAssetConfig } | undefined;
+      return {
+        success: true,
+        assets: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {
@@ -37,15 +44,18 @@ class AssetController {
   async getAsset(id: string): Promise<{
     success: boolean;
     asset?: IAsset;
+    config?: IAdminAssetConfig;
     error?: string;
   }> {
     const response = await Admin.AssetService.getAsset(id);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
+      const rawMeta = meta as { config?: IAdminAssetConfig } | undefined;
       return {
         success: true,
         asset: parseRecord<IAsset>(data),
+        config: rawMeta?.config,
       };
     }
 
@@ -59,14 +69,21 @@ class AssetController {
     success: boolean;
     assets: IAsset[];
     pagination: IApiPagination | null;
+    config?: IAdminAssetConfig;
     error?: string;
   }> {
     const response = await Admin.AssetService.getDiscardedAssets(params);
-    const { status, data } = response.data || {};
+    const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
       const { records, pagination } = parsePagyList<IAsset>(response);
-      return { success: true, assets: records, pagination };
+      const rawMeta = meta as { config?: IAdminAssetConfig } | undefined;
+      return {
+        success: true,
+        assets: records,
+        pagination,
+        config: rawMeta?.config,
+      };
     }
 
     return {
