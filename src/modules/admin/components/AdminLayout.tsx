@@ -7,7 +7,11 @@ import AppRoutes from "../../../AppRoutes";
 import { iconsLib } from "../../../assets";
 import { Button } from "../../../design/components/button";
 import { ButtonTypes, ButtonVariants, ComponentSizes } from "../../../design/constants";
-import { HeadNavbarBrand } from "../../../design/components/common";
+import {
+  HeadNavbarBrand,
+  Tooltip,
+  TooltipPositions,
+} from "../../../design/components/common";
 import { AdminSidebarNav } from "./AdminSidebarNav";
 import { cn } from "../../../design/helpers";
 import { t, AppLocales } from "../../../locales";
@@ -20,6 +24,7 @@ interface IAdminLayoutProps {
 export const AdminLayout: React.FC<IAdminLayoutProps> = ({ children }) => {
   const { isCollapsed, isMobileOpen, toggleCollapse, closeMobile } =
     useAdminSidebar();
+  const effectiveCollapsed = isCollapsed && !isMobileOpen;
   const settingsLabel = t(AppLocales.Admin.Nav.Items.Settings);
 
   const sidebar = (
@@ -34,10 +39,10 @@ export const AdminLayout: React.FC<IAdminLayoutProps> = ({ children }) => {
       <div
         className={cn(
           "flex h-16 items-center border-b border-glass-border/50 transition-all duration-300",
-          isCollapsed ? "px-3 justify-center" : "px-4 justify-between",
+          effectiveCollapsed ? "px-3 justify-center" : "px-4 justify-between",
         )}
       >
-        {!isCollapsed && (
+        {!effectiveCollapsed && (
           <HeadNavbarBrand
             isAdmin
             className="min-w-0 flex-1 truncate"
@@ -83,49 +88,55 @@ export const AdminLayout: React.FC<IAdminLayoutProps> = ({ children }) => {
       <div className="flex min-h-0 flex-1 flex-col">
         <AdminSidebarNav
           onNavigate={closeMobile}
-          isCollapsed={isCollapsed}
+          isCollapsed={effectiveCollapsed}
         />
 
         <div
           className={cn(
             "border-t border-glass-border transition-all duration-300",
-            isCollapsed ? "p-2" : "p-3",
+            effectiveCollapsed ? "p-2" : "p-3",
           )}
         >
-          <NavLink
-            to={AppRoutes.client.protected.admin.SETTINGS}
-            onClick={closeMobile}
-            title={settingsLabel}
-            aria-label={settingsLabel}
-            data-tip={isCollapsed ? settingsLabel : undefined}
-            className={({ isActive }) =>
-              cn(
-                "group flex items-center rounded-xl font-medium transition-all duration-200",
-                isCollapsed
-                  ? "h-10 w-10 mx-auto justify-center p-0 tooltip tooltip-right"
-                  : "h-11 w-full gap-3 px-3 text-body-m justify-start",
-                isActive
-                  ? "bg-glass-card-hover text-primary font-bold shadow-glass-card backdrop-blur-md ring-1 ring-primary/20"
-                  : "bg-glass-card text-base-content/80 shadow-xs backdrop-blur-md hover:border-glass-border-hover hover:bg-glass-card-hover hover:text-base-content hover:shadow-glass-card",
-              )
-            }
+          <Tooltip
+            content={effectiveCollapsed ? settingsLabel : undefined}
+            position={TooltipPositions.RIGHT}
+            floating
+            className={cn(effectiveCollapsed && "w-full justify-center")}
           >
-            {({ isActive }) => (
-              <>
-                <iconsLib.settings
-                  className={cn(
-                    "h-5 w-5 shrink-0 transition-colors",
-                    isActive
-                      ? "text-primary"
-                      : "text-base-content/70 group-hover:text-primary",
+            <NavLink
+              to={AppRoutes.client.protected.admin.SETTINGS}
+              onClick={closeMobile}
+              title={effectiveCollapsed ? undefined : settingsLabel}
+              aria-label={settingsLabel}
+              className={({ isActive }) =>
+                cn(
+                  "group flex items-center rounded-xl font-medium transition-all duration-200",
+                  effectiveCollapsed
+                    ? "h-10 w-10 mx-auto justify-center p-0"
+                    : "h-11 w-full gap-3 px-3 text-body-m justify-start",
+                  isActive
+                    ? "bg-glass-card-hover text-primary font-bold shadow-glass-card backdrop-blur-md ring-1 ring-primary/20"
+                    : "bg-glass-card text-base-content/80 shadow-xs backdrop-blur-md hover:border-glass-border-hover hover:bg-glass-card-hover hover:text-base-content hover:shadow-glass-card",
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <iconsLib.settings
+                    className={cn(
+                      "h-5 w-5 shrink-0 transition-colors",
+                      isActive
+                        ? "text-primary"
+                        : "text-base-content/70 group-hover:text-primary",
+                    )}
+                  />
+                  {!effectiveCollapsed && (
+                    <span className="truncate">{settingsLabel}</span>
                   )}
-                />
-                {!isCollapsed && (
-                  <span className="truncate">{settingsLabel}</span>
-                )}
-              </>
-            )}
-          </NavLink>
+                </>
+              )}
+            </NavLink>
+          </Tooltip>
         </div>
       </div>
     </aside>
@@ -157,7 +168,14 @@ export const AdminLayout: React.FC<IAdminLayoutProps> = ({ children }) => {
         )}
       >
         <main className="min-w-0 flex-1 px-4 pb-10 pt-6 md:px-6">
-          <section className="mx-auto w-full max-w-7xl">{children}</section>
+          <section
+            className={cn(
+              "mx-auto w-full",
+              isCollapsed ? "max-w-none" : "max-w-7xl",
+            )}
+          >
+            {children}
+          </section>
         </main>
       </div>
     </>

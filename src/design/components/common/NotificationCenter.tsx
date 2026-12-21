@@ -252,8 +252,8 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
       }
     }
 
-    // If message has overflow/is long, close dropdown and open detail modal cleanly
-    if (isNotificationOverflowing(item)) {
+    // If message is overflowing or informational (no link), close dropdown and open detail modal cleanly
+    if (isNotificationOverflowing(item) || !item.link?.trim()) {
       setIsOpen(false);
       setDetailNotification(item);
       return;
@@ -566,16 +566,8 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
           detailNotification?.title || t(AppLocales.Notifications.Title)
         }
         footer={
-          <div className="flex items-center justify-end gap-2 w-full">
-            <Button
-              type={ButtonTypes.BUTTON}
-              variant={ButtonVariants.FLAT}
-              size={ComponentSizes.SM}
-              onClick={() => setDetailNotification(null)}
-            >
-              {t(AppLocales.Common.Cancel)}
-            </Button>
-            {detailNotification?.link && (
+          detailNotification?.link?.trim() ? (
+            <div className="flex items-center justify-end w-full">
               <Button
                 type={ButtonTypes.BUTTON}
                 variant={ButtonVariants.PRIMARY}
@@ -585,8 +577,8 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
                 {detailNotification.metadata?.cta_text ||
                   t(AppLocales.Notifications.OpenLink)}
               </Button>
-            )}
-          </div>
+            </div>
+          ) : undefined
         }
       >
         <div className="space-y-4 pt-2">

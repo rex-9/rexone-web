@@ -3,7 +3,13 @@ import { NavLink } from "react-router-dom";
 import { usePermissions } from "../../../hooks";
 import { ADMIN_ACTIONS, ADMIN_NAV_SECTIONS } from "../constants";
 import { cn } from "../../../design/helpers";
-import { Button, ButtonVariants, ComponentSizes } from "../../../design";
+import {
+  Button,
+  ButtonVariants,
+  ComponentSizes,
+  Tooltip,
+  TooltipPositions,
+} from "../../../design";
 import { iconsLib } from "../../../assets";
 import { t } from "../../../locales";
 
@@ -94,47 +100,60 @@ export const AdminSidebarNav: React.FC<IAdminSidebarNavProps> = ({
                     : "grid-rows-[1fr] opacity-100",
                 )}
               >
-                <div className="min-h-0 overflow-hidden">
+                <div
+                  className={cn(
+                    "min-h-0",
+                    !isCollapsed && isSectionCollapsed && "overflow-hidden",
+                  )}
+                >
                   <div className="space-y-1">
                     {section.items.map((item) => {
                       const Icon = item.icon;
                       const label = t(item.labelKey);
                       return (
-                        <NavLink
+                        <Tooltip
                           key={item.to}
-                          to={item.to}
-                          onClick={onNavigate}
-                          title={label}
-                          aria-label={label}
-                          data-tip={isCollapsed ? label : undefined}
-                          className={({ isActive }) =>
-                            cn(
-                              "group flex items-center rounded-xl font-medium transition-all duration-200",
-                              isCollapsed
-                                ? "h-10 w-10 mx-auto justify-center p-0 tooltip tooltip-right"
-                                : "h-11 w-full gap-3 px-3 text-body-m justify-start",
-                              isActive
-                                ? "border border-primary/50 bg-glass-card-hover text-primary font-bold shadow-glass-card backdrop-blur-md ring-1 ring-primary/20"
-                                : "border border-glass-border/50 bg-glass-card text-base-content/80 shadow-xs backdrop-blur-md hover:border-glass-border-hover hover:bg-glass-card-hover hover:text-base-content hover:shadow-glass-card",
-                            )
-                          }
-                        >
-                          {({ isActive }) => (
-                            <>
-                              <Icon
-                                className={cn(
-                                  "h-5 w-5 shrink-0 transition-colors",
-                                  isActive
-                                    ? "text-primary"
-                                    : "text-base-content/70 group-hover:text-primary",
-                                )}
-                              />
-                              {!isCollapsed && (
-                                <span className="truncate">{label}</span>
-                              )}
-                            </>
+                          content={isCollapsed ? label : undefined}
+                          position={TooltipPositions.RIGHT}
+                          floating
+                          className={cn(
+                            isCollapsed && "w-full justify-center",
                           )}
-                        </NavLink>
+                        >
+                          <NavLink
+                            to={item.to}
+                            onClick={onNavigate}
+                            title={isCollapsed ? undefined : label}
+                            aria-label={label}
+                            className={({ isActive }) =>
+                              cn(
+                                "group flex items-center rounded-xl font-medium transition-all duration-200",
+                                isCollapsed
+                                  ? "h-10 w-10 mx-auto justify-center p-0"
+                                  : "h-11 w-full gap-3 px-3 text-body-m justify-start",
+                                isActive
+                                  ? "border border-primary/50 bg-glass-card-hover text-primary font-bold shadow-glass-card backdrop-blur-md ring-1 ring-primary/20"
+                                  : "border border-glass-border/50 bg-glass-card text-base-content/80 shadow-xs backdrop-blur-md hover:border-glass-border-hover hover:bg-glass-card-hover hover:text-base-content hover:shadow-glass-card",
+                              )
+                            }
+                          >
+                            {({ isActive }) => (
+                              <>
+                                <Icon
+                                  className={cn(
+                                    "h-5 w-5 shrink-0 transition-colors",
+                                    isActive
+                                      ? "text-primary"
+                                      : "text-base-content/70 group-hover:text-primary",
+                                  )}
+                                />
+                                {!isCollapsed && (
+                                  <span className="truncate">{label}</span>
+                                )}
+                              </>
+                            )}
+                          </NavLink>
+                        </Tooltip>
                       );
                     })}
                   </div>

@@ -45,6 +45,8 @@ const SENSITIVE_AUTH_QUERY_KEY_SET = new Set<string>(
   SENSITIVE_AUTH_QUERY_KEYS,
 );
 
+const AUTH_STEP_VALUE_SET = new Set<string>(Object.values(DialogAuthSteps));
+
 // Map steps to their previous step
 const stepHistory: Record<string, TAuthStep | null> = {
   [DialogAuthSteps.INITIAL]: null,
@@ -81,11 +83,16 @@ export const AuthDialog: React.FC = () => {
     );
     const hasAuthDialog =
       searchParams.get(DialogParams.DIALOG) === DialogParams.AUTH;
+    const hasAuthStep =
+      hasAuthDialog ||
+      AUTH_STEP_VALUE_SET.has(searchParams.get(DialogParams.STEP) ?? "");
     const hasAuthParams =
       isAuthenticated &&
-      AUTH_QUERY_KEYS.some((key) =>
-        key === DialogParams.DIALOG ? hasAuthDialog : searchParams.has(key),
-      );
+      AUTH_QUERY_KEYS.some((key) => {
+        if (key === DialogParams.DIALOG) return hasAuthDialog;
+        if (key === DialogParams.STEP) return hasAuthStep;
+        return searchParams.has(key);
+      });
 
     if (!hasSensitiveParams && !hasAuthParams) return;
 
@@ -96,6 +103,7 @@ export const AuthDialog: React.FC = () => {
 
     keysToDelete.forEach((key) => {
       if (key === DialogParams.DIALOG && !hasAuthDialog) return;
+      if (key === DialogParams.STEP && !hasAuthStep) return;
       params.delete(key);
     });
 
@@ -108,8 +116,12 @@ export const AuthDialog: React.FC = () => {
     AtomService.remove(StorageKeys.CONTINUE_URL);
     const params = new URLSearchParams(searchParams);
     const hasAuthDialog = params.get(DialogParams.DIALOG) === DialogParams.AUTH;
+    const hasAuthStep =
+      hasAuthDialog ||
+      AUTH_STEP_VALUE_SET.has(params.get(DialogParams.STEP) ?? "");
     AUTH_QUERY_KEYS.forEach((key) => {
       if (key === DialogParams.DIALOG && !hasAuthDialog) return;
+      if (key === DialogParams.STEP && !hasAuthStep) return;
       params.delete(key);
     });
     setSearchParams(params, { replace: true });
