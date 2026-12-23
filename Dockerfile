@@ -8,9 +8,10 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
-# Install dependencies first for better Docker cache utilization
+# Install dependencies first for better Docker cache utilization.
+# Force devDependencies install even if Coolify injects build-time NODE_ENV=production.
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --include=dev
 
 # Pass Vite environment build arguments
 ARG VITE_REACT_APP_NAME="rexone.me"
