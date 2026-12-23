@@ -655,10 +655,11 @@ _Version resolution_: Core maps `app_version` to a matching `Client::Version` re
     - **With Coupon**: Validates coupon upfront against product restrictions, expiration, and user limits. Following successful store verification, applies coupon via `CouponService.apply_to_checkout!` under pessimistic lock (`user.lock!`), creating `Payment::UserCoupon`, incrementing usage, and returning coupon metadata in the response.
     - **100% Free Coupon**: Bypasses native app store sheets entirely and provisions access instantly.
   - Core broadcasts real-time WebSocket events (`payment_success` / `subscription_created`) across connected Web and Mobile clients.
-- **Silent Mobile Integration & Dual Checkout Toggle**:
-  - Mobile features `PaymentConfig.enableInAppPurchases = false` by default, ensuring developers without app store merchant setups can run the app without errors or native store channel initialization.
-  - When `enableInAppPurchases = false`, mobile exclusively displays Stripe web checkout on all platforms.
-  - When `enableInAppPurchases = true`, mobile dynamically resolves native store SKUs (`googlePlayProductId` on Android, `appStoreProductId` on iOS), displaying native store checkout alongside optional card checkout when `supportsStripe` is true.
+- **Canonical Money Formatting & Decimal Scaling SSOT**:
+  - Core (`MoneyService`), Web (`src/helpers/money.helper.ts`), and Mobile (`MoneyHelper`) share identical currency decimal tables (`ZERO_DECIMAL_CURRENCIES` including `mmk`, `jpy`, `krw`, `vnd`; `THREE_DECIMAL_CURRENCIES` including `kwd`, `bhd`, `jod`, `omr`, `tnd`; 2 decimals default) with zero scattered `/ 100` scaling hardcodes.
+- **Strict Platform IAP Runtime Flags & Cross-Provider Subscription Protection**:
+  - Runtime settings expose `payment.iap_ios_enabled` and `payment.iap_android_enabled` (no redundant `payment.iap_enforce_on_ios` flag). When enabled for a mobile OS, that platform strictly uses native Store IAP only, while Web continues using Stripe.
+  - Web fetches active subscriptions across all providers (`stripe`, `app_store`, `google_play`), surfaces active external-catalog plans in a top banner, prevents accidental double-subscription across recurring products and providers, and directs store-managed subscriptions to Apple App Store or Google Play settings rather than Stripe cancellation.
 
 ### 9. Return-After-Auth Protocol & Universal Deep Linking (`rexone://`)
 

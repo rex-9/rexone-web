@@ -1,6 +1,7 @@
 // src/modules/landing/components/FeatureShowcase.tsx
 
 import React, { useState, useMemo } from "react";
+import AppConfig from "../../../AppConfig";
 import { iconsLib } from "../../../assets";
 import { Button, ButtonVariants, ComponentSizes, SearchInput } from "../../../design";
 
@@ -651,8 +652,7 @@ const MASTER_FEATURES: IMasterFeature[] = [
     core: false,
     web: true,
     mobile: true,
-    description:
-      "Universal URI scheme (rexone://) and safe continue URL auth routing with backstack preservation.",
+    description: `Universal URI scheme (${AppConfig.APP_DEEP_LINK_SCHEME}://) and safe continue URL auth routing with backstack preservation.`,
   },
   {
     id: "client-dual-app-architecture",

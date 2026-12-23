@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import AppConfig from "../../../AppConfig";
 import { icons, iconsLib, images } from "../../../assets";
 import AppRoutes from "../../../AppRoutes";
 import {
@@ -120,7 +121,7 @@ export const LegalLayout: React.FC<ILegalLayoutProps> = ({
           <TextLink
             to={AppRoutes.client.public.ROOT}
             className="flex items-center gap-3 no-underline select-none group text-base-content! hover:no-underline"
-            aria-label="Return to RexOne Home"
+            aria-label={`Return to ${AppConfig.APP_NAME} Home`}
           >
             <Asset
               asset={icons.logo}
@@ -128,7 +129,7 @@ export const LegalLayout: React.FC<ILegalLayoutProps> = ({
             />
             <div className="flex items-center gap-2">
               <span className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-glow-white [text-shadow:0_0_7px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.85),0_0_30px_rgba(var(--color-primary-rgb),0.5)]">
-                RexOne
+                {AppConfig.APP_NAME}
               </span>
               <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-primary/15 text-primary-light border border-primary/30">
                 Legal
@@ -210,7 +211,7 @@ export const LegalLayout: React.FC<ILegalLayoutProps> = ({
         {/* Document Header Hero */}
         <div className="mb-8 sm:mb-12 text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary-light text-xs font-semibold tracking-wider uppercase drop-shadow-[0_0_8px_rgba(var(--color-primary-rgb),0.4)]">
-            <span>RexOne Covenant & Legal</span>
+            <span>{AppConfig.APP_NAME} Covenant &amp; Legal</span>
             <span className="text-primary/50">•</span>
             <span>{lastUpdated}</span>
           </div>

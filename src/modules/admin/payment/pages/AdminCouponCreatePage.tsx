@@ -12,6 +12,7 @@ import { COUPON_TYPES } from "../../../payment/constants";
 import type { ICoupon } from "../../../payment/types";
 import { PageHeader } from "../../components";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
+import { formatMoney } from "../../../../helpers";
 import PaymentController from "../payment.controller";
 import {
   AdminCouponForm,
@@ -185,7 +186,7 @@ export const AdminCouponCreatePage: React.FC = () => {
                 <span className="text-base-content/60">
                   {c.coupon_type === COUPON_TYPES.PERCENTAGE
                     ? `${c.amount}% off`
-                    : `$${(c.amount / 100).toFixed(2)}`}
+                    : formatMoney(c.amount, c.currency)}
                 </span>
               </div>
             ))}

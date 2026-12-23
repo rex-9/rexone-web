@@ -13,6 +13,8 @@ import { IAnalyticsTimeSeriesPoint } from "../types";
 import { formatUtcToLocalLabel } from "../helpers/analyticsDate.helper";
 import { ANALYTICS_GRAINS, type TAnalyticsGrain } from "../../constants";
 import { ANALYTICS_COLORS } from "../constants";
+import { PAYMENT_CURRENCIES } from "../../../payment/constants";
+import { formatMajorMoney } from "../../../../helpers";
 
 interface IRevenueChartProps {
   data: IAnalyticsTimeSeriesPoint[];
@@ -65,7 +67,11 @@ export const RevenueChart: React.FC<IRevenueChartProps> = ({
               tickLine={false}
               axisLine={false}
               tick={{ fill: "currentColor", fontSize: 12, opacity: 0.6 }}
-              tickFormatter={(value) => `$${value}`}
+              tickFormatter={(value) =>
+                formatMajorMoney(Number(value), PAYMENT_CURRENCIES.USD, {
+                  decimals: 0,
+                })
+              }
             />
             <Tooltip
               content={({ active, payload, label }) => {
@@ -81,11 +87,11 @@ export const RevenueChart: React.FC<IRevenueChartProps> = ({
                         {formattedLabel}
                       </p>
                       <p className="mt-1 text-body-m font-bold text-primary">
-                        ${item.revenue.toFixed(2)} USD
+                        {formatMajorMoney(item.revenue, PAYMENT_CURRENCIES.USD)}
                       </p>
                       {typeof item.discounts === "number" && item.discounts > 0 ? (
                         <p className="text-caption text-emerald-500 font-medium">
-                          -${item.discounts.toFixed(2)} in discounts
+                          -{formatMajorMoney(item.discounts, PAYMENT_CURRENCIES.USD)} in discounts
                         </p>
                       ) : null}
                       <p className="text-caption text-base-content opacity-70">

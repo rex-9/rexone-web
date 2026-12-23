@@ -27,9 +27,10 @@ describe("formatAiCost", () => {
 });
 
 describe("formatAiRatePerMillion", () => {
-  it("formats sub-dollar rates with 3 decimals and >= $1 rates with 2 decimals", () => {
+  it("formats sub-dollar rates with 3 decimals, >= $1 rates with 2 decimals, and >= $1,000 with comma grouping", () => {
     expect(formatAiRatePerMillion(0.14)).toBe("$0.140 / 1M");
     expect(formatAiRatePerMillion(2.5)).toBe("$2.50 / 1M");
+    expect(formatAiRatePerMillion(1250)).toBe("$1,250.00 / 1M");
     expect(formatAiRatePerMillion(null)).toBe("-");
   });
 });

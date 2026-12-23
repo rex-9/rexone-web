@@ -54,14 +54,10 @@ export const PaymentMobileReturnPage: React.FC = () => {
         <h1 className="text-2xl font-bold font-primary text-base-content">
           {t(titleKey)}
         </h1>
-        <p className="text-body-m text-base-content/70">
-          {t(descKey, { appName: AppConfig.APP_NAME })}
-        </p>
+        <p className="text-body-m text-base-content/70">{t(descKey)}</p>
         <div className="pt-2">
           <Button variant={ButtonVariants.PRIMARY} href={deepLink} fullWidth>
-            {t(AppLocales.Payment.MobileReturnCta, {
-              appName: AppConfig.APP_NAME,
-            })}
+            {t(AppLocales.Payment.MobileReturnCta)}
           </Button>
         </div>
       </div>

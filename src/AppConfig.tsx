@@ -1,6 +1,6 @@
 // src/AppConfig.tsx
 // ==============================================================================
-// 🏛️ RexOne Web Centralized Application Configuration (Law U2 & Law U14)
+// RexOne Web Centralized Application Configuration (Law U2 & Law U12)
 // ==============================================================================
 // Zero Fallback Security Boot Guard: Environment variables must be explicitly
 // defined across all environments (dev, UAT, production). Missing variables
@@ -8,27 +8,79 @@
 // ==============================================================================
 
 function requireEnv(key: string): string {
-  const val = (import.meta.env[key] as string | undefined)?.trim();
-  if (val && val.length > 0) {
-    return val;
+  const value = (import.meta.env[key] as string | undefined)?.trim();
+  if (value && value.length > 0) {
+    return value;
   }
 
-  const errorMsg = `🚨 [Security Boot Guard]: Missing required environment variable '${key}'. Please define it in your .env file.`;
-  console.error(errorMsg);
-  throw new Error(errorMsg);
+  const errorMessage = `Missing required environment variable '${key}'. Please define it in your .env file.`;
+  console.error(errorMessage);
+  throw new Error(errorMessage);
 }
 
 function optionalEnv(key: string): string {
   return (import.meta.env[key] as string | undefined)?.trim() || "";
 }
 
+export interface IBrandWordmarkParts {
+  primary: string;
+  accent: string;
+}
+
+/**
+ * Splits a display brand name into leading and accented wordmark segments.
+ * Multi-word names accent the final word; single-word PascalCase names
+ * (for example "RexOne") split at the last lowercase-to-uppercase boundary.
+ */
+export function splitBrandWordmark(brandName: string): IBrandWordmarkParts {
+  const normalized = brandName.trim().replace(/\s+/g, " ");
+  if (!normalized) {
+    return { primary: "", accent: "" };
+  }
+
+  const words = normalized.split(" ");
+  if (words.length > 1) {
+    return {
+      primary: words.slice(0, -1).join(" "),
+      accent: words[words.length - 1],
+    };
+  }
+
+  const singleWord = words[0];
+  let splitIndex = -1;
+  for (let index = 1; index < singleWord.length; index += 1) {
+    const previousChar = singleWord[index - 1];
+    const currentChar = singleWord[index];
+    const isPreviousLower = previousChar >= "a" && previousChar <= "z";
+    const isCurrentUpper = currentChar >= "A" && currentChar <= "Z";
+    if (isPreviousLower && isCurrentUpper) {
+      splitIndex = index;
+    }
+  }
+
+  if (splitIndex > 0) {
+    return {
+      primary: singleWord.slice(0, splitIndex),
+      accent: singleWord.slice(splitIndex),
+    };
+  }
+
+  return { primary: singleWord, accent: "" };
+}
+
 class AppConfig {
   static readonly IS_DEV = Boolean(import.meta.env.DEV);
   static readonly NODE_ENV = import.meta.env.NODE_ENV;
-  static readonly APP_NAME = requireEnv("VITE_REACT_APP_NAME");
+
+  // Canonical 2-Constant Brand SSOT:
+  // 1. APP_NAME: Human-facing display brand name (UI copy, titles, locales).
+  // 2. APP_SLUG: Technical brand identifier (cache keys, deep links, origins, filenames).
+  static readonly APP_NAME = optionalEnv("VITE_REACT_APP_NAME") || "RexOne";
+  static readonly APP_SLUG = optionalEnv("VITE_APP_SLUG") || "rexone";
+
+  // Defaults to APP_SLUG so display rebranding never breaks native deep links.
   static readonly APP_DEEP_LINK_SCHEME =
-    optionalEnv("VITE_APP_DEEP_LINK_SCHEME") ||
-    AppConfig.APP_NAME.toLowerCase().replace(/[^a-z0-9]/g, "");
+    optionalEnv("VITE_APP_DEEP_LINK_SCHEME") || AppConfig.APP_SLUG;
 
   // Public OAuth Credentials
   static readonly GOOGLE_CLIENT_ID = optionalEnv(

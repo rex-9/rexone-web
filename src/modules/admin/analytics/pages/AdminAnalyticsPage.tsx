@@ -19,6 +19,8 @@ import { ISelectedPeriodOption } from "../components/AnalyticsPeriodSelector";
 import { calculateUtcRangeForPreset } from "../helpers/analyticsDate.helper";
 import { useAnalytics } from "../hooks/useAnalytics";
 import { t, AppLocales } from "../../../../locales";
+import { formatMajorMoney } from "../../../../helpers";
+import { PAYMENT_CURRENCIES } from "../../../payment/constants";
 
 export const AdminAnalyticsPage: React.FC = () => {
   const navigate = useNavigate();
@@ -126,13 +128,10 @@ export const AdminAnalyticsPage: React.FC = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <AdminKpiCard
           title={t(AppLocales.Admin.Analytics.Kpis.TotalRevenue)}
-          value={`$${kpis.period_revenue.toLocaleString(undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })}`}
+          value={formatMajorMoney(kpis.period_revenue, PAYMENT_CURRENCIES.USD)}
           deltaPct={kpis.revenue_delta_pct}
           icon={iconsLib.banknotes}
-          subtitle={`All-time: $${kpis.total_revenue.toLocaleString()}`}
+          subtitle={`All-time: ${formatMajorMoney(kpis.total_revenue, PAYMENT_CURRENCIES.USD)}`}
           onClick={() =>
             navigate(AppRoutes.client.protected.admin.PURCHASES)
           }
@@ -214,7 +213,7 @@ export const AdminAnalyticsPage: React.FC = () => {
             </p>
           </div>
           <span className="rounded-lg bg-emerald-500/10 px-2 py-1 text-caption font-semibold text-emerald-500">
-            -${((kpis.period_discounts ?? 0)).toFixed(2)}
+            -{formatMajorMoney(kpis.period_discounts ?? 0, PAYMENT_CURRENCIES.USD)}
           </span>
         </div>
 

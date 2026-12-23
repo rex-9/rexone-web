@@ -128,19 +128,22 @@ export const AdminAiPriceForm: React.FC<AdminAiPriceFormProps> = ({
     const normalizedModel = model.trim();
     const normalizedCurrency =
       currency.trim().toLowerCase() || AI_PRICING_CONSTANTS.CURRENCY;
-    const inputRate = Number(inputCostPerMillion);
-    const outputRate = Number(outputCostPerMillion);
+    const trimmedInput = inputCostPerMillion.trim();
+    const trimmedOutput = outputCostPerMillion.trim();
     const trimmedCached = cachedCostPerMillion.trim();
+    const inputRate = trimmedInput === "" ? Number.NaN : Number(trimmedInput);
+    const outputRate =
+      trimmedOutput === "" ? Number.NaN : Number(trimmedOutput);
     const cachedRate = trimmedCached === "" ? null : Number(trimmedCached);
 
     if (
       !normalizedProvider ||
       !normalizedModel ||
-      Number.isNaN(inputRate) ||
+      !Number.isFinite(inputRate) ||
       inputRate < 0 ||
-      Number.isNaN(outputRate) ||
+      !Number.isFinite(outputRate) ||
       outputRate < 0 ||
-      (cachedRate != null && (Number.isNaN(cachedRate) || cachedRate < 0))
+      (cachedRate != null && (!Number.isFinite(cachedRate) || cachedRate < 0))
     ) {
       setLocalError(
         mode === "create"

@@ -19,6 +19,7 @@ export interface IProduct {
   recurring: boolean;
   active: boolean;
   free?: boolean;
+  consumable?: boolean;
   stripe_product_id?: string | null;
   stripe_price_id?: string | null;
   google_play_product_id?: string | null;

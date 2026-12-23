@@ -12,7 +12,8 @@ import {
 import { iconsLib } from "../../../assets";
 import { AppLocales, t } from "../../../locales";
 import { DialogParams } from "../../auth";
-import { CHECKOUT_QUERY_PARAMS, PAYMENT_CURRENCIES } from "../constants";
+import { CHECKOUT_QUERY_PARAMS, COUPON_TYPES } from "../constants";
+import { formatMoney } from "../../../helpers";
 import { IProduct, ICouponValidationResult } from "../types";
 import PaymentController from "../payment.controller";
 import { useToast } from "../../../contexts/ToastContext";
@@ -24,16 +25,6 @@ interface ICheckoutDialogProps {
   onClose: () => void;
   onSuccess: () => void;
 }
-
-const formatMoney = (
-  cents: number,
-  currency: string = PAYMENT_CURRENCIES.USD,
-) => {
-  return new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(cents / 100);
-};
 
 export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
   product,
@@ -52,6 +43,8 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [remainingAttempts, setRemainingAttempts] = useState<number>(3);
+  const submittingRef = useRef(false);
+  const validatingRef = useRef(false);
 
   const syncCouponUrlParam = (code: string) => {
     if (searchParams.get(DialogParams.DIALOG) !== DialogParams.CHECKOUT) return;
@@ -86,33 +79,53 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
   useEffect(() => {
     if (!isOpen || !product?.id) {
       initializedProductRef.current = null;
+      submittingRef.current = false;
+      validatingRef.current = false;
+      setIsSubmitting(false);
+      setIsValidating(false);
       return;
     }
     if (initializedProductRef.current === product.id) return;
     initializedProductRef.current = product.id;
 
+    submittingRef.current = false;
+    validatingRef.current = false;
     setCouponCode(urlCoupon);
     setValidationResult(null);
     setCouponError(null);
     setIsSubmitting(false);
+    setIsValidating(false);
     setRemainingAttempts(3);
 
-    if (urlCoupon) {
-      setIsValidating(true);
-      void PaymentController.validateCoupon(urlCoupon, product.id).then(
-        (result) => {
+    if (!urlCoupon) return;
+
+    let active = true;
+    validatingRef.current = true;
+    setIsValidating(true);
+
+    void PaymentController.validateCoupon(urlCoupon, product.id)
+      .then((result) => {
+        if (!active) return;
+        if (result.success && result.data) {
+          setValidationResult(result.data);
+          setCouponError(null);
+        } else {
+          setCouponError(
+            result.error || t(AppLocales.Payment.CheckoutDialog.InvalidCode),
+          );
+        }
+      })
+      .finally(() => {
+        validatingRef.current = false;
+        if (active) {
           setIsValidating(false);
-          if (result.success && result.data) {
-            setValidationResult(result.data);
-            setCouponError(null);
-          } else {
-            setCouponError(
-              result.error || t(AppLocales.Payment.CheckoutDialog.InvalidCode),
-            );
-          }
-        },
-      );
-    }
+        }
+      });
+
+    return () => {
+      active = false;
+      validatingRef.current = false;
+    };
   }, [isOpen, product?.id, urlCoupon]);
 
   if (!product) return null;
@@ -146,29 +159,40 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
 
   const handleApplyCoupon = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (cooldown.isActive) return;
+    if (validatingRef.current || submittingRef.current || cooldown.isActive) {
+      return;
+    }
 
     const cleanCode = couponCode.trim().toUpperCase();
     if (!cleanCode) return;
 
+    validatingRef.current = true;
     setIsValidating(true);
     setCouponError(null);
 
-    const result = await PaymentController.validateCoupon(cleanCode, product.id);
-    setIsValidating(false);
+    try {
+      const result = await PaymentController.validateCoupon(
+        cleanCode,
+        product.id,
+      );
 
-    if (result.success && result.data) {
-      setValidationResult(result.data);
-      setCouponError(null);
-      setRemainingAttempts(3);
-      cooldown.clear();
-      syncCouponUrlParam(cleanCode);
-    } else {
-      handleCouponFailure(result);
+      if (result.success && result.data) {
+        setValidationResult(result.data);
+        setCouponError(null);
+        setRemainingAttempts(3);
+        cooldown.clear();
+        syncCouponUrlParam(cleanCode);
+      } else {
+        handleCouponFailure(result);
+      }
+    } finally {
+      validatingRef.current = false;
+      setIsValidating(false);
     }
   };
 
   const handleRemoveCoupon = () => {
+    if (submittingRef.current || validatingRef.current) return;
     setCouponCode("");
     setValidationResult(null);
     setCouponError(null);
@@ -176,61 +200,82 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
   };
 
   const handleCheckout = async () => {
+    if (submittingRef.current || validatingRef.current) return;
+
     const cleanCode = couponCode.trim().toUpperCase();
     let appliedCode: string | undefined;
 
-    // If a coupon code is entered, validate before proceeding
-    if (cleanCode) {
-      if (validationResult?.valid && validationResult.coupon?.code === cleanCode) {
-        appliedCode = validationResult.coupon.code;
-      } else {
-        // Auto-validate unapplied coupon before proceeding to prevent unintended full-price charges
-        if (cooldown.isActive) return;
+    submittingRef.current = true;
+    let redirecting = false;
 
-        setIsValidating(true);
-        setCouponError(null);
-
-        const valResult = await PaymentController.validateCoupon(
-          cleanCode,
-          product.id,
-        );
-        setIsValidating(false);
-
-        if (valResult.success && valResult.data) {
-          setValidationResult(valResult.data);
-          setRemainingAttempts(3);
-          cooldown.clear();
-          appliedCode = valResult.data.coupon?.code || cleanCode;
+    try {
+      // If a coupon code is entered, validate before proceeding
+      if (cleanCode) {
+        if (
+          validationResult?.valid &&
+          validationResult.coupon?.code === cleanCode
+        ) {
+          appliedCode = validationResult.coupon.code;
         } else {
-          handleCouponFailure(valResult);
-          return; // STOP! Halt checkout on invalid coupon so user is not charged full price!
+          // Auto-validate unapplied coupon before proceeding to prevent unintended full-price charges
+          if (cooldown.isActive) return;
+
+          validatingRef.current = true;
+          setIsValidating(true);
+          setCouponError(null);
+
+          let valResult;
+          try {
+            valResult = await PaymentController.validateCoupon(
+              cleanCode,
+              product.id,
+            );
+          } finally {
+            validatingRef.current = false;
+            setIsValidating(false);
+          }
+
+          if (valResult.success && valResult.data) {
+            setValidationResult(valResult.data);
+            setRemainingAttempts(3);
+            cooldown.clear();
+            appliedCode = valResult.data.coupon?.code || cleanCode;
+          } else {
+            handleCouponFailure(valResult);
+            return; // Halt checkout on invalid coupon so user is not charged full price
+          }
         }
       }
-    }
 
-    setIsSubmitting(true);
-    const result = await PaymentController.createCheckout(
-      product.id,
-      appliedCode,
-    );
-    setIsSubmitting(false);
+      setIsSubmitting(true);
+      const result = await PaymentController.createCheckout(
+        product.id,
+        appliedCode,
+      );
 
-    if (result.success) {
-      if (result.freeAccessGranted) {
-        success(t(AppLocales.Payment.CheckoutDialog.FreeClaimed));
-        onSuccess();
-        onClose();
-        return;
+      if (result.success) {
+        if (result.freeAccessGranted) {
+          success(t(AppLocales.Payment.CheckoutDialog.FreeClaimed));
+          onSuccess();
+          onClose();
+          return;
+        }
+
+        if (result.checkoutUrl) {
+          success(t(AppLocales.Payment.CheckoutDialog.Redirecting));
+          window.location.assign(result.checkoutUrl);
+          redirecting = true;
+          return;
+        }
       }
 
-      if (result.checkoutUrl) {
-        success(t(AppLocales.Payment.CheckoutDialog.Redirecting));
-        window.location.assign(result.checkoutUrl);
-        return;
+      toastError(result.error || t(AppLocales.Payment.Errors.CreateCheckout));
+    } finally {
+      if (!redirecting) {
+        submittingRef.current = false;
+        setIsSubmitting(false);
       }
     }
-
-    toastError(result.error || t(AppLocales.Payment.Errors.CreateCheckout));
   };
 
   const isZeroDueToday =
@@ -241,7 +286,10 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
     (!product.recurring &&
       Boolean(validationResult?.valid && validationResult.final_amount === 0));
 
-  const originalPriceDisplay = product.price;
+  const originalPriceDisplay =
+    product.free || product.unit_amount === 0
+      ? t(AppLocales.Payment.CheckoutDialog.Free)
+      : formatMoney(product.unit_amount, product.currency);
   const finalPriceDisplay =
     validationResult && validationResult.final_amount !== undefined
       ? formatMoney(validationResult.final_amount, validationResult.currency || product.currency)
@@ -303,7 +351,8 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
                 </Badge>
                 <span className="text-xs font-medium text-success">
                   {validationResult.coupon?.title} (
-                  {validationResult.coupon?.coupon_type === "percentage"
+                  {validationResult.coupon?.coupon_type ===
+                  COUPON_TYPES.PERCENTAGE
                     ? `${validationResult.coupon.amount}% ${t(AppLocales.Payment.CheckoutDialog.Off)}`
                     : `${formatMoney(validationResult.coupon?.amount || 0, validationResult.currency || product.currency)} ${t(AppLocales.Payment.CheckoutDialog.Off)}`}
                   )
@@ -314,6 +363,7 @@ export const CheckoutDialog: React.FC<ICheckoutDialogProps> = ({
                 variant={ButtonVariants.GLASS}
                 size={ComponentSizes.XS}
                 onClick={handleRemoveCoupon}
+                disabled={isSubmitting || isValidating}
                 className="text-xs text-error hover:underline flex items-center gap-1 p-1 bg-transparent hover:bg-transparent"
               >
                 <iconsLib.close className="w-3.5 h-3.5" />

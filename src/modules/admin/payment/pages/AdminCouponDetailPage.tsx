@@ -38,12 +38,7 @@ import PaymentController from "../payment.controller";
 import type { ICoupon } from "../../../payment/types";
 import { useToast } from "../../../../contexts/ToastContext";
 import { AdminRedemptionsTable } from "../components";
-
-const money = (amount: number, currency: string = "usd") =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100);
+import { formatMoney } from "../../../../helpers";
 
 export const AdminCouponDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -288,7 +283,7 @@ export const AdminCouponDetailPage: React.FC = () => {
               <span className="text-2xl font-black tracking-tight text-primary">
                 {coupon.coupon_type === "percentage"
                   ? `${coupon.amount}% ${t(AppLocales.Admin.Coupons.Table.Off)}`
-                  : `${money(coupon.amount, coupon.currency || "usd")} ${t(AppLocales.Admin.Coupons.Table.Off)}`}
+                  : `${formatMoney(coupon.amount, coupon.currency)} ${t(AppLocales.Admin.Coupons.Table.Off)}`}
               </span>
             </div>
 

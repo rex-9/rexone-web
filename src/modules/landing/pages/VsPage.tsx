@@ -1,6 +1,7 @@
 // src/modules/landing/pages/VsPage.tsx
 
 import React, { useEffect, useState } from "react";
+import AppConfig from "../../../AppConfig";
 import { icons, iconsLib, images } from "../../../assets";
 import AppRoutes from "../../../AppRoutes";
 import {
@@ -426,8 +427,7 @@ export const VsPage: React.FC = () => {
   // Set page title and metadata on mount
   useEffect(() => {
     const originalTitle = document.title;
-    document.title =
-      "RexOne VS Page: Best SaaS Boilerplates & Starter Kits Compared (2026)";
+    document.title = `${AppConfig.APP_NAME} VS Page: Best SaaS Boilerplates & Starter Kits Compared (2026)`;
 
     // Enforce night theme for consistent branding
     const prevTheme = document.documentElement.getAttribute("data-theme");
@@ -481,7 +481,7 @@ export const VsPage: React.FC = () => {
             <TextLink
               to={AppRoutes.client.public.ROOT}
               className="flex items-center gap-3 no-underline select-none group text-base-content! hover:no-underline"
-              aria-label="RexOne Home"
+              aria-label={`${AppConfig.APP_NAME} Home`}
             >
               <Asset
                 asset={icons.logo}
@@ -489,7 +489,7 @@ export const VsPage: React.FC = () => {
               />
               <div className="flex items-center gap-2">
                 <span className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-glow-white [text-shadow:0_0_7px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.85),0_0_30px_rgba(var(--color-primary-rgb),0.5)]">
-                  RexOne
+                  {AppConfig.APP_NAME}
                 </span>
                 <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold uppercase tracking-wider bg-primary/15 text-primary-light border border-primary/30">
                   VS
@@ -531,7 +531,7 @@ export const VsPage: React.FC = () => {
             <TextLink
               to={AppRoutes.client.public.ROOT}
               className="flex items-center gap-2.5 no-underline select-none text-base-content! hover:no-underline"
-              aria-label="RexOne Home"
+              aria-label={`${AppConfig.APP_NAME} Home`}
             >
               <Asset
                 asset={icons.logo}
@@ -539,7 +539,7 @@ export const VsPage: React.FC = () => {
               />
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-xl sm:text-2xl font-bold tracking-wider text-glow-white [text-shadow:0_0_7px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.85),0_0_30px_rgba(var(--color-primary-rgb),0.5)]">
-                  RexOne
+                  {AppConfig.APP_NAME}
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold uppercase bg-primary/15 text-primary-light border border-primary/30">
                   VS

@@ -43,12 +43,7 @@ import {
 } from "../constants";
 import PaymentController from "../payment.controller";
 import type { IAdminSubscription } from "../types";
-
-const money = (amount: number, currency: string) =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100);
+import { formatMoney } from "../../../../helpers";
 
 export const AdminSubscriptionsPage: React.FC = () => {
   useDocumentTitle(`${t(AppLocales.Admin.Subscriptions.Title)} | Admin`);
@@ -181,7 +176,7 @@ export const AdminSubscriptionsPage: React.FC = () => {
         sortKey: ADMIN_SUBSCRIPTION_SORT_KEYS.UNIT_AMOUNT,
         render: (record) => (
           <div className="font-semibold">
-            {money(record.unit_amount, record.currency)}
+            {formatMoney(record.unit_amount, record.currency)}
             <span className="font-normal opacity-60"> / {record.interval}</span>
           </div>
         ),

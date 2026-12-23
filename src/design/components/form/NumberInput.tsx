@@ -175,7 +175,14 @@ export const NumberInput: React.FC<INumberInputProps> = ({
     if (min !== undefined && next < min) next = min;
     if (max !== undefined && next > max) next = max;
 
-    if (!allowDecimals) next = Math.round(next);
+    if (!allowDecimals) {
+      next = Math.round(next);
+    } else {
+      const stepFraction = String(step).split(".")[1];
+      if (stepFraction) {
+        next = Number(next.toFixed(stepFraction.length));
+      }
+    }
 
     const normalized = String(next);
     setRawInput(normalized);

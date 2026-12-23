@@ -1,5 +1,7 @@
 // src/modules/payment/constants.ts
 
+import { formatCurrencyOptionLabel } from "../../helpers/money.helper";
+
 export const SUBSCRIPTION_STATUS = {
   INCOMPLETE: "incomplete",
   ACTIVE: "active",
@@ -60,6 +62,17 @@ export const ACCESS_STATUS = {
 
 export type TAccessStatus = (typeof ACCESS_STATUS)[keyof typeof ACCESS_STATUS];
 
+export const PAYMENT_PROVIDERS = {
+  STRIPE: "stripe",
+  GOOGLE_PLAY: "google_play",
+  APP_STORE: "app_store",
+} as const;
+
+export type TPaymentProvider =
+  (typeof PAYMENT_PROVIDERS)[keyof typeof PAYMENT_PROVIDERS];
+
+export const WEB_PAYMENT_PROVIDER_FILTER = PAYMENT_PROVIDERS.STRIPE;
+
 export const PAYMENT_CURRENCIES = {
   USD: "usd",
   MMK: "mmk",
@@ -70,9 +83,18 @@ export type TPaymentCurrency =
   (typeof PAYMENT_CURRENCIES)[keyof typeof PAYMENT_CURRENCIES];
 
 export const PAYMENT_CURRENCY_OPTIONS = [
-  { value: PAYMENT_CURRENCIES.USD, label: "USD ($)" },
-  { value: PAYMENT_CURRENCIES.MMK, label: "MMK (Ks)" },
-  { value: PAYMENT_CURRENCIES.SGD, label: "SGD ($)" },
+  {
+    value: PAYMENT_CURRENCIES.USD,
+    label: formatCurrencyOptionLabel(PAYMENT_CURRENCIES.USD),
+  },
+  {
+    value: PAYMENT_CURRENCIES.MMK,
+    label: formatCurrencyOptionLabel(PAYMENT_CURRENCIES.MMK),
+  },
+  {
+    value: PAYMENT_CURRENCIES.SGD,
+    label: formatCurrencyOptionLabel(PAYMENT_CURRENCIES.SGD),
+  },
 ] as const;
 
 export const COUPON_TYPES = {

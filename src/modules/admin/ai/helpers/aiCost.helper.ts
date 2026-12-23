@@ -1,4 +1,5 @@
 // src/modules/admin/ai/helpers/aiCost.helper.ts
+import { formatMajorMoney } from "../../../../helpers";
 import { AI_PRICING_CONSTANTS } from "../constants";
 
 export interface IFormatAiCostOptions {
@@ -9,21 +10,26 @@ export function formatAiCost(
   cost?: number | null,
   options?: IFormatAiCostOptions,
 ): string {
-  const amount = cost != null && !Number.isNaN(cost) && cost > 0 ? cost : 0;
-  const formattedNumber = amount.toFixed(AI_PRICING_CONSTANTS.DECIMALS);
-  const symbol = AI_PRICING_CONSTANTS.CURRENCY_SYMBOL;
+  const amount = cost != null && Number.isFinite(cost) && cost > 0 ? cost : 0;
+  const formatted = formatMajorMoney(amount, AI_PRICING_CONSTANTS.CURRENCY, {
+    decimals: AI_PRICING_CONSTANTS.DECIMALS,
+  });
 
   if (options?.showCurrency) {
-    return `${symbol}${formattedNumber} ${AI_PRICING_CONSTANTS.CURRENCY}`;
+    return `${formatted} ${AI_PRICING_CONSTANTS.CURRENCY}`;
   }
 
-  return `${symbol}${formattedNumber}`;
+  return formatted;
 }
 
 export function formatAiRatePerMillion(rate?: number | null): string {
-  if (rate == null || Number.isNaN(rate)) return "-";
-  const symbol = AI_PRICING_CONSTANTS.CURRENCY_SYMBOL;
-  return `${symbol}${Number(rate).toFixed(rate < 1 ? 3 : 2)} / 1M`;
+  if (rate == null || !Number.isFinite(rate)) return "-";
+  const formatted = formatMajorMoney(
+    Number(rate),
+    AI_PRICING_CONSTANTS.CURRENCY,
+    { decimals: rate < 1 ? 3 : 2 },
+  );
+  return `${formatted} / 1M`;
 }
 
 export interface IAiTokenBreakdown {

@@ -22,6 +22,7 @@ class ProductService {
             page: params.page,
             limit: params.limit,
             search: params.search,
+            provider: params.provider,
             sort_by: params.sort_by,
             sort_order: params.sort_order,
           }

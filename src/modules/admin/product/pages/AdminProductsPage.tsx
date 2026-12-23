@@ -13,9 +13,23 @@ import {
 } from "../../../../hooks";
 import type { IApiPagination } from "../../../../models";
 import { iconsLib } from "../../../../assets";
-import { Button, SearchInput, StatusBadge } from "../../../../design";
+import {
+  Badge,
+  BadgeVariants,
+  Button,
+  ComponentSizes,
+  DateTime,
+  DateTimeFormats,
+  SearchInput,
+  StatusBadge,
+} from "../../../../design";
 import type { IAdminProduct } from "../types";
 import ProductController from "../product.controller";
+import { resolveProductProviders } from "../productForm.utils";
+import {
+  PAYMENT_PROVIDERS,
+  type TPaymentProvider,
+} from "../../../payment/constants";
 import {
   AdminPagination,
   AdminState,
@@ -37,16 +51,32 @@ import {
   ADMIN_PRODUCT_SORT_KEYS,
   ADMIN_PRODUCT_TABLE_KEYS,
 } from "../constants";
-import { DateTime, DateTimeFormats } from "../../../../design";
 import { t, AppLocales } from "../../../../locales";
+import { formatMoney } from "../../../../helpers";
+
+const PROVIDER_BADGE_VARIANT: Record<
+  TPaymentProvider,
+  (typeof BadgeVariants)[keyof typeof BadgeVariants]
+> = {
+  [PAYMENT_PROVIDERS.STRIPE]: BadgeVariants.PRIMARY,
+  [PAYMENT_PROVIDERS.GOOGLE_PLAY]: BadgeVariants.SUCCESS,
+  [PAYMENT_PROVIDERS.APP_STORE]: BadgeVariants.INFO,
+};
+
+const getProviderLabel = (provider: TPaymentProvider): string => {
+  switch (provider) {
+    case PAYMENT_PROVIDERS.STRIPE:
+      return t(AppLocales.Admin.Products.Providers.Stripe);
+    case PAYMENT_PROVIDERS.GOOGLE_PLAY:
+      return t(AppLocales.Admin.Products.Providers.GooglePlay);
+    case PAYMENT_PROVIDERS.APP_STORE:
+      return t(AppLocales.Admin.Products.Providers.AppStore);
+  }
+};
 
 const formatPrice = (amount: number, currency: string, freeLabel = "Free"): string => {
   if (amount === 0) return freeLabel;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    minimumFractionDigits: 2,
-  }).format(amount / 100);
+  return formatMoney(amount, currency);
 };
 
 type ProductLifecycleAction =
@@ -207,6 +237,54 @@ export const AdminProductsPage: React.FC<IAdminProductsPageProps> = ({
             {product.interval || "One-time"}
           </span>
         ),
+      },
+      {
+        key: ADMIN_PRODUCT_TABLE_KEYS.CHANNELS,
+        header: t(AppLocales.Admin.Products.Table.Channels),
+        render: (product) => {
+          const providers = resolveProductProviders(product);
+          return (
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-1">
+                {providers.length > 0 ? (
+                  providers.map((provider) => (
+                    <Badge
+                      key={provider}
+                      variant={PROVIDER_BADGE_VARIANT[provider]}
+                      size={ComponentSizes.XS}
+                    >
+                      {getProviderLabel(provider)}
+                    </Badge>
+                  ))
+                ) : (
+                  <Badge
+                    variant={BadgeVariants.DEFAULT}
+                    size={ComponentSizes.XS}
+                  >
+                    {t(AppLocales.Admin.Products.Providers.Free)}
+                  </Badge>
+                )}
+              </div>
+              {(product.google_play_product_id ||
+                product.app_store_product_id) && (
+                <div className="space-y-0.5 text-xs font-mono text-base-content/60">
+                  {product.google_play_product_id && (
+                    <div className="truncate max-w-45">
+                      {product.google_play_product_id}
+                    </div>
+                  )}
+                  {product.app_store_product_id &&
+                    product.app_store_product_id !==
+                      product.google_play_product_id && (
+                      <div className="truncate max-w-45">
+                        {product.app_store_product_id}
+                      </div>
+                    )}
+                </div>
+              )}
+            </div>
+          );
+        },
       },
       {
         key: ADMIN_PRODUCT_TABLE_KEYS.STATUS,

@@ -1,6 +1,7 @@
+import AppConfig from "../../../AppConfig";
 import AppRoutes from "../../../AppRoutes";
 
-const NOTIFICATION_ROUTE_ORIGIN = "https://notification.rexone.local";
+export const NOTIFICATION_ROUTE_ORIGIN = `https://notification.${AppConfig.APP_SLUG}.local`;
 const EXTERNAL_LINK_PROTOCOL = "https:";
 
 export const NOTIFICATION_ROUTES = {

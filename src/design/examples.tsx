@@ -11,6 +11,7 @@
  */
 
 import React, { useState } from "react";
+import AppConfig from "../AppConfig";
 import {
   Button,
   TextInput,
@@ -223,7 +224,7 @@ export const CompletePageExample: React.FC = () => {
   return (
     <div className="bg-base-100 min-h-screen p-6 sm:p-8 text-base-content flex items-center justify-center">
       <div className="max-w-md w-full">
-        <FormContainer title="✨ RexOne ✨">
+        <FormContainer title={`✨ ${AppConfig.APP_NAME} ✨`}>
           <div className="flex justify-center my-2">
             <Asset asset={icons.logo} className="h-12 w-12" />
           </div>

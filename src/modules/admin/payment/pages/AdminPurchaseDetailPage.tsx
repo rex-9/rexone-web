@@ -21,16 +21,12 @@ import {
 import { useAdminDetail } from "../../hooks/useAdminDetail";
 import PaymentController from "../payment.controller";
 import type { IAdminPurchase } from "../types";
+import { formatMoney } from "../../../../helpers";
 
 const load = async (id: string) => {
   const result = await PaymentController.getPurchase(id);
   return { ...result, record: result.purchase };
 };
-const amount = (value: number, currency: string) =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(value / 100);
 
 export const AdminPurchaseDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -91,7 +87,7 @@ export const AdminPurchaseDetailPage: React.FC = () => {
             <DetailGrid columns={2}>
               <DetailField
                 label={t(AppLocales.Admin.Purchases.Table.Amount)}
-                value={amount(record.unit_amount, record.currency)}
+                value={formatMoney(record.unit_amount, record.currency)}
               />
               <DetailField
                 label={t(AppLocales.Admin.Common.Detail.Status)}
@@ -199,13 +195,13 @@ export const AdminPurchaseDetailPage: React.FC = () => {
                 />
                 <DetailField
                   label={t(AppLocales.Admin.Coupons.Detail.OriginalPrice)}
-                  value={amount(record.coupon.original_amount, record.coupon.currency)}
+                  value={formatMoney(record.coupon.original_amount, record.coupon.currency)}
                 />
                 <DetailField
                   label={t(AppLocales.Admin.Coupons.Detail.DiscountDeducted)}
                   value={
                     <span className="text-success font-semibold">
-                      -{amount(record.coupon.discount_amount, record.coupon.currency)}
+                      -{formatMoney(record.coupon.discount_amount, record.coupon.currency)}
                     </span>
                   }
                 />
@@ -213,7 +209,7 @@ export const AdminPurchaseDetailPage: React.FC = () => {
                   label={t(AppLocales.Admin.Coupons.Detail.NetAmountCharged)}
                   value={
                     <span className="font-bold text-base-content">
-                      {amount(record.coupon.final_amount, record.coupon.currency)}
+                      {formatMoney(record.coupon.final_amount, record.coupon.currency)}
                     </span>
                   }
                 />

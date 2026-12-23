@@ -47,7 +47,6 @@ export const ADMIN_AI_RUN_STATUS = {
 export const AI_PRICING_CONSTANTS = {
   DECIMALS: 6,
   CURRENCY: "usd",
-  CURRENCY_SYMBOL: "$",
 } as const;
 
 export type TAdminAiRunStatus =

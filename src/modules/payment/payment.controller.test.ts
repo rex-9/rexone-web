@@ -73,6 +73,22 @@ describe("PaymentController", () => {
       expect(result.products[0].id).toBe("prod-1");
     });
 
+    it("forwards provider query filter to PaymentService", async () => {
+      vi.mocked(PaymentService.getProducts).mockResolvedValue({
+        data: {
+          status: { code: 200, success: true, message: "OK" },
+          data: [{ id: "prod-1", type: "product", attributes: mockProduct }] as any,
+          meta: { pagination: { current_page: 1, total_pages: 1, total_count: 1, limit: 10 } } as any,
+        },
+      });
+
+      const result = await PaymentController.getProducts({ provider: "stripe" });
+      expect(PaymentService.getProducts).toHaveBeenCalledWith({
+        provider: "stripe",
+      });
+      expect(result.success).toBe(true);
+    });
+
     it("returns error on failure", async () => {
       vi.mocked(PaymentService.getProducts).mockResolvedValue({
         data: {

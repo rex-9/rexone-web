@@ -10,6 +10,7 @@ export const ADMIN_PRODUCT_PAGE_TITLES = {
 } as const;
 
 export const ADMIN_PRODUCT_TABLE_HEADERS = {
+  CHANNELS: "Channels",
   INTERVAL: "Interval",
   DISCARDED: "Discarded",
   PRICE: "Price",
@@ -20,6 +21,7 @@ export const ADMIN_PRODUCT_TABLE_HEADERS = {
 
 export const ADMIN_PRODUCT_TABLE_KEYS = {
   ACTIONS: "actions",
+  CHANNELS: "channels",
   INTERVAL: "interval",
   IDENTITY: "identity",
   LIFECYCLE_DATE: "lifecycle_date",

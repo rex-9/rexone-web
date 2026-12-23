@@ -24,10 +24,36 @@ import { useToast } from "../../../../contexts/ToastContext";
 import { usePermissions } from "../../../../hooks";
 import { useAdminDetail } from "../../hooks/useAdminDetail";
 import { AppLocales, t } from "../../../../locales";
+import { formatMoney } from "../../../../helpers";
 import ProductController from "../product.controller";
+import { resolveProductProviders } from "../productForm.utils";
+import {
+  PAYMENT_PROVIDERS,
+  type TPaymentProvider,
+} from "../../../payment/constants";
 import AccessController from "../../access/access.controller";
 import type { IAdminAccess } from "../../access/types";
 import type { IAdminProduct } from "../types";
+
+const PROVIDER_BADGE_VARIANT: Record<
+  TPaymentProvider,
+  (typeof BadgeVariants)[keyof typeof BadgeVariants]
+> = {
+  [PAYMENT_PROVIDERS.STRIPE]: BadgeVariants.PRIMARY,
+  [PAYMENT_PROVIDERS.GOOGLE_PLAY]: BadgeVariants.SUCCESS,
+  [PAYMENT_PROVIDERS.APP_STORE]: BadgeVariants.INFO,
+};
+
+const getProviderLabel = (provider: TPaymentProvider): string => {
+  switch (provider) {
+    case PAYMENT_PROVIDERS.STRIPE:
+      return t(AppLocales.Admin.Products.Providers.Stripe);
+    case PAYMENT_PROVIDERS.GOOGLE_PLAY:
+      return t(AppLocales.Admin.Products.Providers.GooglePlay);
+    case PAYMENT_PROVIDERS.APP_STORE:
+      return t(AppLocales.Admin.Products.Providers.AppStore);
+  }
+};
 
 const loadProduct = async (id: string) => {
   const result = await ProductController.getProduct(id);
@@ -207,7 +233,11 @@ export const AdminProductDetailPage: React.FC = () => {
               />
               <DetailField
                 label={t(AppLocales.Admin.Products.Table.Price)}
-                value={product.price}
+                value={
+                  product.free || product.unit_amount === 0
+                    ? t(AppLocales.Admin.Products.Providers.Free)
+                    : formatMoney(product.unit_amount, product.currency)
+                }
               />
               <DetailField
                 label={t(AppLocales.Admin.Products.Detail.BillingInterval)}
@@ -225,6 +255,84 @@ export const AdminProductDetailPage: React.FC = () => {
                 label={t(AppLocales.Admin.Products.Detail.Availability)}
                 value={<StatusBadge status={statusKey} />}
               />
+              <DetailField
+                label={t(AppLocales.Admin.Products.Detail.Channels)}
+                value={
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {resolveProductProviders(product).length > 0 ? (
+                      resolveProductProviders(product).map((provider) => (
+                        <Badge
+                          key={provider}
+                          variant={PROVIDER_BADGE_VARIANT[provider]}
+                          size={ComponentSizes.XS}
+                        >
+                          {getProviderLabel(provider)}
+                        </Badge>
+                      ))
+                    ) : (
+                      <Badge
+                        variant={BadgeVariants.DEFAULT}
+                        size={ComponentSizes.XS}
+                      >
+                        {t(AppLocales.Admin.Products.Providers.Free)}
+                      </Badge>
+                    )}
+                  </div>
+                }
+              />
+              {!product.free && !product.recurring && (
+                <DetailField
+                  label={t(AppLocales.Admin.Products.Detail.PurchaseType)}
+                  value={
+                    <Badge
+                      variant={
+                        product.consumable
+                          ? BadgeVariants.WARNING
+                          : BadgeVariants.SECONDARY
+                      }
+                      size={ComponentSizes.XS}
+                    >
+                      {product.consumable
+                        ? t(AppLocales.Admin.Products.Detail.Consumable)
+                        : t(AppLocales.Admin.Products.Detail.NonConsumable)}
+                    </Badge>
+                  }
+                />
+              )}
+              {product.stripe_product_id && (
+                <DetailField
+                  label={t(AppLocales.Admin.Products.Detail.StripeProductId)}
+                  value={product.stripe_product_id}
+                  copyable
+                  mono
+                />
+              )}
+              {product.stripe_price_id && (
+                <DetailField
+                  label={t(AppLocales.Admin.Products.Detail.StripePriceId)}
+                  value={product.stripe_price_id}
+                  copyable
+                  mono
+                />
+              )}
+              {product.google_play_product_id && (
+                <DetailField
+                  label={t(
+                    AppLocales.Admin.Products.Detail.GooglePlayProductId,
+                  )}
+                  value={product.google_play_product_id}
+                  copyable
+                  mono
+                />
+              )}
+              {product.app_store_product_id && (
+                <DetailField
+                  label={t(AppLocales.Admin.Products.Detail.AppStoreProductId)}
+                  value={product.app_store_product_id}
+                  copyable
+                  mono
+                />
+              )}
               <DetailField
                 label={t(AppLocales.Admin.Common.Detail.Created)}
                 value={

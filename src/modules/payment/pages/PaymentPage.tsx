@@ -10,7 +10,21 @@ import {
   ComponentSizes,
 } from "../../../design/constants";
 import { DialogParams } from "../../auth";
-import { CHECKOUT_QUERY_PARAMS } from "../constants";
+import {
+  CHECKOUT_QUERY_PARAMS,
+  PAYMENT_PROVIDERS,
+  WEB_PAYMENT_PROVIDER_FILTER,
+} from "../constants";
+import {
+  getCurrentAccountSubscription,
+  isExternalCatalogSubscription,
+  isLiveSubscription,
+  isScheduledForCancellation,
+  isStoreManagedSubscription,
+  isStripeSubscription,
+  isSubscribedOnAnotherProduct,
+} from "../helpers/subscriptionProvider.helper";
+import { formatMoney } from "../../../helpers";
 import { IAccess, IProduct, ISubscription, IPurchase } from "..";
 import { PaymentController } from "..";
 import { CheckoutDialog } from "../components";
@@ -35,16 +49,29 @@ export const PaymentPage: React.FC = () => {
   const [accesses, setAccesses] = useState<IAccess[]>([]);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
   const viewedProductIds = useRef(new Set<string>());
+  const submittingCheckoutRef = useRef(false);
+
+  const currentAccountSubscription = getCurrentAccountSubscription(subscriptions);
+  const showExternalSubscriptionBanner = isExternalCatalogSubscription(
+    currentAccountSubscription,
+    products,
+  );
 
   const isCheckoutOpen =
     searchParams.get(DialogParams.DIALOG) === DialogParams.CHECKOUT;
   const checkoutProductId = searchParams.get(CHECKOUT_QUERY_PARAMS.PRODUCT_ID);
-  const checkoutProduct =
+  const matchedCheckoutProduct =
     isCheckoutOpen && checkoutProductId
       ? products.find((p) => p.id === checkoutProductId) ?? null
       : null;
+  const checkoutProduct =
+    matchedCheckoutProduct &&
+    !isSubscribedOnAnotherProduct(matchedCheckoutProduct, subscriptions)
+      ? matchedCheckoutProduct
+      : null;
 
   const openCheckoutDialog = (product: IProduct) => {
+    if (isSubscribedOnAnotherProduct(product, subscriptions)) return;
     const params = new URLSearchParams(searchParams);
     params.set(DialogParams.DIALOG, DialogParams.CHECKOUT);
     params.set(CHECKOUT_QUERY_PARAMS.PRODUCT_ID, product.id);
@@ -61,7 +88,9 @@ export const PaymentPage: React.FC = () => {
     setLoading(true);
     const [productsResult, subscriptionsResult, purchasesResult, accessesResult] =
       await Promise.all([
-        PaymentController.getProducts(),
+        PaymentController.getProducts({
+          provider: WEB_PAYMENT_PROVIDER_FILTER,
+        }),
         PaymentController.getSubscriptions(),
         PaymentController.getPurchases(),
         PaymentController.getActiveAccesses(),
@@ -100,25 +129,36 @@ export const PaymentPage: React.FC = () => {
   }, [fetchData]);
 
   const handleCheckout = async (productId: string) => {
+    if (submittingCheckoutRef.current) return;
+    submittingCheckoutRef.current = true;
+    let redirecting = false;
     setLoading(true);
-    const result = await PaymentController.createCheckout(productId);
-    setLoading(false);
 
-    if (result.success) {
-      if (result.freeAccessGranted) {
-        success("Free access claimed successfully! 🎉");
-        await Promise.all([fetchData(), refreshAccesses()]);
-        return;
+    try {
+      const result = await PaymentController.createCheckout(productId);
+
+      if (result.success) {
+        if (result.freeAccessGranted) {
+          success("Free access claimed successfully! 🎉");
+          await Promise.all([fetchData(), refreshAccesses()]);
+          return;
+        }
+
+        if (result.checkoutUrl) {
+          success("Redirecting to checkout...");
+          window.location.assign(result.checkoutUrl);
+          redirecting = true;
+          return;
+        }
       }
 
-      if (result.checkoutUrl) {
-        success("Redirecting to checkout...");
-        window.location.assign(result.checkoutUrl);
-        return;
+      error(result.error || "Failed to process checkout");
+    } finally {
+      if (!redirecting) {
+        submittingCheckoutRef.current = false;
+        setLoading(false);
       }
     }
-
-    error(result.error || "Failed to process checkout");
   };
 
   const handleCancel = async (subscriptionId: string) => {
@@ -161,7 +201,10 @@ export const PaymentPage: React.FC = () => {
 
   const getActiveSubscription = (productId: string) => {
     return subscriptions.find(
-      (s) => s.product_id === productId && s.active && !s.canceled_at,
+      (s) =>
+        s.product_id === productId &&
+        isLiveSubscription(s) &&
+        !isScheduledForCancellation(s),
     );
   };
 
@@ -169,15 +212,33 @@ export const PaymentPage: React.FC = () => {
     return subscriptions.find(
       (s) =>
         s.product_id === productId &&
-        s.active &&
-        s.canceled_at && // scheduled for cancellation
-        !s.ended_at,
+        isLiveSubscription(s) &&
+        isScheduledForCancellation(s),
     );
   };
 
   const getFullyCanceledSubscription = (productId: string) => {
     return subscriptions.find(
       (s) => s.product_id === productId && s.status === "canceled",
+    );
+  };
+
+  const resolveStoreLabel = (provider: string): string =>
+    provider === PAYMENT_PROVIDERS.APP_STORE
+      ? t(AppLocales.Payment.StoreAppStore)
+      : t(AppLocales.Payment.StoreGooglePlay);
+
+  const renderStoreManagedNotice = (provider: string) => {
+    const storeLabel = resolveStoreLabel(provider);
+    return (
+      <div className="rounded-xl border border-glass-border bg-base-200/50 px-3 py-2.5 space-y-0.5">
+        <p className="text-xs font-semibold text-base-content">
+          {t(AppLocales.Payment.ManageInStoreTitle, { store: storeLabel })}
+        </p>
+        <p className="text-xs text-base-content/65">
+          {t(AppLocales.Payment.ManageInStore, { store: storeLabel })}
+        </p>
+      </div>
     );
   };
 
@@ -238,6 +299,8 @@ export const PaymentPage: React.FC = () => {
           fallback="end of period"
         />
       );
+      const isStripe = isStripeSubscription(activeSub);
+      const isStoreManaged = isStoreManagedSubscription(activeSub);
 
       return (
         <div className="space-y-3">
@@ -258,17 +321,24 @@ export const PaymentPage: React.FC = () => {
           >
             Access Unlocked 🎉
           </Button>
-          <p className="text-xs text-base-content/60">
-            Next billing: {activeUntil}
+          <p className="text-xs text-base-content/60 tabular-nums">
+            {isStripe
+              ? t(AppLocales.Payment.NextBilling)
+              : t(AppLocales.Payment.ActiveUntil)}{" "}
+            {activeUntil}
           </p>
-          <Button
-            variant={ButtonVariants.SECONDARY}
-            fullWidth
-            size={ComponentSizes.SM}
-            onClick={() => setCancelTargetId(activeSub.id)}
-          >
-            {t(AppLocales.Payment.CancelSubscription)}
-          </Button>
+          {isStripe && activeSub.cancelable !== false ? (
+            <Button
+              variant={ButtonVariants.SECONDARY}
+              fullWidth
+              size={ComponentSizes.SM}
+              onClick={() => setCancelTargetId(activeSub.id)}
+            >
+              {t(AppLocales.Payment.CancelSubscription)}
+            </Button>
+          ) : isStoreManaged ? (
+            renderStoreManagedNotice(activeSub.provider)
+          ) : null}
         </div>
       );
     }
@@ -282,6 +352,8 @@ export const PaymentPage: React.FC = () => {
           fallback="end of period"
         />
       );
+      const isStripe = isStripeSubscription(canceledSub);
+      const isStoreManaged = isStoreManagedSubscription(canceledSub);
 
       return (
         <div className="space-y-3">
@@ -302,14 +374,29 @@ export const PaymentPage: React.FC = () => {
           >
             Access Unlocked 🎉
           </Button>
-          <Button
-            variant={ButtonVariants.SECONDARY}
-            fullWidth
-            size={ComponentSizes.SM}
-            onClick={() => handleResume(canceledSub.id)}
-          >
-            {t(AppLocales.Payment.ResumeSubscription)}
-          </Button>
+          {isStripe ? (
+            <Button
+              variant={ButtonVariants.SECONDARY}
+              fullWidth
+              size={ComponentSizes.SM}
+              onClick={() => handleResume(canceledSub.id)}
+            >
+              {t(AppLocales.Payment.ResumeSubscription)}
+            </Button>
+          ) : isStoreManaged ? (
+            renderStoreManagedNotice(canceledSub.provider)
+          ) : null}
+        </div>
+      );
+    }
+
+    // Prevent accidental double-subscription across products and providers
+    if (isSubscribedOnAnotherProduct(product, subscriptions)) {
+      return (
+        <div className="space-y-2">
+          <div className="flex items-center justify-center rounded-xl border border-glass-border bg-base-200/50 px-3 py-2.5 text-xs font-semibold text-base-content/70">
+            {t(AppLocales.Payment.ActivePlanOnAccount)}
+          </div>
         </div>
       );
     }
@@ -418,6 +505,73 @@ export const PaymentPage: React.FC = () => {
         </p>
       </div>
 
+      {showExternalSubscriptionBanner && currentAccountSubscription && (
+        <div className="max-w-4xl mx-auto w-full mb-6 rounded-2xl border border-success/30 bg-glass-card p-5 shadow-glass-card backdrop-blur-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant={
+                  isScheduledForCancellation(currentAccountSubscription)
+                    ? BadgeVariants.WARNING
+                    : BadgeVariants.SUCCESS
+                }
+                size={ComponentSizes.SM}
+              >
+                {t(AppLocales.Payment.ActivePlanBannerTitle)}
+              </Badge>
+              <span className="text-body-m font-bold text-base-content">
+                {currentAccountSubscription.product_name ||
+                  t(AppLocales.Payment.ActivePlanBannerTitle)}
+              </span>
+            </div>
+            <p className="text-body-s text-base-content/75 tabular-nums">
+              {currentAccountSubscription.unit_amount === 0
+                ? t(AppLocales.Payment.CheckoutDialog.Free)
+                : formatMoney(
+                    currentAccountSubscription.unit_amount,
+                    currentAccountSubscription.currency,
+                  )}
+              {currentAccountSubscription.period_label
+                ? ` / ${currentAccountSubscription.period_label}`
+                : ""}{" "}
+              ·{" "}
+              {isStripeSubscription(currentAccountSubscription) &&
+              !isScheduledForCancellation(currentAccountSubscription)
+                ? t(AppLocales.Payment.NextBilling)
+                : t(AppLocales.Payment.ActiveUntil)}{" "}
+              <DateTime
+                value={currentAccountSubscription.current_period_end}
+                format={DateTimeFormats.DATE}
+                fallback="end of period"
+              />
+            </p>
+          </div>
+          <div className="sm:max-w-xs shrink-0">
+            {isStoreManagedSubscription(currentAccountSubscription) ? (
+              renderStoreManagedNotice(currentAccountSubscription.provider)
+            ) : isStripeSubscription(currentAccountSubscription) &&
+              isScheduledForCancellation(currentAccountSubscription) ? (
+              <Button
+                variant={ButtonVariants.SECONDARY}
+                size={ComponentSizes.SM}
+                onClick={() => handleResume(currentAccountSubscription.id)}
+              >
+                {t(AppLocales.Payment.ResumeSubscription)}
+              </Button>
+            ) : isStripeSubscription(currentAccountSubscription) &&
+              currentAccountSubscription.cancelable !== false ? (
+              <Button
+                variant={ButtonVariants.SECONDARY}
+                size={ComponentSizes.SM}
+                onClick={() => setCancelTargetId(currentAccountSubscription.id)}
+              >
+                {t(AppLocales.Payment.CancelSubscription)}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      )}
+
       <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full">
         {products.map((product) => (
           <div
@@ -464,7 +618,9 @@ export const PaymentPage: React.FC = () => {
 
               <div className="mt-4 mb-6">
                 <span className="text-3xl font-extrabold text-base-content">
-                  {product.price}
+                  {product.free || product.unit_amount === 0
+                    ? t(AppLocales.Payment.CheckoutDialog.Free)
+                    : formatMoney(product.unit_amount, product.currency)}
                 </span>
                 <span className="text-body-s text-base-content/60 ml-2">
                   {product.recurring

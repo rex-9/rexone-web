@@ -52,12 +52,7 @@ import {
 import PaymentController from "../payment.controller";
 import type { ICoupon } from "../../../payment/types";
 import { useToast } from "../../../../contexts/ToastContext";
-
-const money = (amount: number, currency: string = "usd") =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100);
+import { formatMoney } from "../../../../helpers";
 
 export const AdminCouponsPage: React.FC = () => {
   useDocumentTitle(t(AppLocales.Admin.Coupons.Title));
@@ -392,7 +387,7 @@ export const AdminCouponsPage: React.FC = () => {
           <span className="font-semibold text-success">
             {coupon.coupon_type === COUPON_TYPES.PERCENTAGE
               ? `${coupon.amount}% ${t(AppLocales.Admin.Coupons.Table.Off)}`
-              : `${money(coupon.amount, coupon.currency || "usd")} ${t(AppLocales.Admin.Coupons.Table.Off)}`}
+              : `${formatMoney(coupon.amount, coupon.currency)} ${t(AppLocales.Admin.Coupons.Table.Off)}`}
           </span>
         ),
       },

@@ -1,5 +1,6 @@
-// src/design/pages/landing.data.ts
+// src/modules/landing/constants.ts
 
+import AppConfig, { splitBrandWordmark } from "../../AppConfig";
 import { icons, projectImages } from "../../assets";
 import {
   IProjectItem,
@@ -8,7 +9,12 @@ import {
   ITestimonialItem,
 } from "./types";
 
+export const APP_DEEP_LINK_SCHEME = AppConfig.APP_DEEP_LINK_SCHEME;
+
 export const LANDING_DATA = {
+  appName: AppConfig.APP_NAME,
+  appSlug: AppConfig.APP_SLUG,
+  wordmark: splitBrandWordmark(AppConfig.APP_NAME),
   cvUrl: "https://tinyurl.com/rex9-cv",
   formspreeUrl: "https://formspree.io/f/moqrrpoj",
 

@@ -12,7 +12,11 @@ import {
 
 class PaymentService {
   // ===== PRODUCTS =====
-  async getProducts(params?: { page?: number; limit?: number }): Promise<
+  async getProducts(params?: {
+    page?: number;
+    limit?: number;
+    provider?: string;
+  }): Promise<
     IApiResponse<IApiEnvelope<IJsonApiResource<IProduct>[]>>
   > {
     const response = await api.get<IJsonApiResource<IProduct>[]>(
@@ -122,8 +126,9 @@ class PaymentService {
         cancelUrl ||
         window.location.origin + AppRoutes.client.protected.PAYMENT_CANCEL,
     };
-    if (couponCode) {
-      payload.coupon_code = couponCode.trim().toUpperCase();
+    const normalizedCouponCode = couponCode?.trim().toUpperCase();
+    if (normalizedCouponCode) {
+      payload.coupon_code = normalizedCouponCode;
     }
 
     const response = await api.post<ICheckoutResponse>(

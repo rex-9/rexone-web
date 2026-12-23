@@ -1,6 +1,7 @@
 // src/modules/landing/components/ArchitectureSection.tsx
 
 import React, { useEffect, useRef, useState } from "react";
+import AppConfig from "../../../AppConfig";
 import { iconsLib } from "../../../assets";
 import { Button, ButtonVariants, ComponentSizes } from "../../../design";
 
@@ -21,13 +22,13 @@ const VIEW_CONFIG: Record<ArchitectureViewMode, IArchitectureViewConfig> = {
   "2d": {
     embedSrc: "/architecture.html?theme=dark&landing=1",
     standaloneSrc: "/architecture.html?theme=dark",
-    title: "RexOne Interactive 2D System Architecture Map",
+    title: `${AppConfig.APP_NAME} Interactive 2D System Architecture Map`,
     loadingLabel: "Loading interactive 2D architecture map...",
   },
   "3d": {
     embedSrc: "/architecture-3d.html?theme=dark&landing=1",
     standaloneSrc: "/architecture-3d.html?theme=dark",
-    title: "RexOne Interactive 3D System Architecture Atlas",
+    title: `${AppConfig.APP_NAME} Interactive 3D System Architecture Atlas`,
     loadingLabel: "Initializing WebGL 3D particle atlas...",
   },
 };
@@ -304,7 +305,7 @@ export const ArchitectureSection: React.FC<IArchitectureSectionProps> = ({
               id="architecture-modal-title"
               className="font-display text-base sm:text-xl font-bold tracking-wide text-base-content truncate"
             >
-              RexOne Tri-Platform Architecture
+              {AppConfig.APP_NAME} Tri-Platform Architecture
             </h1>
           </div>
 

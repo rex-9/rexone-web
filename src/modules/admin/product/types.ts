@@ -19,6 +19,7 @@ export interface IAdminProduct {
   recurring: boolean;
   free: boolean;
   active: boolean;
+  consumable: boolean;
   stripe_product_id?: string | null;
   stripe_price_id?: string | null;
   google_play_product_id?: string | null;
@@ -41,6 +42,8 @@ export interface IAdminProductFormValues {
   currency: string;
   interval?: AdminProductInterval;
   active: boolean;
+  enable_stripe: boolean;
+  consumable: boolean;
   stripe_product_id?: string | null;
   stripe_price_id?: string | null;
   google_play_product_id?: string | null;
@@ -51,6 +54,7 @@ export interface IAdminProductFormValues {
 export interface IAdminProductConfig {
   currencies: string[];
   intervals: string[];
+  providers?: string[];
   stripe_minimum_amounts: Record<string, number>;
   stripe_default_minimum_amount: number;
 }
@@ -59,6 +63,7 @@ export interface IAdminProductListParams {
   page?: number;
   limit?: number;
   search?: string;
+  provider?: string;
   sort_by?: string;
   sort_order?: TSortOrder;
 }

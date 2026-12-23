@@ -1,6 +1,7 @@
 // src/modules/landing/components/LandingNav.tsx
 
 import React, { useState } from "react";
+import AppConfig from "../../../AppConfig";
 import { icons, iconsLib } from "../../../assets";
 import { useAuth } from "../../../contexts";
 import { useNavigate } from "react-router-dom";
@@ -80,14 +81,14 @@ export const LandingNav: React.FC<ILandingNavProps> = ({
             href="#Greetings"
             onClick={(e) => handleNavClick(e, "#Greetings")}
             className="flex items-center gap-3 no-underline select-none group text-base-content! hover:no-underline"
-            aria-label="RexOne Home"
+            aria-label={`${AppConfig.APP_NAME} Home`}
           >
             <Asset
               asset={icons.logo}
               className="h-8 sm:h-9 w-8 sm:w-9 shrink-0 select-none transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_10px_rgba(var(--color-primary-rgb),0.6)]"
             />
             <span className="font-display text-2xl sm:text-3xl font-bold tracking-wider text-glow-white [text-shadow:0_0_7px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.85),0_0_30px_rgba(var(--color-primary-rgb),0.5)]">
-              RexOne
+              {AppConfig.APP_NAME}
             </span>
           </TextLink>
 
@@ -132,14 +133,14 @@ export const LandingNav: React.FC<ILandingNavProps> = ({
             href="#Greetings"
             onClick={(e) => handleNavClick(e, "#Greetings")}
             className="flex items-center gap-2.5 no-underline select-none text-base-content! hover:no-underline"
-            aria-label="RexOne Home"
+            aria-label={`${AppConfig.APP_NAME} Home`}
           >
             <Asset
               asset={icons.logo}
               className="h-8 w-8 shrink-0 select-none drop-shadow-[0_0_8px_rgba(var(--color-primary-rgb),0.6)]"
             />
             <span className="font-display text-xl sm:text-2xl font-bold tracking-wider text-glow-white [text-shadow:0_0_7px_var(--color-glow-white),0_0_15px_rgba(var(--color-primary-rgb),0.85),0_0_30px_rgba(var(--color-primary-rgb),0.5)]">
-              RexOne
+              {AppConfig.APP_NAME}
             </span>
           </TextLink>
 

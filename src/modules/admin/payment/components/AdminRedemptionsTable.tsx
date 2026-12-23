@@ -31,12 +31,7 @@ import {
 import PaymentController from "../payment.controller";
 import type { IUserCoupon } from "../../../payment/types";
 import type { IApiPagination } from "../../../../models";
-
-const money = (amount: number, currency: string = "usd") =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100);
+import { formatMoney } from "../../../../helpers";
 
 export interface IAdminRedemptionsTableProps {
   couponId?: string;
@@ -236,16 +231,16 @@ export const AdminRedemptionsTable: React.FC<IAdminRedemptionsTableProps> = ({
           <div>
             <div className="flex items-center gap-1.5 text-xs">
               <span className="line-through text-base-content/50">
-                {money(item.original_amount, item.currency)}
+                {formatMoney(item.original_amount, item.currency)}
               </span>
               <span className="text-success font-semibold">
-                -{money(item.discount_amount, item.currency)}
+                -{formatMoney(item.discount_amount, item.currency)}
               </span>
             </div>
             <span className="font-bold text-sm text-base-content">
               {item.final_amount === 0
                 ? t(AppLocales.Admin.UserCoupons.Free)
-                : money(item.final_amount, item.currency)}
+                : formatMoney(item.final_amount, item.currency)}
             </span>
           </div>
         ),

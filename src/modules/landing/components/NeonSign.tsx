@@ -1,16 +1,22 @@
 // src/modules/landing/components/NeonSign.tsx
 
 import React from "react";
+import AppConfig from "../../../AppConfig";
 
 export interface INeonSignProps {
   id?: string;
   className?: string;
+  text?: string;
 }
 
 export const NeonSign: React.FC<INeonSignProps> = ({
   id = "Greetings",
   className = "",
+  text = AppConfig.APP_NAME,
 }) => {
+  const letters = Array.from(text);
+  const middleIndex = Math.floor((letters.length - 1) / 2);
+
   return (
     <section
       id={id}
@@ -19,12 +25,20 @@ export const NeonSign: React.FC<INeonSignProps> = ({
         backgroundImage: `radial-gradient(ellipse 65% 55% at 50% 50%, rgba(var(--color-glow-outer-rgb), 0.85), transparent 70%)`,
       }}
     >
-      <span className="animate-fast-flicker-char">r</span>
-      <span>e</span>
-      <span className="animate-flicker-char">x</span>
-      <span>o</span>
-      <span>n</span>
-      <span className="animate-fast-flicker-char">e</span>
+      {letters.map((char, index) => {
+        const isEdge = index === 0 || index === letters.length - 1;
+        const flickerClass = isEdge
+          ? "animate-fast-flicker-char"
+          : index === middleIndex
+            ? "animate-flicker-char"
+            : undefined;
+
+        return (
+          <span key={`${index}-${char}`} className={flickerClass}>
+            {char === " " ? "\u00A0" : char}
+          </span>
+        );
+      })}
     </section>
   );
 };

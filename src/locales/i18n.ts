@@ -4,6 +4,7 @@ import { initReactI18next } from "react-i18next";
 import { getDefaultStore } from "jotai";
 import en from "./en.json";
 import my from "./my.json";
+import AppConfig from "../AppConfig";
 import atoms from "../atoms";
 
 export const CLIENT_LOCALES = ["en", "my"] as const;
@@ -30,6 +31,9 @@ i18n.use(initReactI18next).init({
   fallbackLng: "en",
   interpolation: {
     escapeValue: false,
+    defaultVariables: {
+      appName: AppConfig.APP_NAME,
+    },
   },
 });
 

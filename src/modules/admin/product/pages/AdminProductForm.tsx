@@ -1,4 +1,4 @@
-// src/modules/admin/products/pages/AdminProductForm.tsx
+// src/modules/admin/product/pages/AdminProductForm.tsx
 
 import React, { useState } from "react";
 import {
@@ -8,8 +8,12 @@ import {
   IAdminProductFormValues,
 } from "../types";
 import {
+  buildProductPayload,
+  isOneTimeInterval,
   ProductPriceMode,
+  resolveEffectiveStripeMinimumAmount,
   resolveStripeMinimumAmount,
+  validateProductChannels,
 } from "../productForm.utils";
 import {
   Dropdown,
@@ -17,20 +21,27 @@ import {
   FormContainer,
   Radio,
   TextInput,
+  Toggle,
 } from "../../components";
 import { Button, Image, NumberInput } from "../../../../design";
 import { ButtonVariants, ComponentSizes } from "../../../../design/constants";
 import { iconsLib } from "../../../../assets";
 import { ADMIN_ACTIONS } from "../../constants";
 import { PRODUCT_CURRENCY, PRODUCT_INTERVAL, PRODUCT_TYPE } from "../constants";
-import { PAYMENT_CURRENCY_OPTIONS } from "../../../payment/constants";
 import {
+  PAYMENT_CURRENCY_OPTIONS,
+  PAYMENT_PROVIDERS,
+} from "../../../payment/constants";
+import {
+  formatCurrencyOptionLabel,
+  formatMoney,
   formatPriceFeedback,
   getCurrencyDecimals,
-  getCurrencySymbol,
+  getCurrencyStep,
+  normalizeCurrency,
   toMajorUnits,
   toSmallestUnits,
-} from "../currency.utils";
+} from "../../../../helpers";
 import { t, AppLocales } from "../../../../locales";
 import { AdminAssetSelectDialog } from "../../asset/components/AdminAssetSelectDialog";
 import { ASSET_TYPES } from "../../asset/constants";
@@ -51,12 +62,21 @@ const initialValues: IAdminProductFormValues = {
   currency: PRODUCT_CURRENCY.USD,
   interval: PRODUCT_INTERVAL.MONTH,
   active: true,
+  enable_stripe: true,
+  consumable: false,
+  google_play_product_id: null,
+  app_store_product_id: null,
 };
 
 const buildInitialValues = (
   product?: IAdminProduct | null,
 ): IAdminProductFormValues => {
   if (!product) return initialValues;
+
+  const enableStripe = Boolean(
+    product.stripe_price_id ||
+      product.supported_providers?.includes(PAYMENT_PROVIDERS.STRIPE),
+  );
 
   return {
     code: product.code || "",
@@ -66,6 +86,10 @@ const buildInitialValues = (
     currency: product.currency || PRODUCT_CURRENCY.USD,
     interval: product.interval || PRODUCT_INTERVAL.ONE_TIME,
     active: product.active,
+    enable_stripe: enableStripe,
+    consumable: Boolean(product.consumable),
+    google_play_product_id: product.google_play_product_id ?? null,
+    app_store_product_id: product.app_store_product_id ?? null,
   };
 };
 
@@ -93,9 +117,24 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
           product?.currency || PRODUCT_CURRENCY.USD,
         ),
   );
+  const [googlePlayEnabled, setGooglePlayEnabled] = useState<boolean>(() =>
+    Boolean(
+      product?.google_play_product_id ||
+        product?.supported_providers?.includes(PAYMENT_PROVIDERS.GOOGLE_PLAY),
+    ),
+  );
+  const [appStoreEnabled, setAppStoreEnabled] = useState<boolean>(() =>
+    Boolean(
+      product?.app_store_product_id ||
+        product?.supported_providers?.includes(PAYMENT_PROVIDERS.APP_STORE),
+    ),
+  );
   const [descriptionError, setDescriptionError] = useState("");
   const [codeError, setCodeError] = useState("");
   const [priceError, setPriceError] = useState("");
+  const [channelError, setChannelError] = useState("");
+  const [googlePlaySkuError, setGooglePlaySkuError] = useState("");
+  const [appStoreSkuError, setAppStoreSkuError] = useState("");
   const [thumbnailAssetId, setThumbnailAssetId] = useState<string | null>(
     product?.thumbnail_asset_id ?? null,
   );
@@ -105,22 +144,22 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
   const [isAssetPickerOpen, setIsAssetPickerOpen] = useState(false);
 
   const isEditMode = mode === ADMIN_ACTIONS.EDIT;
-  const minLimit = resolveStripeMinimumAmount(values.currency, config);
-
-  const currencyLabelByValue = new Map<string, string>(
-    PAYMENT_CURRENCY_OPTIONS.map((opt) => [opt.value, opt.label]),
+  const isOneTime = isOneTimeInterval(
+    isFree ? PRODUCT_INTERVAL.ONE_TIME : values.interval,
   );
+  const minLimit = resolveEffectiveStripeMinimumAmount(
+    values.currency,
+    config,
+    !isFree && values.enable_stripe,
+  );
+
   const currencyOptions =
     config?.currencies && config.currencies.length > 0
       ? config.currencies.map((code) => {
-          const normalized = code.toLowerCase();
-          const symbol = getCurrencySymbol(normalized);
-          const upper = normalized.toUpperCase();
+          const normalized = normalizeCurrency(code);
           return {
             value: normalized,
-            label:
-              currencyLabelByValue.get(normalized) ??
-              (symbol !== upper ? `${upper} (${symbol})` : upper),
+            label: formatCurrencyOptionLabel(normalized),
           };
         })
       : PAYMENT_CURRENCY_OPTIONS.map((opt) => ({
@@ -156,9 +195,9 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
     }),
   );
 
-  const updateValue = (
-    field: keyof IAdminProductFormValues,
-    value: string | number | boolean,
+  const updateValue = <K extends keyof IAdminProductFormValues>(
+    field: K,
+    value: IAdminProductFormValues[K],
   ) => {
     setValues((current) => ({ ...current, [field]: value }));
   };
@@ -170,7 +209,17 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
 
     setPriceMode(nextMode);
     setPriceError("");
-    const floor = minLimit ?? 0;
+    setChannelError("");
+    setGooglePlaySkuError("");
+    setAppStoreSkuError("");
+    const nextStripeEnabled =
+      nextMode === PRODUCT_TYPE.FREE ? false : values.enable_stripe;
+    const floor =
+      resolveEffectiveStripeMinimumAmount(
+        values.currency,
+        config,
+        nextStripeEnabled,
+      ) ?? 0;
     const nextSmallest =
       nextMode === PRODUCT_TYPE.FREE
         ? 0
@@ -186,7 +235,51 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
         nextMode === PRODUCT_TYPE.FREE
           ? PRODUCT_INTERVAL.ONE_TIME
           : current.interval || initialValues.interval,
+      enable_stripe:
+        nextMode === PRODUCT_TYPE.FREE
+          ? false
+          : current.enable_stripe ||
+            (!googlePlayEnabled && !appStoreEnabled),
+      consumable:
+        nextMode === PRODUCT_TYPE.FREE ? false : current.consumable,
     }));
+  };
+
+  const handleToggleStripe = (checked: boolean) => {
+    updateValue("enable_stripe", checked);
+    if (channelError) setChannelError("");
+
+    if (!checked) {
+      if (priceError) setPriceError("");
+      return;
+    }
+
+    if (!isFree) {
+      const nextMin = resolveStripeMinimumAmount(values.currency, config);
+      const currentSmallest = toSmallestUnits(majorAmount, values.currency);
+      if (nextMin !== null && currentSmallest < nextMin) {
+        setPriceError(
+          t(AppLocales.Admin.Products.Form.MinPriceError, {
+            amount: nextMin,
+            formatted: formatMoney(nextMin, values.currency, { style: "code" }),
+          }),
+        );
+      } else if (priceError) {
+        setPriceError("");
+      }
+    }
+  };
+
+  const handleToggleGooglePlay = (checked: boolean) => {
+    setGooglePlayEnabled(checked);
+    if (channelError) setChannelError("");
+    if (googlePlaySkuError) setGooglePlaySkuError("");
+  };
+
+  const handleToggleAppStore = (checked: boolean) => {
+    setAppStoreEnabled(checked);
+    if (channelError) setChannelError("");
+    if (appStoreSkuError) setAppStoreSkuError("");
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -206,15 +299,48 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
       return;
     }
 
+    const channelValidation = validateProductChannels({
+      isFree,
+      enableStripe: values.enable_stripe,
+      availableOnGooglePlay: googlePlayEnabled,
+      googlePlayProductId: values.google_play_product_id,
+      availableOnAppStore: appStoreEnabled,
+      appStoreProductId: values.app_store_product_id,
+    });
+
+    if (!channelValidation.valid) {
+      setChannelError(
+        channelValidation.missingChannel
+          ? t(AppLocales.Admin.Products.Form.ChannelsRequiredError)
+          : "",
+      );
+      setGooglePlaySkuError(
+        channelValidation.missingGooglePlaySku
+          ? t(AppLocales.Admin.Products.Form.GooglePlayProductIdRequired)
+          : "",
+      );
+      setAppStoreSkuError(
+        channelValidation.missingAppStoreSku
+          ? t(AppLocales.Admin.Products.Form.AppStoreProductIdRequired)
+          : "",
+      );
+      return;
+    }
+
     const smallestAmount = isFree
       ? 0
       : toSmallestUnits(majorAmount, values.currency);
+
+    if (!isFree && (!Number.isFinite(majorAmount) || smallestAmount <= 0)) {
+      setPriceError(t(AppLocales.Admin.Products.Form.PositivePriceError));
+      return;
+    }
 
     if (!isFree && minLimit !== null && smallestAmount < minLimit) {
       setPriceError(
         t(AppLocales.Admin.Products.Form.MinPriceError, {
           amount: minLimit,
-          formatted: `${toMajorUnits(minLimit, values.currency)} ${values.currency.toUpperCase()}`,
+          formatted: formatMoney(minLimit, values.currency, { style: "code" }),
         }),
       );
       return;
@@ -223,19 +349,26 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
     setDescriptionError("");
     setCodeError("");
     setPriceError("");
+    setChannelError("");
+    setGooglePlaySkuError("");
+    setAppStoreSkuError("");
 
-    onSubmit({
-      code: code || undefined,
-      name: values.name.trim(),
-      description,
-      unit_amount: smallestAmount,
-      currency: values.currency,
-      interval: isFree
-        ? PRODUCT_INTERVAL.ONE_TIME
-        : values.interval || PRODUCT_INTERVAL.ONE_TIME,
-      active: values.active,
-      thumbnail_asset_id: thumbnailAssetId,
-    });
+    onSubmit(
+      buildProductPayload(
+        {
+          ...values,
+          code,
+          description,
+          unit_amount: smallestAmount,
+          thumbnail_asset_id: thumbnailAssetId,
+        },
+        priceMode,
+        {
+          availableOnGooglePlay: googlePlayEnabled,
+          availableOnAppStore: appStoreEnabled,
+        },
+      ),
+    );
   };
 
   return (
@@ -370,22 +503,25 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
                 ? 0
                 : toMajorUnits(minLimit, values.currency)
             }
-            step={getCurrencyDecimals(values.currency) === 0 ? 1 : 0.01}
+            step={getCurrencyStep(values.currency)}
             value={isFree ? 0 : majorAmount}
             required={!isFree}
             disabled={isFree}
             allowDecimals={getCurrencyDecimals(values.currency) > 0}
             error={priceError}
             helperText={
-              isFree || minLimit === null
+              isFree
                 ? undefined
-                : t(AppLocales.Admin.Products.Form.MinPriceHelper, {
-                    amount: minLimit,
-                    formatted: `${toMajorUnits(minLimit, values.currency)} ${values.currency.toUpperCase()}`,
-                  })
+                : minLimit !== null
+                  ? t(AppLocales.Admin.Products.Form.MinPriceHelper, {
+                      amount: minLimit,
+                      formatted: formatMoney(minLimit, values.currency, { style: "code" }),
+                    })
+                  : t(AppLocales.Admin.Products.Form.StorePricingHelper)
             }
             onChange={(val) => {
-              const nextMajor = val ?? 0;
+              const nextMajor =
+                val !== undefined && Number.isFinite(val) && val >= 0 ? val : 0;
               const nextSmallest = toSmallestUnits(nextMajor, values.currency);
               setMajorAmount(nextMajor);
               updateValue("unit_amount", nextSmallest);
@@ -393,7 +529,7 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
                 setPriceError(
                   t(AppLocales.Admin.Products.Form.MinPriceError, {
                     amount: minLimit,
-                    formatted: `${toMajorUnits(minLimit, values.currency)} ${values.currency.toUpperCase()}`,
+                    formatted: formatMoney(minLimit, values.currency, { style: "code" }),
                   }),
                 );
               } else if (priceError) {
@@ -426,13 +562,18 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
           disabled={isEditMode}
           onValueChange={(val) => {
             updateValue("currency", val);
-            const nextMin = resolveStripeMinimumAmount(val, config);
+            const nextMin = resolveEffectiveStripeMinimumAmount(
+              val,
+              config,
+              !isFree && values.enable_stripe,
+            );
             const currentSmallest = toSmallestUnits(majorAmount, val);
             if (nextMin !== null && currentSmallest < nextMin) {
               const defaultMajor = toMajorUnits(nextMin, val);
               setMajorAmount(defaultMajor);
               updateValue("unit_amount", nextMin);
             } else {
+              setMajorAmount(toMajorUnits(currentSmallest, val));
               updateValue("unit_amount", currentSmallest);
             }
             if (priceError) setPriceError("");
@@ -449,9 +590,13 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
                 : values.interval || PRODUCT_INTERVAL.ONE_TIME
             }
             disabled={isFree}
-            onValueChange={(val) =>
-              updateValue("interval", val as AdminProductInterval)
-            }
+            onValueChange={(val) => {
+              const nextInterval = val as AdminProductInterval;
+              updateValue("interval", nextInterval);
+              if (!isOneTimeInterval(nextInterval) && values.consumable) {
+                updateValue("consumable", false);
+              }
+            }}
             options={intervalOptions}
           />
           {isFree && (
@@ -460,7 +605,115 @@ export const AdminProductForm: React.FC<IAdminProductFormProps> = ({
             </p>
           )}
         </div>
+
+        {!isFree && isOneTime && (
+          <div className="flex items-center rounded-xl border border-glass-border bg-glass-card p-3.5 shadow-glass-card backdrop-blur-md">
+            <Toggle
+              checked={Boolean(values.consumable)}
+              onCheckedChange={(checked) => updateValue("consumable", checked)}
+              label={t(AppLocales.Admin.Products.Form.ConsumableLabel)}
+              description={t(AppLocales.Admin.Products.Form.ConsumableHelper)}
+            />
+          </div>
+        )}
       </div>
+
+      {!isFree && (
+        <div className="rounded-xl border border-glass-border bg-glass-card p-5 shadow-glass-card backdrop-blur-md space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-sm font-semibold text-base-content">
+              {t(AppLocales.Admin.Products.Form.ChannelsTitle)}
+            </h3>
+            <p className="text-xs text-base-content/60">
+              {t(AppLocales.Admin.Products.Form.ChannelsHelper)}
+            </p>
+          </div>
+
+          {channelError && (
+            <div className="flex items-center gap-2 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-xs text-error">
+              <iconsLib.warning className="h-4 w-4 shrink-0" />
+              <span>{channelError}</span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <div className="rounded-xl border border-glass-border bg-base-100/40 p-4">
+              <Toggle
+                checked={values.enable_stripe}
+                onCheckedChange={handleToggleStripe}
+                label={t(AppLocales.Admin.Products.Form.ChannelStripeLabel)}
+                description={t(
+                  AppLocales.Admin.Products.Form.ChannelStripeHelper,
+                )}
+              />
+            </div>
+
+            <div className="rounded-xl border border-glass-border bg-base-100/40 p-4 space-y-3">
+              <Toggle
+                checked={googlePlayEnabled}
+                onCheckedChange={handleToggleGooglePlay}
+                label={t(
+                  AppLocales.Admin.Products.Form.ChannelGooglePlayLabel,
+                )}
+                description={t(
+                  AppLocales.Admin.Products.Form.ChannelGooglePlayHelper,
+                )}
+              />
+              {googlePlayEnabled && (
+                <TextInput
+                  label={t(
+                    AppLocales.Admin.Products.Form.GooglePlayProductIdLabel,
+                  )}
+                  placeholder={t(
+                    AppLocales.Admin.Products.Form
+                      .GooglePlayProductIdPlaceholder,
+                  )}
+                  value={values.google_play_product_id || ""}
+                  required
+                  error={googlePlaySkuError}
+                  className="font-mono"
+                  onChange={(event) => {
+                    updateValue("google_play_product_id", event.target.value);
+                    if (googlePlaySkuError) setGooglePlaySkuError("");
+                    if (channelError) setChannelError("");
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="rounded-xl border border-glass-border bg-base-100/40 p-4 space-y-3">
+              <Toggle
+                checked={appStoreEnabled}
+                onCheckedChange={handleToggleAppStore}
+                label={t(AppLocales.Admin.Products.Form.ChannelAppStoreLabel)}
+                description={t(
+                  AppLocales.Admin.Products.Form.ChannelAppStoreHelper,
+                )}
+              />
+              {appStoreEnabled && (
+                <TextInput
+                  label={t(
+                    AppLocales.Admin.Products.Form.AppStoreProductIdLabel,
+                  )}
+                  placeholder={t(
+                    AppLocales.Admin.Products.Form
+                      .AppStoreProductIdPlaceholder,
+                  )}
+                  value={values.app_store_product_id || ""}
+                  required
+                  error={appStoreSkuError}
+                  className="font-mono"
+                  onChange={(event) => {
+                    updateValue("app_store_product_id", event.target.value);
+                    if (appStoreSkuError) setAppStoreSkuError("");
+                    if (channelError) setChannelError("");
+                  }}
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       <FormActionRow
         cancelLabel={t(AppLocales.Admin.Common.Actions.Cancel)}

@@ -283,7 +283,7 @@ By default, the client is immediately available at **[http://localhost:4000](htt
 RexOne Web enforces high engineering discipline with strict compile-time checks and dual-layer automated testing:
 
 ```bash
-# 1. Run all unit tests (Vitest) - 54 suites, 428 tests
+# 1. Run all unit tests (Vitest) - 57 suites, 450 tests
 npm test
 
 # 2. Run Playwright End-to-End user journeys (headless)
@@ -347,7 +347,7 @@ For the complete Coolify deployment guide, see **[`docs/DEPLOYMENT.md`](docs/DEP
 
 ## 🎨 Rebranding
 
-RexOne Web is rebranded across the entire ecosystem via the master rebranding engine in `rexone-core`:
+RexOne Web derives display branding and technical identifiers from two canonical constants in [`src/AppConfig.tsx`](src/AppConfig.tsx): `APP_NAME` (`VITE_REACT_APP_NAME`, human-facing display copy and `i18next` `{{appName}}` interpolation) and `APP_SLUG` (`VITE_APP_SLUG`, cache keys, notification origins, and default `APP_DEEP_LINK_SCHEME` via `VITE_APP_DEEP_LINK_SCHEME`). RexOne Web is rebranded across the entire ecosystem via the master rebranding engine in `rexone-core`:
 
 ```bash
 # Rebrand Core, Web, and Mobile simultaneously from rexone-core:

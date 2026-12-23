@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.{ts,tsx}"],
     env: {
       VITE_REACT_APP_NAME: "RexOne",
       VITE_REACT_APP_SERVER_BASE_URL: "http://localhost:3000",

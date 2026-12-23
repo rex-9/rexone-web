@@ -1,6 +1,7 @@
 // src/modules/landing/components/LandingFooter.tsx
 
 import React from "react";
+import AppConfig from "../../../AppConfig";
 import { LANDING_DATA } from "../constants";
 import { SocialProfiles } from "./SocialProfiles";
 import { TextLink } from "../../../design";
@@ -30,7 +31,7 @@ export const LandingFooter: React.FC<ILandingFooterProps> = ({
               activePage === "home" ? "font-semibold text-primary!" : ""
             }`}
           >
-            RexOne Home
+            {AppConfig.APP_NAME} Home
           </TextLink>
           <span className="text-base-content/30">•</span>
           <TextLink

@@ -12,7 +12,11 @@ import { IApiPagination } from "../../models";
 
 class PaymentController {
   // ===== PRODUCTS =====
-  async getProducts(params?: { page?: number; limit?: number }): Promise<{
+  async getProducts(params?: {
+    page?: number;
+    limit?: number;
+    provider?: string;
+  }): Promise<{
     success: boolean;
     products: IProduct[];
     pagination: IApiPagination | null;

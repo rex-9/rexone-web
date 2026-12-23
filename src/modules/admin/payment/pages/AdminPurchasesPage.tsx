@@ -41,12 +41,7 @@ import {
 } from "../constants";
 import type { IAdminPurchase } from "../types";
 import { PURCHASE_STATUS } from "../../../payment/constants";
-
-const money = (amount: number, currency: string) =>
-  new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(amount / 100);
+import { formatMoney } from "../../../../helpers";
 
 export const AdminPurchasesPage: React.FC = () => {
   useDocumentTitle(`${t(AppLocales.Admin.Purchases.Title)} | Admin`);
@@ -178,7 +173,7 @@ export const AdminPurchasesPage: React.FC = () => {
         sortKey: ADMIN_PURCHASE_SORT_KEYS.UNIT_AMOUNT,
         render: (record) => (
           <span className="font-semibold">
-            {money(record.unit_amount, record.currency)}
+            {formatMoney(record.unit_amount, record.currency)}
           </span>
         ),
       },

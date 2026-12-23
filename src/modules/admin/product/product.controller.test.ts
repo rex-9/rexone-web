@@ -184,6 +184,10 @@ describe("ProductController", () => {
         currency: "USD",
         interval: "year",
         active: true,
+        enable_stripe: true,
+        consumable: false,
+        google_play_product_id: null,
+        app_store_product_id: null,
       };
 
       const mockResponse = {
@@ -215,6 +219,10 @@ describe("ProductController", () => {
         currency: "USD",
         interval: "year",
         active: true,
+        enable_stripe: false,
+        consumable: false,
+        google_play_product_id: "com.example.enterprise.yearly",
+        app_store_product_id: null,
       };
 
       const mockResponse = {

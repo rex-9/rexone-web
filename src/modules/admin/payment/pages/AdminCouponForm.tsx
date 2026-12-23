@@ -24,6 +24,13 @@ import {
 import ClientPaymentController from "../../../payment/payment.controller";
 import type { ICoupon, IProduct } from "../../../payment/types";
 import { ADMIN_ACTIONS, ADMIN_RESOURCES } from "../../constants";
+import {
+  formatMoney,
+  getCurrencyDecimals,
+  getCurrencyStep,
+  toMajorUnits,
+  toSmallestUnits,
+} from "../../../../helpers";
 import RoleController from "../../role/role.controller";
 import AdminPaymentController from "../payment.controller";
 import type { IAdminRole } from "../../role/types";
@@ -163,13 +170,17 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
       .filter((entry) => entry.length > 0);
 
     if (isEditMode) {
+      const safeMaxUsagePerUser =
+        Number.isFinite(maxUsagePerUser) && maxUsagePerUser >= 0
+          ? Math.floor(maxUsagePerUser)
+          : 0;
       await onSubmit({
         kind: "edit",
         payload: {
           title: title.trim(),
           description: description.trim(),
           active,
-          max_usage_per_user: maxUsagePerUser,
+          max_usage_per_user: safeMaxUsagePerUser,
           target_role_ids: canReadRoles ? selectedRoleIds : [],
           target_product_ids: selectedProductIds,
           target_user_ids: parsedTargetUsers,
@@ -193,7 +204,7 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
       }
     }
 
-    if (amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       toastError(t(AppLocales.Admin.Coupons.Form.AmountLabel));
       return;
     }
@@ -206,7 +217,32 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
       return;
     }
 
-    if (maxUsage > 0 && maxUsagePerUser > maxUsage) {
+    const finalAmount =
+      couponType === COUPON_TYPES.PERCENTAGE
+        ? Math.round(amount)
+        : toSmallestUnits(amount, currency);
+
+    if (!Number.isFinite(finalAmount) || finalAmount <= 0) {
+      toastError(t(AppLocales.Admin.Coupons.Form.AmountLabel));
+      return;
+    }
+
+    if (
+      couponType === COUPON_TYPES.PERCENTAGE &&
+      finalAmount > MAX_PERCENTAGE_DISCOUNT
+    ) {
+      toastError(t(AppLocales.Admin.Coupons.Form.PercentagePlaceholder));
+      return;
+    }
+
+    const safeMaxUsage =
+      Number.isFinite(maxUsage) && maxUsage >= 0 ? Math.floor(maxUsage) : 0;
+    const safeMaxUsagePerUser =
+      Number.isFinite(maxUsagePerUser) && maxUsagePerUser > 0
+        ? Math.floor(maxUsagePerUser)
+        : 1;
+
+    if (safeMaxUsage > 0 && safeMaxUsagePerUser > safeMaxUsage) {
       toastError(t(AppLocales.Admin.Coupons.Form.MaxPerUserExceedsMax));
       return;
     }
@@ -218,19 +254,14 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
       (entry) => !entry.includes("@"),
     );
 
-    const finalAmount =
-      couponType === COUPON_TYPES.PERCENTAGE
-        ? Math.round(amount)
-        : Math.round(amount * 100);
-
     const basePayload: ICreateCouponPayload = {
       title: title.trim(),
       description: description.trim() || undefined,
       coupon_type: couponType,
       amount: finalAmount,
       currency: currency || undefined,
-      max_usage: maxUsage >= 0 ? maxUsage : 0,
-      max_usage_per_user: maxUsagePerUser > 0 ? maxUsagePerUser : 1,
+      max_usage: safeMaxUsage,
+      max_usage_per_user: safeMaxUsagePerUser,
       expires_at: expiresAt || undefined,
       target_role_ids: canReadRoles ? selectedRoleIds : [],
       target_product_ids: selectedProductIds,
@@ -244,8 +275,11 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
         .trim()
         .toUpperCase()
         .replace(/[^A-Z0-9]/g, "");
+      const safeBatchCount = Number.isFinite(batchCount)
+        ? Math.floor(batchCount)
+        : 1;
       const clampedBatchCount = Math.min(
-        Math.max(1, batchCount),
+        Math.max(1, safeBatchCount),
         batchCouponLimit,
       );
       await onSubmit({
@@ -271,6 +305,19 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
       },
     });
   };
+
+  const currencyDecimals = getCurrencyDecimals(currency);
+  const fixedAmountStep = getCurrencyStep(currency);
+  const amountMin =
+    couponType === COUPON_TYPES.PERCENTAGE ? 1 : fixedAmountStep;
+  const amountMax =
+    couponType === COUPON_TYPES.PERCENTAGE
+      ? MAX_PERCENTAGE_DISCOUNT
+      : currencyDecimals === 0
+        ? 100000000
+        : 100000;
+  const amountStep =
+    couponType === COUPON_TYPES.PERCENTAGE ? 1 : fixedAmountStep;
 
   return (
     <FormContainer onSubmit={handleSubmit} className="space-y-6">
@@ -415,14 +462,12 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
 
             <NumberInput
               label={`${t(AppLocales.Admin.Coupons.Form.AmountLabel)} *`}
-              min={couponType === COUPON_TYPES.PERCENTAGE ? 1 : 0.01}
-              max={
-                couponType === COUPON_TYPES.PERCENTAGE
-                  ? MAX_PERCENTAGE_DISCOUNT
-                  : 100000
+              min={amountMin}
+              max={amountMax}
+              step={amountStep}
+              allowDecimals={
+                couponType !== COUPON_TYPES.PERCENTAGE && currencyDecimals > 0
               }
-              step={couponType === COUPON_TYPES.PERCENTAGE ? 1 : 0.01}
-              allowDecimals={couponType !== COUPON_TYPES.PERCENTAGE}
               value={amount}
               onChange={(val) => setAmount(val ?? 0)}
               required
@@ -434,7 +479,12 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
               </label>
               <Dropdown
                 value={currency}
-                onValueChange={(val) => setCurrency(val)}
+                onValueChange={(val) => {
+                  setCurrency(val);
+                  if (couponType === COUPON_TYPES.FIXED && Number.isFinite(amount)) {
+                    setAmount(toMajorUnits(toSmallestUnits(amount, val), val));
+                  }
+                }}
                 options={[...PAYMENT_CURRENCY_OPTIONS]}
               />
             </div>
@@ -549,7 +599,9 @@ export const AdminCouponForm: React.FC<IAdminCouponFormProps> = ({
                   <div className="truncate">
                     <span className="font-bold block truncate">{prod.name}</span>
                     <span className="text-base-content/60">
-                      {prod.price}{" "}
+                      {prod.free || prod.unit_amount === 0
+                        ? t(AppLocales.Admin.Products.Providers.Free)
+                        : formatMoney(prod.unit_amount, prod.currency)}{" "}
                       {prod.recurring ? `/${prod.period_label}` : ""}
                     </span>
                   </div>
