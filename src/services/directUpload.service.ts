@@ -2,6 +2,8 @@
 import AppRoutes from "../AppRoutes";
 import { AppLocales, t } from "../locales";
 import { IApiEnvelope, IApiResponse, IAsset, IJsonApiResource } from "../models";
+import { AUTH_HEADERS } from "../modules/auth";
+import { HTTP_METHODS } from "../modules/log";
 import { api, isLikelyNetworkError } from "./api.service";
 
 export interface IDirectUploadOptions {
@@ -54,7 +56,7 @@ const putSliceToStorage = async (
 ): Promise<string | null> => {
   const headers: Record<string, string> = {};
   if (contentType) {
-    headers["Content-Type"] = contentType;
+    headers[AUTH_HEADERS.CONTENT_TYPE] = contentType;
   }
 
   const controller = new AbortController();
@@ -71,7 +73,7 @@ const putSliceToStorage = async (
 
   try {
     const response = await fetch(url, {
-      method: "PUT",
+      method: HTTP_METHODS.PUT,
       body: slice,
       headers,
       signal: controller.signal,
