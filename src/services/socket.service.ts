@@ -31,6 +31,7 @@ class SocketService {
   private maxReconnectAttempts = 5;
   private listeners: ((data: ISocketMessage) => void)[] = [];
   private reconnectListeners: (() => void)[] = [];
+  private connectionListeners: ((connected: boolean) => void)[] = [];
   private hasConnectedOnce = false;
   private isConnected = false;
   private token: string | null = null;
@@ -148,6 +149,34 @@ class SocketService {
     };
   }
 
+  addConnectionListener(handler: (connected: boolean) => void): () => void {
+    if (!this.connectionListeners.includes(handler)) {
+      this.connectionListeners.push(handler);
+    }
+    return () => {
+      this.connectionListeners = this.connectionListeners.filter(
+        (cb) => cb !== handler,
+      );
+    };
+  }
+
+  private notifyConnection(connected: boolean): void {
+    if (this.isConnected === connected) return;
+    this.isConnected = connected;
+    [...this.connectionListeners].forEach((cb) => {
+      try {
+        cb(connected);
+      } catch (error) {
+        this.reportWsError({
+          message: "WebSocket connection listener threw an error",
+          action: LOG_ACTIONS.WS_LISTENER,
+          errorType: LOG_TYPES.WS_LISTENER_ERROR,
+          error,
+        });
+      }
+    });
+  }
+
   connect(token: string | null): void {
     if (this.isConnecting) {
       this.logDev("Connection already in progress");
@@ -190,7 +219,7 @@ class SocketService {
       socket.onerror = (error) => this.handleError(socket, error);
     } catch (error) {
       this.isConnecting = false;
-      this.isConnected = false;
+      this.notifyConnection(false);
       this.reportWsError({
         message: "WebSocket construction failed",
         action: LOG_ACTIONS.WS_CONNECT,
@@ -285,7 +314,7 @@ class SocketService {
       }
     }
 
-    this.isConnected = false;
+    this.notifyConnection(false);
   }
 
   private handleOpen(socket: WebSocket): void {
@@ -293,7 +322,7 @@ class SocketService {
       return;
     }
     this.logDev("WebSocket connected");
-    this.isConnected = true;
+    this.notifyConnection(true);
     this.isConnecting = false;
     this.reconnectAttempts = 0;
   }
@@ -419,7 +448,7 @@ class SocketService {
     this.logDev("WebSocket disconnected", event.code);
     this.ws = null;
     this.welcomed = false;
-    this.isConnected = false;
+    this.notifyConnection(false);
     this.isConnecting = false;
     this.rejectSubscriptionWaiters("WebSocket disconnected");
     this.subscribedChannels.clear();

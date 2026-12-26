@@ -58,7 +58,7 @@ const handleUnauthorized = () => {
 // Create an axios instance
 const axiosInstance = axios.create({
   baseURL: AppConfig.SERVER_BASE_URL,
-  timeout: 10000,
+  timeout: 30000,
   withCredentials: true,
 });
 
@@ -115,38 +115,104 @@ axiosInstance.interceptors.response.use(
   },
 );
 
+const NETWORK_ERROR_REGEX =
+  /Failed to fetch|Load failed|NetworkError|Network request failed|ERR_NETWORK|ECONNABORTED|ETIMEDOUT|ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/i;
+
+export const isLikelyNetworkError = (err: unknown): boolean => {
+  if (
+    axios.isCancel(err) ||
+    (axios.isAxiosError(err) && err.code === "ERR_CANCELED")
+  ) {
+    return false;
+  }
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return true;
+  }
+  if (axios.isAxiosError(err)) {
+    if (!err.response) return true;
+    return [502, 503, 504].includes(err.response.status);
+  }
+  if (err instanceof Error) {
+    if (err.name === "AbortError" || err.name === "TimeoutError") return true;
+    return NETWORK_ERROR_REGEX.test(err.message);
+  }
+  return false;
+};
+
 // Utility function to handle errors
 const handleError = <T = unknown>(
   error: unknown,
 ): IApiResponse<IApiEnvelope<T>> => {
+  if (
+    axios.isCancel(error) ||
+    (axios.isAxiosError(error) && error.code === "ERR_CANCELED")
+  ) {
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : "Request canceled",
+      isNetworkError: false,
+    };
+  }
+
   if (axios.isAxiosError(error)) {
     if (error.response) {
-      console.error("Server Error:", error.response.data);
+      const statusCode = error.response.status;
+      if (statusCode !== 404) {
+        console.error("Server Error:", error.response.data);
+      }
+
+      const backendError =
+        error.response.data?.status?.error ||
+        error.response.data?.status?.message;
+      const isGatewayError = [502, 503, 504].includes(statusCode);
 
       return {
         data: error.response.data,
         error:
-          error.response.data?.status?.error ||
-          error.response.data?.status?.message ||
-          "An error occurred",
+          backendError ||
+          t(AppLocales.Common.Network.ConnectionError),
+        isNetworkError: isGatewayError && !backendError,
+        statusCode,
       };
     }
 
-    if (error.request) {
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+      console.error("Timeout Error:", error.message);
+
+      return {
+        data: null,
+        error: t(AppLocales.Common.Network.TimeoutError),
+        isNetworkError: true,
+        statusCode: 0,
+      };
+    }
+
+    if (error.request || error.code === "ERR_NETWORK") {
       console.error("Network Error:", error.request);
 
       return {
         data: null,
-        error: "Network error, please try again later",
+        error: t(AppLocales.Common.Network.ConnectionError),
+        isNetworkError: true,
+        statusCode: 0,
       };
     }
   }
 
-  console.error("Error:", (error as Error).message);
+  console.error("Error:", error instanceof Error ? error.message : String(error));
+
+  if (isLikelyNetworkError(error)) {
+    return {
+      data: null,
+      error: t(AppLocales.Common.Network.ConnectionError),
+      isNetworkError: true,
+      statusCode: 0,
+    };
+  }
 
   return {
     data: null,
-    error: "An error occurred, please try again",
+    error: t(AppLocales.Common.Network.ConnectionError),
   };
 };
 
@@ -154,11 +220,21 @@ const apiRequest = async <T>(
   url: string,
   config: AxiosRequestConfig,
 ): Promise<IApiResponse<IApiEnvelope<T>>> => {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return {
+      data: null,
+      error: t(AppLocales.Common.Network.OfflineAction),
+      isNetworkError: true,
+      statusCode: 0,
+    };
+  }
+
   try {
     const response = await axiosInstance(url, config);
 
     return {
       data: response.data,
+      statusCode: response.status,
     };
   } catch (error: unknown) {
     return handleError(error);

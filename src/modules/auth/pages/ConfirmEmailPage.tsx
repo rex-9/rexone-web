@@ -15,7 +15,7 @@ export const ConfirmEmailPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { signin } = useAuth();
-  const { success } = useToast();
+  const { success, error: showError } = useToast();
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -36,6 +36,7 @@ export const ConfirmEmailPage: React.FC = () => {
           navigateContinueURL(navigate);
         } else {
           console.error("error", `Confirmation failed: ${result.error}`);
+          showError(result.error || t(AppLocales.Common.Network.ConnectionError));
           const url = AppRoutes.client.public.SIGN_IN;
           navigate(url, { replace: true });
         }
@@ -65,7 +66,7 @@ export const ConfirmEmailPage: React.FC = () => {
     // Fallback: go to initial auth dialog
     const url = AppRoutes.client.public.SIGN_IN;
     navigate(url, { replace: true });
-  }, [navigate, location, signin, success]);
+  }, [navigate, location, signin, success, showError]);
 
   return null;
 };

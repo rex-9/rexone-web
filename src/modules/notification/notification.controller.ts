@@ -13,7 +13,13 @@ export class NotificationController {
    */
   static async getNotifications(params?: INotificationListParams) {
     const response = await NotificationService.getNotifications(params);
-    return parsePagyList<IUserNotification>(response);
+    const parsed = parsePagyList<IUserNotification>(response);
+    return {
+      ...parsed,
+      error: response.error || (!response.data?.status?.success
+        ? response.data?.status?.error || response.data?.status?.message
+        : undefined),
+    };
   }
 
   /**

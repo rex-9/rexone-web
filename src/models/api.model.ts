@@ -45,6 +45,8 @@ export interface IApiResponseStatus {
 export interface IApiResponse<T = unknown> {
   data: T | null;
   error?: string;
+  isNetworkError?: boolean;
+  statusCode?: number;
 }
 
 export interface IJsonApiResource<T> {

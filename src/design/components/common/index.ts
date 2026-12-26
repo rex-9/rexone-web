@@ -38,6 +38,8 @@ export { ListTile } from "./ListTile";
 export type { IListTileProps } from "./ListTile";
 export { NetworkBanner } from "./NetworkBanner";
 export type { INetworkBannerProps } from "./NetworkBanner";
+export { ErrorState } from "./ErrorState";
+export type { IErrorStateProps } from "./ErrorState";
 export { Tooltip, TooltipPositions } from "./Tooltip";
 export type { ITooltipProps, TooltipPosition } from "./Tooltip";
 export { Markdown } from "./Markdown";

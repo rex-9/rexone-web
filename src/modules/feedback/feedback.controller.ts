@@ -44,6 +44,7 @@ export class FeedbackController {
       throw new Error(
         response.data?.status?.error ||
           response.data?.status?.message ||
+          response.error ||
           "Failed to submit feedback",
       );
     }

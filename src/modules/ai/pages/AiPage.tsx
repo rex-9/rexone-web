@@ -38,7 +38,11 @@ import {
   isImageAsset,
   stitchMessages,
 } from "..";
-import { SPEECH_LISTEN_RESULTS, useLiveSpeech } from "../../speech";
+import {
+  SPEECH_LISTEN_RESULTS,
+  SpeechService,
+  useLiveSpeech,
+} from "../../speech";
 import { ButtonSizes, ButtonVariants } from "../../../design";
 import { cn } from "../../../design/helpers";
 import { getUtcNowIso } from "../../../helpers";
@@ -113,6 +117,7 @@ export const AiPage: React.FC = () => {
   );
   const [playingMessageId, setPlayingMessageId] = useState<string | null>(null);
   const [dictationSeconds, setDictationSeconds] = useState(0);
+  const lastHistoryErrorAtRef = useRef(0);
 
   const textBeforeListenRef = useRef("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -203,16 +208,21 @@ export const AiPage: React.FC = () => {
           page === 1 ? result.rooms : [...prev, ...result.rooms],
         );
         setRoomsPagination(result.pagination ?? null);
+      } else {
+        error(result.error || t(AppLocales.Ai.Errors.LoadRooms));
       }
 
       setIsLoadingRooms(false);
       setIsLoadingMoreRooms(false);
     },
-    [debouncedSearch],
+    [debouncedSearch, error],
   );
 
   const loadHistory = useCallback(
-    async (targetRoomId?: string | null) => {
+    async (
+      targetRoomId?: string | null,
+      options?: { silent?: boolean },
+    ) => {
       const roomToLoad =
         targetRoomId === undefined ? activeRoomIdRef.current : targetRoomId;
 
@@ -235,11 +245,18 @@ export const AiPage: React.FC = () => {
         }
       } else {
         console.error("Failed to load history:", result.error);
-        setMessages([welcomeMessage]);
-        setIsProcessing(false);
+        if (!options?.silent) {
+          setMessages((prev) => (prev.length > 0 ? prev : [welcomeMessage]));
+          setIsProcessing(false);
+        }
+        const now = Date.now();
+        if (now - lastHistoryErrorAtRef.current > 15_000) {
+          lastHistoryErrorAtRef.current = now;
+          error(result.error || t(AppLocales.Common.Network.ConnectionError));
+        }
       }
     },
-    [syncUrlRoom, welcomeMessage],
+    [error, syncUrlRoom, welcomeMessage],
   );
 
   useEffect(() => {
@@ -338,10 +355,25 @@ export const AiPage: React.FC = () => {
   useEffect(() => {
     if (!isProcessing || !activeRoomId) return;
     const interval = window.setInterval(() => {
-      void loadHistory(activeRoomId);
+      void loadHistory(activeRoomId, { silent: true });
     }, WATCHDOG_POLL_MS);
     return () => window.clearInterval(interval);
   }, [isProcessing, activeRoomId, loadHistory]);
+
+  useEffect(() => {
+    return SpeechService.addErrorListener((message) => {
+      warning(message);
+    });
+  }, [warning]);
+
+  useEffect(() => {
+    if (!activeTtsMessageId) return;
+    const timeoutId = window.setTimeout(() => {
+      setActiveTtsMessageId(null);
+      warning(t(AppLocales.Common.Network.ConnectionError));
+    }, 30_000);
+    return () => window.clearTimeout(timeoutId);
+  }, [activeTtsMessageId, warning]);
 
   useEffect(() => {
     if (!isPlaying) {
@@ -435,7 +467,8 @@ export const AiPage: React.FC = () => {
           );
         } else {
           error(
-            outcome.response?.data?.status?.error ||
+            outcome.response?.error ||
+              outcome.response?.data?.status?.error ||
               t(AppLocales.Ai.UploadFailed),
           );
         }
@@ -493,7 +526,7 @@ export const AiPage: React.FC = () => {
     }
 
     if (result === SPEECH_LISTEN_RESULTS.DISCONNECTED) {
-      error(t(AppLocales.Ai.TranscriptionFailed));
+      warning(t(AppLocales.Common.Network.DictationDisconnected));
       return;
     }
 
@@ -635,6 +668,8 @@ export const AiPage: React.FC = () => {
       return;
     }
 
+    const prevPreset = selectedPreset;
+    const prevAssets = pendingAssets;
     if (options?.clearDraft) {
       setInput("");
       setSelectedPreset(null);
@@ -676,6 +711,8 @@ export const AiPage: React.FC = () => {
     } else {
       if (options?.clearDraft) {
         setInput(content);
+        setSelectedPreset(prevPreset);
+        setPendingAssets(prevAssets);
       }
       error(result.error || t(AppLocales.Ai.SendMessageFailed));
     }

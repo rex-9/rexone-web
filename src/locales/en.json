@@ -16,7 +16,15 @@
     "local_timezone": "Local timezone",
     "not_available": "Not available",
     "switch_to_day_mode": "Switch to day mode",
-    "switch_to_night_mode": "Switch to night mode"
+    "switch_to_night_mode": "Switch to night mode",
+    "network": {
+      "offline_banner": "Offline mode - Check your internet connection or VPN",
+      "restored_banner": "Connection restored",
+      "connection_error": "Could not reach the server. Check your internet connection or VPN and try again.",
+      "timeout_error": "Connection timed out. Check your internet connection or VPN and try again.",
+      "offline_action": "You are offline. Check your internet connection or VPN to use this feature.",
+      "dictation_disconnected": "Live speech disconnected. Check your internet connection or VPN and try again."
+    }
   },
   "user": {
     "profile": "User Profile",
@@ -222,7 +230,7 @@
       },
       "ad_blocker": {
         "title": "Ad Blocker Detected",
-        "description": "Please disable your ad blocker and retry Google sign in."
+        "description": "Please disable your ad blocker or check your internet connection and VPN, then retry Google sign in."
       },
       "actions": {
         "retry": "Retry",

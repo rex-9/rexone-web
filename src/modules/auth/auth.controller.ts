@@ -93,6 +93,7 @@ class AuthController {
     meta: IApiMeta | undefined,
     passwordRequired: boolean,
     challengeToken?: string,
+    responseError?: string,
   ) {
     if (status?.success) {
       if (passwordRequired) {
@@ -125,7 +126,9 @@ class AuthController {
       success: false,
       statusCode: status?.code || 401,
       errorMessage:
-        status?.error || t(AppLocales.Auth.Shared.GoogleAuthenticationFailed),
+        status?.error ||
+        responseError ||
+        t(AppLocales.Auth.Shared.GoogleAuthenticationFailed),
     };
   }
 
@@ -143,6 +146,7 @@ class AuthController {
       meta,
       passwordRequired,
       challengeToken,
+      response.error,
     );
   }
 
@@ -157,7 +161,14 @@ class AuthController {
     );
     const { status, data, meta } = response.data || {};
 
-    const result = this._handleAuthResponse(status, data, meta, false);
+    const result = this._handleAuthResponse(
+      status,
+      data,
+      meta,
+      false,
+      undefined,
+      response.error,
+    );
     return {
       success: result.success,
       statusCode: result.statusCode,

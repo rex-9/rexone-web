@@ -3,6 +3,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { useToast } from "../contexts/ToastContext";
 import { getSocketToast, SOCKET_MESSAGE_TYPES } from "../helpers/socket.helpers";
 import { getUtcNowIso } from "../helpers";
+import { AppLocales, t } from "../locales";
 import SocketService, { ISocketMessage } from "../services/socket.service";
 import { NOTIFICATION_SOCKET_TYPES } from "../modules/notification";
 import { ToastTypes } from "../constants";
@@ -18,8 +19,14 @@ export const useSocket = () => {
   const { token, isAuthenticated, refreshCurrentUser, signout } = useAuth();
   const { success, error, info, warning } = useToast();
   const [notifications, setNotifications] = useState<INotification[]>([]);
+  const [isConnected, setIsConnected] = useState<boolean>(() =>
+    SocketService.isConnectedToSocket(),
+  );
 
   useEffect(() => {
+    const unsubscribeConn = SocketService.addConnectionListener(setIsConnected);
+    setIsConnected(SocketService.isConnectedToSocket());
+
     if (isAuthenticated && token) {
       SocketService.connect(token);
     } else {
@@ -38,7 +45,7 @@ export const useSocket = () => {
         payloadType === NOTIFICATION_SOCKET_TYPES.SESSION_INVALIDATED
       ) {
         signout();
-        warning(data.message || "Your access has changed. Please sign in again.");
+        warning(data.message || t(AppLocales.Auth.Shared.SessionExpired));
         return;
       }
 
@@ -92,6 +99,7 @@ export const useSocket = () => {
     SocketService.addListener(handleNotification);
 
     return () => {
+      unsubscribeConn();
       SocketService.removeListener(handleNotification);
       // Don't disconnect here - let the effect handle it
     };
@@ -115,7 +123,7 @@ export const useSocket = () => {
 
   return {
     notifications,
-    isConnected: SocketService.isConnectedToSocket(),
+    isConnected,
     sendMessage,
     SocketService,
   };

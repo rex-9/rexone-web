@@ -1999,6 +1999,14 @@ export const AppLocales = {
     NotAvailable: "common.not_available",
     SwitchToDayMode: "common.switch_to_day_mode",
     SwitchToNightMode: "common.switch_to_night_mode",
+    Network: {
+      OfflineBanner: "common.network.offline_banner",
+      RestoredBanner: "common.network.restored_banner",
+      ConnectionError: "common.network.connection_error",
+      TimeoutError: "common.network.timeout_error",
+      OfflineAction: "common.network.offline_action",
+      DictationDisconnected: "common.network.dictation_disconnected",
+    },
   },
   User: {
     Profile: "user.profile",

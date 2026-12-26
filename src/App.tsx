@@ -1,5 +1,5 @@
 import React from "react";
-import { LoadingOverlay } from "./design";
+import { LoadingOverlay, NetworkBanner } from "./design";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import AppConfig from "./AppConfig";
@@ -26,6 +26,7 @@ const App: React.FC = () => {
                 {/* // ANAPANA MODULE */}
                 <MarkerProvider>
                   <LoadingOverlay />
+                  <NetworkBanner />
                   <RouteManager />
                 </MarkerProvider>
               </ToastProvider>

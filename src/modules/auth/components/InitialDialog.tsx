@@ -91,14 +91,21 @@ export const InitialDialog: React.FC<IInitialDialogProps> = ({
           });
           break;
 
-        case USER_PEEK_STATUS.EXISTS_UNCONFIRMED:
+        case USER_PEEK_STATUS.EXISTS_UNCONFIRMED: {
           // Existing unconfirmed user - send new OTP and go to confirm
-          await AuthController.sendConfirmationEmail(localEmail);
+          const sent = await AuthController.sendConfirmationEmail(localEmail);
+          if (!sent.success) {
+            setEmailError(
+              sent.error || t(AppLocales.Common.Network.ConnectionError),
+            );
+            break;
+          }
 
           navigateToStep(DialogAuthSteps.CONFIRM_EMAIL, {
             email: localEmail,
           });
           break;
+        }
 
         case USER_PEEK_STATUS.NOT_EXISTS:
           // New user

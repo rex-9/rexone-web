@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useLoading } from "../../../contexts/LoadingContext";
 import { useToast } from "../../../contexts/ToastContext";
-import { Badge, Button, DateTime, DateTimeFormats } from "../../../design/components";
+import { Badge, Button, DateTime, DateTimeFormats, ErrorState } from "../../../design/components";
 import { ConfirmDialog } from "../../../design/components/overlay";
 import {
   ButtonVariants,
@@ -48,6 +48,7 @@ export const PaymentPage: React.FC = () => {
   const [purchases, setPurchases] = useState<IPurchase[]>([]);
   const [accesses, setAccesses] = useState<IAccess[]>([]);
   const [cancelTargetId, setCancelTargetId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const viewedProductIds = useRef(new Set<string>());
   const submittingCheckoutRef = useRef(false);
 
@@ -86,6 +87,7 @@ export const PaymentPage: React.FC = () => {
 
   const fetchData = React.useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     const [productsResult, subscriptionsResult, purchasesResult, accessesResult] =
       await Promise.all([
         PaymentController.getProducts({
@@ -103,6 +105,10 @@ export const PaymentPage: React.FC = () => {
         viewedProductIds.current.add(product.id);
         void AnalyticsService.logViewProduct(product.id, product.name);
       });
+    } else if (!productsResult.success) {
+      setLoadError(
+        productsResult.error || t(AppLocales.Common.Network.ConnectionError),
+      );
     }
 
     if (subscriptionsResult.success && subscriptionsResult.subscriptions) {
@@ -503,6 +509,15 @@ export const PaymentPage: React.FC = () => {
         <p className="text-body-m text-base-content/70">
           Select the option that works best for you
         </p>
+        {loadError && products.length === 0 && (
+          <ErrorState
+            compact
+            bordered
+            message={loadError}
+            onRetry={() => void fetchData()}
+            className="mx-auto max-w-md"
+          />
+        )}
       </div>
 
       {showExternalSubscriptionBanner && currentAccountSubscription && (

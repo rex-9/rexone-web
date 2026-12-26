@@ -24,7 +24,9 @@ class UserController {
 
     if (response.error || !response.data?.data) {
       console.error("Error peeking user:", response.error);
-      throw new Error(t(response.error || AppLocales.Auth.Initial.UserCheckFailed));
+      throw new Error(
+        response.error || t(AppLocales.Auth.Initial.UserCheckFailed),
+      );
     }
 
     const { user_exists, confirmed } = response.data.data;
@@ -95,13 +97,20 @@ class UserController {
     };
   }
 
+  lastUploadError: string | null = null;
+
   async uploadImage(
     file: File,
     options?: IAssetUploadOptions,
   ): Promise<IAssetUploadResponse | null> {
+    this.lastUploadError = null;
     const response = await UserService.uploadImage(file, options);
     const { status, data, meta } = response.data || {};
-    if (!status?.success || !data) return null;
+    if (!status?.success || !data) {
+      this.lastUploadError =
+        status?.error || status?.message || response.error || null;
+      return null;
+    }
     return {
       asset: parseRecord<IAsset>(data),
       storage_details: meta?.storage_details || {

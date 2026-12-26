@@ -1,7 +1,9 @@
 // src/design/components/common/NetworkBanner.tsx
-import React, { useState, useEffect } from "react";
-import { cn } from "../../helpers";
+import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { iconsLib } from "../../../assets";
+import { AppLocales } from "../../../locales";
+import { cn } from "../../helpers";
 
 export interface INetworkBannerProps {
   children?: React.ReactNode;
@@ -12,8 +14,9 @@ export const NetworkBanner: React.FC<INetworkBannerProps> = ({
   children,
   className,
 }) => {
+  const { t } = useTranslation();
   const [isOnline, setIsOnline] = useState<boolean>(
-    typeof navigator !== "undefined" ? navigator.onLine : true
+    typeof navigator !== "undefined" ? navigator.onLine : true,
   );
   const [showRestored, setShowRestored] = useState<boolean>(false);
 
@@ -51,13 +54,14 @@ export const NetworkBanner: React.FC<INetworkBannerProps> = ({
 
   return (
     <div className={cn("relative w-full", className)}>
-      {/* Floating Network Indicator Banner */}
       <div
+        role="status"
+        aria-live="polite"
         className={cn(
-          "fixed top-4 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 pointer-events-none",
+          "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] transition-all duration-300 pointer-events-none",
           isVisible
             ? "translate-y-0 opacity-100"
-            : "-translate-y-8 opacity-0 pointer-events-none"
+            : "-translate-y-8 opacity-0 pointer-events-none",
         )}
       >
         <div
@@ -65,18 +69,18 @@ export const NetworkBanner: React.FC<INetworkBannerProps> = ({
             "flex items-center gap-2.5 px-4 py-2 rounded-full shadow-lg backdrop-blur-md border text-xs font-medium tracking-wide",
             showRestored
               ? "bg-success/20 border-success/40 text-success"
-              : "bg-error/20 border-error/40 text-error"
+              : "bg-error/20 border-error/40 text-error",
           )}
         >
           {showRestored ? (
             <>
               <WifiIcon className="w-4 h-4 text-success shrink-0" />
-              <span>Connection restored</span>
+              <span>{t(AppLocales.Common.Network.RestoredBanner)}</span>
             </>
           ) : (
             <>
               <WifiOffIcon className="w-4 h-4 text-error shrink-0" />
-              <span>Offline mode &mdash; Check your connection</span>
+              <span>{t(AppLocales.Common.Network.OfflineBanner)}</span>
             </>
           )}
         </div>

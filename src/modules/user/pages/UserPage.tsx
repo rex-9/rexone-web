@@ -89,7 +89,10 @@ export const UserPage: React.FC = () => {
       uploadedAvatarUrl = uploadResult?.asset?.url ?? null;
       if (!uploadedAvatarUrl) {
         setLoading(false, { overlay: false });
-        setAlertMessage(t(AppLocales.User.Errors.UploadAvatar));
+        setAlertMessage(
+          UserController.lastUploadError ||
+            t(AppLocales.User.Errors.UploadAvatar),
+        );
         return;
       }
     }

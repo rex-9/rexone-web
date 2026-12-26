@@ -6,6 +6,7 @@ import {
   type ISocketMessage,
 } from "../../helpers/socket.helpers";
 import AppRoutes from "../../AppRoutes";
+import { AppLocales, t } from "../../locales";
 import { api } from "../../services/api.service";
 import SocketService from "../../services/socket.service";
 import {
@@ -49,6 +50,7 @@ class SpeechService {
   private silentGain: GainNode | null = null;
   private connectionPollId: ReturnType<typeof setInterval> | null = null;
   private listeners = new Set<() => void>();
+  private errorListeners = new Set<(message: string) => void>();
   private visibilityBound = false;
   private player: HTMLAudioElement | null = null;
   private isPlaying = false;
@@ -287,7 +289,7 @@ class SpeechService {
         status?.error ||
         status?.message ||
         response.error ||
-        "Failed to queue speech",
+        t(AppLocales.Speech.TtsFailed),
     };
   }
 
@@ -326,14 +328,14 @@ class SpeechService {
 
       return {
         success: false,
-        error: response.error || "Failed to synthesize speech",
+        error: response.error || t(AppLocales.Speech.TtsFailed),
       };
     } catch (err: unknown) {
       return {
         success: false,
         error:
           (err instanceof Error ? err.message : undefined) ||
-          "Failed to synthesize speech",
+          t(AppLocales.Speech.TtsFailed),
       };
     }
   }
@@ -341,7 +343,7 @@ class SpeechService {
   async playText(text: string, voiceName?: string): Promise<void> {
     const result = await this.synthesizeText(text, voiceName);
     if (!result.success || !result.audioUrl) {
-      throw new Error(result.error || "Failed to synthesize speech");
+      throw new Error(result.error || t(AppLocales.Speech.TtsFailed));
     }
     await this.playUrl(result.audioUrl);
   }
@@ -365,7 +367,7 @@ class SpeechService {
             status?.error ||
             status?.message ||
             response.error ||
-            "Failed to transcribe audio",
+            t(AppLocales.Speech.SttFailed),
         };
       }
 
@@ -387,7 +389,7 @@ class SpeechService {
           status?.error ||
           status?.message ||
           response.error ||
-          "Failed to transcribe audio",
+          t(AppLocales.Speech.SttFailed),
       };
     } catch (err: unknown) {
       return {
@@ -684,10 +686,28 @@ class SpeechService {
     this.notify();
   }
 
+  addErrorListener(listener: (message: string) => void): () => void {
+    this.errorListeners.add(listener);
+    return () => {
+      this.errorListeners.delete(listener);
+    };
+  }
+
+  private emitError(message: string): void {
+    this.errorListeners.forEach((listener) => {
+      try {
+        listener(message);
+      } catch {
+        // Ignore listener errors so speech teardown always finishes.
+      }
+    });
+  }
+
   private startConnectionWatch(): void {
     this.stopConnectionWatch();
     this.connectionPollId = setInterval(() => {
       if (!SocketService.isConnectedToSocket()) {
+        this.emitError(t(AppLocales.Common.Network.DictationDisconnected));
         void this.stopListening();
       }
     }, SPEECH_CONNECTION_POLL_MS);

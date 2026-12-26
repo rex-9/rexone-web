@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { iconsLib } from "../../../assets";
 import { AppLocales, t } from "../../../locales";
+import { useToast } from "../../../contexts/ToastContext";
 import {
   type IUserNotification,
   type INotificationMetadata,
@@ -21,6 +22,7 @@ import { Button } from "../button";
 import { Dialog } from "../overlay/Dialog";
 import { Dropdown, DropdownSizes } from "../form/Dropdown";
 import { Badge } from "./Badge";
+import { ErrorState } from "./ErrorState";
 import {
   ButtonTypes,
   ButtonVariants,
@@ -48,7 +50,9 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
 }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const { error: showError } = useToast();
   const [unreadCount, setUnreadCount] = useState(0);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<IUserNotification[]>([]);
   const notificationsRef = useRef<IUserNotification[]>([]);
   const [pagination, setPagination] = useState<IApiPagination | null>(null);
@@ -88,6 +92,7 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
     async (page: number = 1, currentFilter: NotificationFilter = filter) => {
       if (page === 1) {
         setLoading(true);
+        setLoadError(null);
       } else {
         setIsLoadingMore(true);
       }
@@ -99,18 +104,32 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
           filter: currentFilter,
         });
 
+        if (result.error) {
+          if (page === 1) {
+            setLoadError(result.error);
+          } else {
+            showError(result.error);
+          }
+          return;
+        }
+
         setNotifications((prev) =>
           page === 1 ? result.records : [...prev, ...result.records],
         );
         setPagination(result.pagination);
       } catch (err) {
         console.error("Failed to fetch notifications:", err);
+        if (page === 1) {
+          setLoadError(t(AppLocales.Common.Network.ConnectionError));
+        } else {
+          showError(t(AppLocales.Common.Network.ConnectionError));
+        }
       } finally {
         setLoading(false);
         setIsLoadingMore(false);
       }
     },
-    [filter, setLoading],
+    [filter, setLoading, showError],
   );
 
   // Initial load of unread count
@@ -305,7 +324,9 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
       await NotificationController.markAllAsRead();
     } catch (err) {
       console.error("Failed to mark all as read:", err);
-      fetchUnreadCount();
+      showError(t(AppLocales.Common.Network.ConnectionError));
+      void fetchNotifications(1, filter);
+      void fetchUnreadCount();
     }
   };
 
@@ -324,6 +345,7 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
       await NotificationController.discardNotification(id);
     } catch (err) {
       console.error("Failed to discard notification:", err);
+      showError(t(AppLocales.Common.Network.ConnectionError));
       fetchNotifications(1, filter);
     }
   };
@@ -463,6 +485,12 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
                   </div>
                 ))}
               </div>
+            ) : loadError && notifications.length === 0 ? (
+              <ErrorState
+                compact
+                message={loadError}
+                onRetry={() => void fetchNotifications(1, filter)}
+              />
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-8 text-center text-base-content/60">
                 <iconsLib.bell className="w-10 h-10 mb-2 stroke-1 opacity-40 text-base-content" />

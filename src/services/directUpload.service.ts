@@ -1,7 +1,8 @@
 // src/services/directUpload.service.ts
 import AppRoutes from "../AppRoutes";
+import { AppLocales, t } from "../locales";
 import { IApiEnvelope, IApiResponse, IAsset, IJsonApiResource } from "../models";
-import { api } from "./api.service";
+import { api, isLikelyNetworkError } from "./api.service";
 
 export interface IDirectUploadOptions {
   type?: string;
@@ -41,6 +42,7 @@ export interface IDirectUploadOutcome {
 }
 
 const MAX_PART_ATTEMPTS = 3;
+const PART_TIMEOUT_MS = 60_000;
 const PRESIGN_BATCH_SIZE = 25;
 const PROXY_FALLBACK_MAX_BYTES = 95 * 1024 * 1024;
 
@@ -55,24 +57,52 @@ const putSliceToStorage = async (
     headers["Content-Type"] = contentType;
   }
 
-  const response = await fetch(url, {
-    method: "PUT",
-    body: slice,
-    headers,
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Direct upload part failed (${response.status})`);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), PART_TIMEOUT_MS);
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) {
+      clearTimeout(timeoutId);
+      controller.abort();
+    } else {
+      signal.addEventListener("abort", onExternalAbort, { once: true });
+    }
   }
 
-  return response.headers.get("etag") || response.headers.get("ETag");
+  try {
+    const response = await fetch(url, {
+      method: "PUT",
+      body: slice,
+      headers,
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      throw new Error(`Direct upload part failed (${response.status})`);
+    }
+
+    return response.headers.get("etag") || response.headers.get("ETag");
+  } finally {
+    clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onExternalAbort);
+  }
 };
 
 export const directUploadAsset = async (
   file: File,
   options: IDirectUploadOptions = {},
 ): Promise<IDirectUploadOutcome> => {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    return {
+      unsupported: false,
+      response: {
+        data: null,
+        error: t(AppLocales.Common.Network.OfflineAction),
+        isNetworkError: true,
+        statusCode: 0,
+      },
+    };
+  }
   const initRoute = options.admin
     ? AppRoutes.server.protected.admin.ASSET_UPLOAD_INIT
     : AppRoutes.server.protected.UPLOAD_ASSET_INIT;
@@ -232,12 +262,19 @@ export const directUploadAsset = async (
     ) {
       return { unsupported: true };
     }
-    const message = err instanceof Error ? err.message : "Direct upload failed";
+    const isNetErr = !options.signal?.aborted && isLikelyNetworkError(err);
+    const message = isNetErr
+      ? t(AppLocales.Common.Network.ConnectionError)
+      : err instanceof Error
+        ? err.message
+        : t(AppLocales.Common.Network.ConnectionError);
     return {
       unsupported: false,
       response: {
         data: null,
         error: message,
+        isNetworkError: isNetErr,
+        statusCode: isNetErr ? 0 : undefined,
       },
     };
   }
