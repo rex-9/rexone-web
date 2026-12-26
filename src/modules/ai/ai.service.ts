@@ -2,7 +2,7 @@
 import { IApiEnvelope, IApiResponse, IJsonApiResource } from "../../models";
 import AppRoutes from "../../AppRoutes";
 import { api } from "../../services";
-import { IChatRequest, IMessage, IRoom } from "./types";
+import { IAiSlashPreset, IChatRequest, IMessage, IRoom } from "./types";
 
 class AiService {
   // Chat
@@ -52,10 +52,26 @@ class AiService {
     );
   }
 
+  // Cancel active generation in a room
+  async cancelRoom(
+    roomId: string,
+  ): Promise<IApiResponse<IApiEnvelope<IJsonApiResource<IRoom>>>> {
+    return api.post<IJsonApiResource<IRoom>>(
+      AppRoutes.withId(AppRoutes.server.protected.AI_ROOM_CANCEL, roomId),
+      {},
+    );
+  }
+
+  // Slash command presets
+  async getPresets(): Promise<IApiResponse<IApiEnvelope<IAiSlashPreset[]>>> {
+    return api.get<IAiSlashPreset[]>(AppRoutes.server.protected.AI_PRESETS);
+  }
+
   // Rooms
   async getRooms(params?: {
     page?: number;
-    limit?: number,
+    limit?: number;
+    search?: string;
   }): Promise<IApiResponse<IApiEnvelope<IJsonApiResource<IRoom>[]>>> {
     return api.get<IJsonApiResource<IRoom>[]>(
       AppRoutes.server.protected.AI_ROOMS,

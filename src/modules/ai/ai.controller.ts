@@ -5,10 +5,18 @@ import {
   parsePagyList,
   parseRecord,
 } from "../../services/api.service";
-import { IChatMeta, IChatRequest, IChatResult, IMessage, IRoom } from "./types";
+import {
+  IAiSlashPreset,
+  IChatMeta,
+  IChatRequest,
+  IChatResult,
+  IMessage,
+  IRoom,
+} from "./types";
 import SocketService, { ISocketMessage } from "../../services/socket.service";
 import { IApiPagination } from "../../models";
 import { AppLocales, t } from "../../locales";
+import { getApiLocale } from "../../locales/api_locale";
 import { AI_MESSAGE_STATUS, AI_SOCKET_EVENTS } from "./constants";
 import { setActiveAiRoomContext } from "../../helpers/aiRoomContext.helper";
 import { ASYNC_OPERATION_STATUSES } from "../notification";
@@ -26,6 +34,12 @@ const AI_PROCESSING_MESSAGE_STATUSES: readonly string[] = [
   AI_MESSAGE_STATUS.PROCESSING,
 ];
 
+export interface IRoomStatusUpdate {
+  roomId: string;
+  processing: boolean;
+  status?: string;
+}
+
 class AiController {
   private currentRoomId: string | null = null;
   private active = false;
@@ -37,7 +51,7 @@ class AiController {
     });
   }
 
-  setRoomId(id: string) {
+  setRoomId(id: string | null) {
     this.currentRoomId = id;
     this.syncRoomContext();
   }
@@ -55,7 +69,9 @@ class AiController {
     return this.active;
   }
 
-  subscribeToAiMessages(callback: (eventType: string) => void): () => void {
+  subscribeToAiMessages(
+    callback: (eventType: string, roomId: string) => void,
+  ): () => void {
     const handleAiMessage = (event: ISocketMessage) => {
       const eventType =
         typeof event.data?.type === "string" ? event.data.type : "";
@@ -81,11 +97,41 @@ class AiController {
         return;
       }
 
-      callback(eventType);
+      callback(eventType, roomId);
     };
 
     SocketService.addListener(handleAiMessage);
     return () => SocketService.removeListener(handleAiMessage);
+  }
+
+  subscribeToRoomStatus(
+    callback: (update: IRoomStatusUpdate) => void,
+  ): () => void {
+    const handleStatus = (event: ISocketMessage) => {
+      const eventType =
+        typeof event.data?.type === "string" ? event.data.type : "";
+      if (
+        event.type !== "notification" ||
+        eventType !== AI_SOCKET_EVENTS.CHAT_ROOM_STATUS
+      ) {
+        return;
+      }
+
+      const roomId =
+        typeof event.data?.room_id === "string" ? event.data.room_id : "";
+      if (!roomId) return;
+
+      const processing = event.data?.processing === true;
+      const status =
+        typeof event.data?.status === "string"
+          ? event.data.status
+          : event.operation_status ?? undefined;
+
+      callback({ roomId, processing, status });
+    };
+
+    SocketService.addListener(handleStatus);
+    return () => SocketService.removeListener(handleStatus);
   }
 
   async queueTextToSpeech(messageId: string): Promise<{
@@ -96,13 +142,33 @@ class AiController {
     return SpeechController.queueTextToSpeech(messageId);
   }
 
-  async getRooms(params?: { page?: number; limit?: number }): Promise<{
+  async getPresets(): Promise<IAiSlashPreset[]> {
+    const response = await AiService.getPresets();
+    const { status, data } = response.data || {};
+    if (status?.success && Array.isArray(data)) {
+      return data;
+    }
+    return [];
+  }
+
+  async getRooms(params?: {
+    page?: number;
+    limit?: number;
+    search?: string;
+  }): Promise<{
     success: boolean;
     rooms: IRoom[];
     pagination?: IApiPagination | null;
     error?: string;
   }> {
-    const response = await AiService.getRooms(params);
+    const query: { page?: number; limit?: number; search?: string } = {
+      page: params?.page,
+      limit: params?.limit,
+    };
+    const trimmed = params?.search?.trim();
+    if (trimmed) query.search = trimmed;
+
+    const response = await AiService.getRooms(query);
     const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
@@ -164,7 +230,7 @@ class AiController {
     const { status, data, meta } = response.data || {};
 
     if (status?.success && data) {
-      const { records: messages } = parsePagyList(response);
+      const { records: messages } = parsePagyList<IMessage>(response);
       const rId = messages[0]?.room_id ?? roomId ?? "";
       const processing = messages.some((m) =>
         AI_PROCESSING_MESSAGE_STATUSES.includes(m.metadata?.status ?? ""),
@@ -193,11 +259,24 @@ class AiController {
   async chat(
     message: string,
     roomId: string | null = null,
+    options?: {
+      profileKey?: string;
+      assetIds?: string[];
+    },
   ): Promise<IChatResult> {
-    const request: IChatRequest = { message };
+    const request: IChatRequest = {
+      message,
+      locale: getApiLocale(),
+    };
     const activeRoomId = roomId || this.currentRoomId;
     if (activeRoomId) {
       request.room_id = activeRoomId;
+    }
+    if (options?.profileKey) {
+      request.profile_key = options.profileKey;
+    }
+    if (options?.assetIds && options.assetIds.length > 0) {
+      request.asset_ids = options.assetIds;
     }
 
     const response = await AiService.chat(request);
@@ -211,8 +290,13 @@ class AiController {
           ? rawMessages.map((item) => parseRecord<IMessage>(item))
           : [parseRecord<IMessage>(data)];
 
+      const parsedRoom = chatMeta?.room
+        ? parseRecord<IRoom>(chatMeta.room)
+        : undefined;
+
       const resolvedRoomId =
         chatMeta?.room_id ||
+        parsedRoom?.id ||
         parsedMessages[0]?.room_id ||
         roomId ||
         this.currentRoomId ||
@@ -227,6 +311,7 @@ class AiController {
         success: true,
         messages: parsedMessages,
         roomId: resolvedRoomId,
+        room: parsedRoom,
         notice: status.message || undefined,
       };
     }
@@ -235,6 +320,25 @@ class AiController {
       success: false,
       messages: [],
       error: getApiError(response, t(AppLocales.Ai.Errors.GetResponse)),
+    };
+  }
+
+  async cancelRoom(roomId: string): Promise<{
+    success: boolean;
+    room?: IRoom;
+    error?: string;
+  }> {
+    const response = await AiService.cancelRoom(roomId);
+    const { status, data } = response.data || {};
+    if (status?.success && data) {
+      return {
+        success: true,
+        room: parseRecord<IRoom>(data),
+      };
+    }
+    return {
+      success: false,
+      error: getApiError(response, t(AppLocales.Ai.Errors.Unexpected)),
     };
   }
 
@@ -253,10 +357,7 @@ class AiController {
 
     return {
       success: false,
-      error: getApiError(
-        response,
-        t(AppLocales.Ai.Errors.ClearHistory),
-      ),
+      error: getApiError(response, t(AppLocales.Ai.Errors.ClearHistory)),
     };
   }
 

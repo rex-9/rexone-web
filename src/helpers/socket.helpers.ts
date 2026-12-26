@@ -80,7 +80,8 @@ export function parseCableChannel(identifier: unknown): string {
   try {
     const parsed = JSON.parse(identifier) as { channel?: unknown };
     return typeof parsed.channel === "string" ? parsed.channel : "";
-  } catch {
+  } catch (error) {
+    console.warn("Socket identifier parse error:", error);
     return "";
   }
 }
@@ -138,11 +139,19 @@ export function isViewedInActiveAiRoom(
   return roomId === "" || activeRoomId === "" || roomId === activeRoomId;
 }
 
+export function isSilentNotificationEvent(data: ISocketMessage): boolean {
+  if (data.data?.silent === true) {
+    return true;
+  }
+
+  return getSpeechEventType(data) === NOTIFICATION_SOCKET_TYPES.CHAT_ROOM_STATUS;
+}
+
 export function shouldSuppressSocketToast(
   data: ISocketMessage,
   context?: ISocketToastContext,
 ): boolean {
-  if (data.data?.silent === true) {
+  if (isSilentNotificationEvent(data)) {
     return true;
   }
 

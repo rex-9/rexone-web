@@ -6,10 +6,20 @@ export interface IChatRequest {
   message: string;
   room_id?: string;
   profile_key?: string;
+  asset_ids?: string[];
+  locale?: string;
+}
+
+export interface IAiSlashPreset {
+  key: string;
+  command: string;
+  name: string;
+  description: string;
 }
 
 export interface IChatMeta {
   room_id?: string;
+  room?: IJsonApiResource<IRoom>;
   status?: TAiMessageStatus;
   operation_id?: string;
   operation_type?: string;
@@ -22,6 +32,7 @@ export interface IChatResult {
   success: boolean;
   messages: IMessage[];
   roomId?: string;
+  room?: IRoom;
   notice?: string;
   error?: string;
 }
@@ -73,6 +84,20 @@ const AUDIO_ASSET_TYPE = "audio";
 function findMessageAudioAsset(message: IMessage): IAsset | undefined {
   return message.assets?.find(
     (item) => item.format === AUDIO_ASSET_TYPE && item.url.trim() !== "",
+  );
+}
+
+export function getNonTtsAssets(message: IMessage): IAsset[] {
+  return (message.assets ?? []).filter(
+    (item) => item.format !== AUDIO_ASSET_TYPE || item.type !== "tts",
+  );
+}
+
+export function isImageAsset(asset: IAsset): boolean {
+  const fmt = (asset.format ?? asset.extension ?? "").toLowerCase();
+  return (
+    asset.type === "image" ||
+    ["png", "jpg", "jpeg", "webp", "gif", "heic"].includes(fmt)
   );
 }
 

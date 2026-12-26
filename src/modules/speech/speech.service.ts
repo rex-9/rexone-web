@@ -127,8 +127,15 @@ class SpeechService {
         return SPEECH_LISTEN_RESULTS.FAILED;
       }
 
+      const subParams: Record<string, unknown> = {};
+      if (options.language) subParams.language = options.language;
+      if (options.sessionId) subParams.session_id = options.sessionId;
+
       try {
-        await SocketService.subscribeChannel(SOCKET_CHANNELS.SPEECH_LIVE);
+        await SocketService.subscribeChannel(
+          SOCKET_CHANNELS.SPEECH_LIVE,
+          Object.keys(subParams).length > 0 ? subParams : undefined,
+        );
       } catch (error) {
         console.warn("SpeechLiveChannel subscribe failed:", error);
         this.stopTracks(permissionStream);
@@ -198,6 +205,10 @@ class SpeechService {
       if (this.speechSubscribed) {
         SocketService.perform(
           SOCKET_CHANNELS.SPEECH_LIVE,
+          SPEECH_ACTIONS.AUDIO_END,
+        );
+        SocketService.perform(
+          SOCKET_CHANNELS.SPEECH_LIVE,
           SPEECH_ACTIONS.STOP,
         );
         SocketService.unsubscribeChannel(SOCKET_CHANNELS.SPEECH_LIVE);
@@ -207,6 +218,45 @@ class SpeechService {
       this.isListening = false;
       this.voiceLevel = 0;
       this.committedText = this.liveText;
+      this.partialText = "";
+      this.notify();
+    } finally {
+      this.isTearingDown = false;
+    }
+  }
+
+  async cancelListening(): Promise<void> {
+    if (
+      !this.isListening &&
+      !this.speechSubscribed &&
+      !this.isStartingListen
+    ) {
+      return;
+    }
+
+    if (this.isTearingDown) {
+      return;
+    }
+
+    this.isTearingDown = true;
+    this.listenEpoch += 1;
+
+    try {
+      this.stopConnectionWatch();
+      this.pcmBuffer = [];
+      await this.stopMicStream();
+
+      if (this.speechSubscribed) {
+        SocketService.perform(
+          SOCKET_CHANNELS.SPEECH_LIVE,
+          SPEECH_ACTIONS.CANCEL,
+        );
+        SocketService.unsubscribeChannel(SOCKET_CHANNELS.SPEECH_LIVE);
+        this.speechSubscribed = false;
+      }
+
+      this.isListening = false;
+      this.voiceLevel = 0;
       this.partialText = "";
       this.notify();
     } finally {

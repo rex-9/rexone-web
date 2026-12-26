@@ -24,6 +24,7 @@ export const ASYNC_OPERATION_STATUSES = {
   PROCESSING: "processing",
   COMPLETED: "completed",
   FAILED: "failed",
+  CANCELLED: "cancelled",
 } as const;
 
 export const ASYNC_OPERATION_TYPES = {
@@ -49,6 +50,7 @@ export const NOTIFICATION_SOCKET_TYPES = {
   SIGN_IN_ALERT: "sign_in_alert",
   AI_RESPONSE_READY: "ai_response_ready",
   AI_RESPONSE_FAILED: "ai_response_failed",
+  CHAT_ROOM_STATUS: "chat_room_status",
   TTS_READY: "tts_ready",
   TTS_FAILED: "tts_failed",
   ASSET_COMPRESSED: "asset_compressed",

@@ -32,6 +32,10 @@ export const useLiveSpeech = () => {
     return SpeechController.stopListening();
   }, []);
 
+  const cancelListening = useCallback((): Promise<void> => {
+    return SpeechController.cancelListening();
+  }, []);
+
   const playUrl = useCallback((url: string): Promise<void> => {
     return SpeechController.playUrl(url);
   }, []);
@@ -44,6 +48,7 @@ export const useLiveSpeech = () => {
     ...snapshot,
     startListening,
     stopListening,
+    cancelListening,
     playUrl,
     stopPlayback,
   };

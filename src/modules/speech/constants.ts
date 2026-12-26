@@ -17,7 +17,9 @@ export const SPEECH_PCM = {
 
 export const SPEECH_ACTIONS = {
   AUDIO: "audio",
+  AUDIO_END: "audio_end",
   STOP: "stop",
+  CANCEL: "cancel",
 } as const;
 
 export const SPEECH_WORKLET = {

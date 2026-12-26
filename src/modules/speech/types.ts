@@ -2,6 +2,8 @@ import type { TSpeechListenResult } from "./constants";
 
 export interface IStartListeningOptions {
   seed?: string;
+  language?: string;
+  sessionId?: string;
 }
 
 export interface ISpeechSnapshot {

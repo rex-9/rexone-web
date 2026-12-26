@@ -8,6 +8,7 @@ import {
   DEVICE_KEYWORD_LIST,
   HTTP_METHODS,
   LOG_COMPONENTS,
+  LOG_DEDUPE_WINDOW_MS,
   LOG_PLATFORMS,
   LOG_SEVERITIES,
   LOG_TYPES,
@@ -17,6 +18,7 @@ import {
 } from "./constants";
 
 class LogController {
+  private recentLogKeys = new Set<string>();
   /**
    * Parse browser name and version from user agent
    */
@@ -233,12 +235,23 @@ class LogController {
     metadata?: ILogMetadata,
     options?: Partial<ILogPayload>,
   ): Promise<void> {
-    console.error(
-      "Client Error:",
-      typeof error === "string" ? error : error.message,
-    );
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      return;
+    }
 
     const message = typeof error === "string" ? error : error.message;
+    const severity = options?.severity ?? LOG_SEVERITIES.ERROR;
+
+    const path = typeof window !== "undefined" ? window.location.pathname : "";
+    const dedupeKey = `${severity}:${message.trim()}:${path}`;
+    if (this.recentLogKeys.has(dedupeKey)) {
+      return;
+    }
+    this.recentLogKeys.add(dedupeKey);
+    setTimeout(() => this.recentLogKeys.delete(dedupeKey), LOG_DEDUPE_WINDOW_MS);
+
+    console.error("Client Error:", message);
+
     const stack = error instanceof Error ? error.stack?.split("\n") : [];
 
     const { userAgent, url, browser, os, device, platform } =
@@ -248,7 +261,7 @@ class LogController {
 
     const payload: ILogPayload = {
       message,
-      severity: LOG_SEVERITIES.ERROR,
+      severity,
       metadata: metadata || {},
       stack_trace: stack || [],
       ...storageSnapshot,

@@ -110,10 +110,37 @@ export const LOG_TYPES = {
   RUNTIME_ERROR: "runtime_error",
   UNHANDLED_REJECTION: "unhandled_rejection",
   REACT_ERROR_BOUNDARY: "react_error_boundary",
+  WS_CONNECT_FAILED: "ws_connect_failed",
+  WS_SUBSCRIBE_REJECTED: "ws_subscribe_rejected",
+  WS_SUBSCRIBE_TIMEOUT: "ws_subscribe_timeout",
+  WS_PARSE_ERROR: "ws_parse_error",
+  WS_RUNTIME_ERROR: "ws_runtime_error",
+  WS_RECONNECT_EXHAUSTED: "ws_reconnect_exhausted",
+  WS_SEND_FAILED: "ws_send_failed",
+  WS_LISTENER_ERROR: "ws_listener_error",
+  WS_SERVER_DISCONNECT: "ws_server_disconnect",
 } as const;
 
 export const LOG_COMPONENTS = {
   WINDOW: "window",
   ERROR_BOUNDARY: "ErrorBoundary",
   ATOM_SERVICE: "AtomService",
+  SOCKET_SERVICE: "SocketService",
+  SPEECH_SERVICE: "SpeechService",
 } as const;
+
+export const LOG_ACTIONS = {
+  WS_CONNECT: "connect",
+  WS_SUBSCRIBE: "subscribe",
+  WS_PARSE_MESSAGE: "parse_message",
+  WS_DISCONNECT: "disconnect",
+  WS_RECONNECT_EXHAUSTED: "reconnect_exhausted",
+  WS_SEND: "send",
+  WS_LISTENER: "listener",
+} as const;
+
+export const LOG_ENDPOINTS = {
+  CABLE: "/cable",
+} as const;
+
+export const LOG_DEDUPE_WINDOW_MS = 60_000;

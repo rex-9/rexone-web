@@ -184,7 +184,7 @@ Solid Queue operates under a hybrid concurrency architecture configured in `conf
 - **Passcode Authentication**: 6-digit numeric passcodes verified via Devise with escalating cooldown protection.
 - **Google OAuth**: Links Google accounts directly, handles registration challenge flows, and sets up authentication without loose intermediate states.
 
-### 🗑️ User Account Deletion (`DELETE /v1/users/current`)
+### 🗑️ User Account Deletion (`DELETE /v1/users/me`)
 
 - **User-Facing Terminology**: Surfaces as **"Delete Account"** in user interfaces for absolute clarity.
 - **Email Reservation**: The email address remains reserved and cannot be reused to register a new account.
@@ -202,7 +202,7 @@ Permissions follow a clean, four-level administrative model:
    - Must use the `*_admin` suffix convention.
    - Grants access only to specific `/v1/admin/*` resources matching the role's assigned permissions.
    - Non-admin permissions (e.g. from the base `user` role) can never access `/v1/admin/*` endpoints.
-4. **Single-Request IAM Introspection**: `GET /v1/users/current/iam` returns complete role/permission sets (`is_admin`, `is_super_admin`, `roles`, `admin_roles`, `permissions`, `admin_permissions`) so clients evaluate UI permissions immediately without secondary calls.
+4. **Single-Request IAM Introspection**: `GET /v1/users/me/iam` returns complete role/permission sets (`is_admin`, `is_super_admin`, `roles`, `admin_roles`, `permissions`, `admin_permissions`) so clients evaluate UI permissions immediately without secondary calls.
 5. **Unified Product Entitlements Flow (`UserSerializer.accesses`)**: Just like IAM permissions, active product accesses (`id`, `product_id`, `product_code`, `product_name`, `granted_at`, `expires_at`, `remaining_days`, `active`) are serialized directly into `UserSerializer.accesses` upon authentication (`/signin`, `/signup`, `/confirmation`) and session introspection (`GET /v1/users/me`). Frontends (Web & Mobile) persist this payload locally on boot, evaluate entitlements in-memory with real-time expiration awareness (`useAccess` in Web, `AuthController.hasAccess` in Mobile), and seamlessly refresh via WebSockets (`payment_success`, `subscription_created`).
 
 ### 🛠️ Core Client-Admin API Endpoints

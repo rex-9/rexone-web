@@ -31,6 +31,7 @@ import { cn } from "../../helpers";
 import { getUtcNowIso } from "../../../helpers/date.helper";
 import {
   isIntermediateAiChatEvent,
+  isSilentNotificationEvent,
   isViewedInActiveAiRoom,
 } from "../../../helpers/socket.helpers";
 import { DateTime } from "./DateTime";
@@ -173,7 +174,12 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
       const notificationId = envelope.id;
       const title = envelope.title || msg.message;
 
-      if (isIntermediateAiChatEvent(envelope)) return;
+      if (
+        isSilentNotificationEvent(envelope) ||
+        isIntermediateAiChatEvent(envelope)
+      ) {
+        return;
+      }
 
       if (notificationId && title) {
         const metadata: INotificationMetadata =
@@ -509,11 +515,11 @@ export const NotificationCenter: React.FC<INotificationCenterProps> = ({
                       {item.message}
                     </p>
                     <div className="flex items-center justify-between mt-1.5">
-                      <span className="text-[11px] text-base-content/40">
+                      <span className="text-caption tabular-nums text-base-content/40">
                         <DateTime value={item.created_at} />
                       </span>
                       {isNotificationOverflowing(item) && (
-                        <span className="text-[11px] font-medium text-primary hover:underline">
+                        <span className="text-caption font-medium text-primary hover:underline">
                           {t(AppLocales.Notifications.ReadMore)}
                         </span>
                       )}

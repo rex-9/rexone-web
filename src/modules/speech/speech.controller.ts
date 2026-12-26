@@ -28,8 +28,7 @@ export class SpeechController {
         success: false,
         error:
           (err instanceof Error ? err.message : undefined) ||
-          t(AppLocales.Speech.PlaybackFailed) ||
-          t(AppLocales.Speech.TtsFailed),
+          t(AppLocales.Speech.PlaybackFailed),
       };
     }
   }
@@ -49,10 +48,7 @@ export class SpeechController {
 
     return {
       success: false,
-      error:
-        result.error ||
-        t(AppLocales.Speech.TtsFailed) ||
-        t(AppLocales.Ai.TtsFailed),
+      error: result.error || t(AppLocales.Speech.TtsFailed),
     };
   }
 
@@ -70,10 +66,7 @@ export class SpeechController {
 
     return {
       success: false,
-      error:
-        result.error ||
-        t(AppLocales.Speech.SttFailed) ||
-        "Failed to transcribe audio",
+      error: result.error || t(AppLocales.Speech.SttFailed),
     };
   }
 
@@ -90,10 +83,7 @@ export class SpeechController {
 
     return {
       success: false,
-      error:
-        result.error ||
-        t(AppLocales.Speech.SttFailed) ||
-        "Failed to transcribe audio",
+      error: result.error || t(AppLocales.Speech.SttFailed),
     };
   }
 
@@ -116,10 +106,7 @@ export class SpeechController {
 
     return {
       success: false,
-      error:
-        result.error ||
-        t(AppLocales.Speech.TtsFailed) ||
-        t(AppLocales.Ai.TtsFailed),
+      error: result.error || t(AppLocales.Speech.TtsFailed),
     };
   }
 
@@ -138,6 +125,13 @@ export class SpeechController {
    */
   static async stopListening(): Promise<void> {
     return SpeechService.stopListening();
+  }
+
+  /**
+   * Cancel active speech recognition stream without committing trailing audio.
+   */
+  static async cancelListening(): Promise<void> {
+    return SpeechService.cancelListening();
   }
 
   /**

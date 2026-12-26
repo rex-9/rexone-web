@@ -157,10 +157,10 @@ class AppRoutes {
 
       // Users
       USERS: AppRoutes.api("/users"), // GET
-      CURRENT_USER: AppRoutes.api("/users/current"), // GET, PUT
+      CURRENT_USER: AppRoutes.api("/users/me"), // GET, PUT
 
-      IAM_PERMISSIONS: AppRoutes.api("/iam/permissions/current"), // GET
-      IAM_ROLES: AppRoutes.api("/iam/roles/current"), // GET
+      IAM_PERMISSIONS: AppRoutes.api("/iam/permissions/me"), // GET
+      IAM_ROLES: AppRoutes.api("/iam/roles/me"), // GET
 
       // Media
       UPLOAD_ASSET: AppRoutes.api("/assets/uploads"), // POST
@@ -195,6 +195,8 @@ class AppRoutes {
       AI_CLEAR: AppRoutes.api("/chat/messages/destroy_all"), // DELETE
       AI_ROOMS: AppRoutes.api("/chat/rooms"), // GET, POST
       AI_ROOM: AppRoutes.api("/chat/rooms/:id"), // GET, PUT, DELETE
+      AI_ROOM_CANCEL: AppRoutes.api("/chat/rooms/:id/cancel"), // POST
+      AI_PRESETS: AppRoutes.api("/chat/presets"), // GET
       AI_RENAME: AppRoutes.api("/chat/rooms/:id"), // PUT
       AI_DELETE_ROOM: AppRoutes.api("/chat/rooms/:id"), // DELETE
 

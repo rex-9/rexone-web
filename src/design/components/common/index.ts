@@ -40,3 +40,5 @@ export { NetworkBanner } from "./NetworkBanner";
 export type { INetworkBannerProps } from "./NetworkBanner";
 export { Tooltip, TooltipPositions } from "./Tooltip";
 export type { ITooltipProps, TooltipPosition } from "./Tooltip";
+export { Markdown } from "./Markdown";
+export type { IMarkdownProps } from "./Markdown";
